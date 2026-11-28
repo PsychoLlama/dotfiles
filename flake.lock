@@ -30,11 +30,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793585485,
-        "narHash": "sha256-MN8huCd+MyVzLQp6ReKIlRXAEaqQg8srN5EQwYy9SeM=",
+        "lastModified": 1795905581,
+        "narHash": "sha256-JTwoJk6PciP4S/YxHBh11ZY/Sr/M1B+Ls6+nOQqA5K0=",
         "owner": "PsychoLlama",
         "repo": "alternaut.nvim",
-        "rev": "98631369d825e20862274e4a703ec4e6d6cdd5a0",
+        "rev": "5388502c075b0ff108ecdfdd5617f19c0bfe3cfd",
         "type": "github"
       },
       "original": {
@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793579189,
-        "narHash": "sha256-y0xFu1wXEEpj5jP9VOGTUt1Fi0o8Twr6eDXe1jHSl70=",
+        "lastModified": 1795905585,
+        "narHash": "sha256-p5DrGS22TdpZm08shAZFa4f5BfLH8KkoeqOxemHko70=",
         "owner": "PsychoLlama",
         "repo": "deja-view.nvim",
-        "rev": "1a8039cbecb283f2ab938c864f70703df18dad2a",
+        "rev": "b4d4057342ccd5d0e83d3995c484dd94b44176b7",
         "type": "github"
       },
       "original": {
@@ -76,11 +76,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793579395,
-        "narHash": "sha256-xl1zo4tbbtJlVhAGvMwawGTJ43Jy0wb2UnOr/bgLecY=",
+        "lastModified": 1795905589,
+        "narHash": "sha256-FeRwBx92rMbZ7OOsmb3s+wpAqDon3SVOWZGOjca+9OU=",
         "owner": "PsychoLlama",
         "repo": "gutenberg.nvim",
-        "rev": "120631496db1b8ff1910224c08fa977b9bd36d9c",
+        "rev": "8c0c020ced5848a8767c4939eb4dac6a21c89dbd",
         "type": "github"
       },
       "original": {
@@ -120,11 +120,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793584135,
-        "narHash": "sha256-oABdBrtPowS7rZqr+iktRCoMLbfwJgkqy2MVY1L5ktk=",
+        "lastModified": 1795905488,
+        "narHash": "sha256-xtr3kAFjMog5RD9wosPzEZ23aTrXw+ZVlUFaxu7/Q6w=",
         "owner": "PsychoLlama",
         "repo": "navitron.nvim",
-        "rev": "bf289aec5048f9bf87eb0660f4e0ca852ef0fc9a",
+        "rev": "68f0730967b7b4aeee8370f58b509bca5d39566b",
         "type": "github"
       },
       "original": {
@@ -249,11 +249,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1785869654,
-        "narHash": "sha256-3Hmyw90V1K1bygZ4uUO7ezT8rbNAkKnETBl+XusdXTg=",
+        "lastModified": 1795905593,
+        "narHash": "sha256-ikUCFLn69OctJ1n3uKltChxmM41HB4gzEGp9Awiz78s=",
         "owner": "PsychoLlama",
         "repo": "teleport.vim",
-        "rev": "4b2d1dfe37f96931c60d3578d3fe21f3747b658f",
+        "rev": "59ece17efb57d548a2bb20c13f5498da471dd13f",
         "type": "github"
       },
       "original": {

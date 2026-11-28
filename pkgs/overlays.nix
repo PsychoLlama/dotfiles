@@ -2,6 +2,8 @@
 inputs:
 
 let
+  inherit (inputs.nixpkgs) lib;
+
   overlays = {
     # Upgrade a number of packages to their bleeding edge versions.
     unstable-packages = final: prev: {
@@ -48,30 +50,23 @@ let
       });
     };
 
-    # Custom vim plugins live under `pkgs.custom.vimPlugins` rather than being
-    # merged into `pkgs.vimPlugins`. The editor looks there first when it
-    # resolves a plugin by name, so units keep referencing them by name
-    # without polluting the upstream set.
-    vim-plugins =
-      final: prev:
+    # My own plugins.
+    vim-plugins = lib.composeManyExtensions [
+      inputs.alternaut-nvim.overlays.default
+      inputs.deja-view-nvim.overlays.default
+      inputs.gutenberg-nvim.overlays.default
+      inputs.navitron-nvim.overlays.default
+      inputs.teleport-vim.overlays.default
 
-      let
-        fromInput = name: inputs.${name}.packages.${prev.stdenv.hostPlatform.system}.default;
-      in
-
-      {
-        custom = (prev.custom or { }) // {
-          vimPlugins = {
-            "dotfiles-nvim" = prev.callPackage ./dotfiles.nvim { };
-            "note-nvim" = prev.callPackage ./note.nvim { };
-            "alternaut-nvim" = fromInput "alternaut-nvim";
-            "deja-view-nvim" = fromInput "deja-view-nvim";
-            "gutenberg-nvim" = fromInput "gutenberg-nvim";
-            "navitron-nvim" = fromInput "navitron-nvim";
-            "teleport-vim" = fromInput "teleport-vim";
-          };
-        };
-      };
+      (final: prev: {
+        vimPlugins = prev.vimPlugins.extend (
+          _: _: {
+            dotfiles-nvim = final.callPackage ./dotfiles.nvim { };
+            note-nvim = final.callPackage ./note.nvim { };
+          }
+        );
+      })
+    ];
   };
 in
 

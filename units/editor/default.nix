@@ -39,7 +39,7 @@ in
 
   # A plugin to install.
   plugin = collection {
-    # Its attribute in `vimPlugins`, or in `pkgs.custom.vimPlugins`.
+    # Its attribute in `vimPlugins`.
     name = t.str;
 
     # The package, given `pkgs`, when it isn't the one found by name.
@@ -120,14 +120,12 @@ in
           explicitBool = false;
         };
 
-        # Custom plugins shadow upstream ones.
-        vimPlugins = name: pkgs.unstable.custom.vimPlugins.${name} or pkgs.unstable.vimPlugins.${name};
-
         installed = map (
           plugin:
           plugin
           // {
-            package = if plugin.package == null then vimPlugins plugin.name else plugin.package pkgs;
+            package =
+              if plugin.package == null then pkgs.unstable.vimPlugins.${plugin.name} else plugin.package pkgs;
           }
         ) (lib.sortOn (plugin: plugin.name) plugins);
 
