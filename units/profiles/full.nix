@@ -25,10 +25,6 @@ in
             automatic-timezoned.enable = mkDefault true;
             printing.enable = mkDefault true;
           };
-
-          # Build the apropos/whatis cache so `man -k` works. Carapace's native `man`
-          # completer shells out to apropos, which returns nothing without it.
-          documentation.man.cache.enable = mkDefault true;
         }
       ))
 
@@ -55,7 +51,6 @@ in
           ];
 
           programs = {
-            man.generateCaches = mkDefault true;
             nh.enable = mkDefault true;
             ripgrep.enable = mkDefault true;
           };
