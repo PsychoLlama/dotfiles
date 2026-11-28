@@ -103,14 +103,21 @@
         in
         if label == null then name else "${name}[${label}]";
 
-      # The editor's units, evaluated with no machine around them.
-      standalone = rhizome.eval {
-        name = "dotfiles";
-        scopes = [
-          units.platform.host.scope
-          units.platform.user.scope
-        ];
-      } neovim.profiles.full.unit;
+      # The editor, evaluated with no machine around it.
+      standalone =
+        rhizome.eval
+          {
+            name = "dotfiles";
+            scopes = [
+              units.platform.host.scope
+              units.platform.user.scope
+            ];
+          }
+          [
+            neovim.unit
+            neovim.profiles.full.unit
+            (rhizome.ignore units.platform.home-manager.module)
+          ];
 
       loadPkgs =
         system:
@@ -139,13 +146,7 @@
       packages = eachSystem (
         _: pkgs: {
           # `nix shell dotfiles#neovim`
-          neovim = neovim.lib.build pkgs {
-            neovim = standalone.collect neovim.package;
-            plugins = standalone.collect neovim.plugin;
-            servers = standalone.collect neovim.server;
-            config = standalone.collect neovim.config;
-            tools = standalone.collect neovim.tool;
-          };
+          neovim = lib.head (standalone.collect neovim.product) pkgs;
 
           inherit (pkgs.custom) chrome-devtools-mcp claude-code-bin codex-bin;
         }

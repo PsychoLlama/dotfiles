@@ -28,7 +28,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ## Editor (`units/neovim/`)
 
 - `neovim.plugin`, `neovim.server`, `neovim.config`, `neovim.tool`, `neovim.package`. Emitting a plugin installs it.
-- `neovim.lib.build pkgs { ... }` assembles Neovim from what was collected. `neovim.unit` installs it for a user; the flake's `neovim` package builds the same profile with no machine around it.
+- `neovim.unit` builds Neovim from what was collected, installs it for a user, and emits it as `neovim.product` (a function of `pkgs`). The flake's `neovim` package collects that product with no machine around it.
 
 ## Profiles
 
