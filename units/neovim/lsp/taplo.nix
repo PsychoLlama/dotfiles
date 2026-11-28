@@ -1,13 +1,13 @@
 { units, define, ... }:
 
 let
-  inherit (units) editor;
+  inherit (units) neovim;
 in
 
 {
   unit = define.unit {
     provides = [
-      (editor.server {
+      (neovim.server {
         name = "taplo";
         cmd = pkgs: [
           "${pkgs.unstable.taplo}/bin/taplo"

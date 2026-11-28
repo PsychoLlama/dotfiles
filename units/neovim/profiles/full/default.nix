@@ -1,5 +1,5 @@
 # Everything I want in the editor. Stands without a machine around it:
-# `nix shell dotfiles#editor`.
+# `nix shell dotfiles#neovim`.
 {
   units,
   self,
@@ -8,18 +8,18 @@
 }:
 
 let
-  inherit (units) editor;
+  inherit (units) neovim;
 in
 
 {
   main = define.unit {
     provides = [
-      (editor.neovim (
+      (neovim.package (
         pkgs:
         if pkgs.stdenv.hostPlatform.isLinux then pkgs.unstable.custom.nvim-rs else pkgs.unstable.neovim
       ))
 
-      (editor.config (pkgs: ''
+      (neovim.config (pkgs: ''
         -- Set mapleader before loading plugins so deferred keymaps expand correctly.
         vim.g.mapleader = ' '
         vim.api.nvim_set_keymap('n', '<space>', '<nop>', {})
@@ -32,15 +32,15 @@ in
   unit = define.group {
     includes = [
       self.main
-      editor.lsp.clangd.unit
-      editor.lsp.jsonls.unit
-      editor.lsp.luals.unit
-      editor.lsp.nil.unit
-      editor.lsp.nushell.unit
-      editor.lsp.rust-analyzer.unit
-      editor.lsp.taplo.unit
-      editor.lsp.typescript.unit
-      editor.plugins.unit
+      neovim.lsp.clangd.unit
+      neovim.lsp.jsonls.unit
+      neovim.lsp.luals.unit
+      neovim.lsp.nil.unit
+      neovim.lsp.nushell.unit
+      neovim.lsp.rust-analyzer.unit
+      neovim.lsp.taplo.unit
+      neovim.lsp.typescript.unit
+      neovim.plugins.unit
     ];
   };
 }

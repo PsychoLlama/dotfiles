@@ -1,13 +1,13 @@
 { units, define, ... }:
 
 let
-  inherit (units) editor;
+  inherit (units) neovim;
 in
 
 {
   unit = define.unit {
     provides = [
-      (editor.server {
+      (neovim.server {
         name = "luals";
         cmd = pkgs: [ "${pkgs.unstable.lua-language-server}/bin/lua-language-server" ];
         filetypes = [ "lua" ];

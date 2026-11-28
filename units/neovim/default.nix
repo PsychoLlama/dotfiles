@@ -30,7 +30,7 @@ in
 
 {
   # The editor itself, given `pkgs`. Defaults to `pkgs.unstable.neovim`.
-  neovim = define.fact {
+  package = define.fact {
     scope = user.scope;
     type = t.function;
     default = pkgs: pkgs.unstable.neovim;
@@ -230,7 +230,7 @@ in
   # Builds the editor and installs it for the user.
   unit = define.unit {
     uses = {
-      inherit (self) neovim;
+      neovim = self.package;
       plugins = self.plugin;
       servers = self.server;
       config = self.config;

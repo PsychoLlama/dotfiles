@@ -75,8 +75,8 @@ in
       (home-manager.lib.package "dive")
       (home-manager.lib.package "dix")
       (home-manager.lib.package "doggo")
-      units.editor.unit
-      units.editor.profiles.full.unit
+      units.neovim.unit
+      units.neovim.profiles.full.unit
       units.programs.fd.unit
       (home-manager.lib.program "fzf")
       units.programs.gh.unit

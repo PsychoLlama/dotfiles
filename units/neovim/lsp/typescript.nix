@@ -1,13 +1,13 @@
 { units, define, ... }:
 
 let
-  inherit (units) editor;
+  inherit (units) neovim;
 in
 
 {
   unit = define.unit {
     provides = [
-      (editor.server {
+      (neovim.server {
         name = "typescript";
         cmd = pkgs: [
           "${pkgs.unstable.typescript-language-server}/bin/typescript-language-server"
@@ -26,8 +26,8 @@ in
         ];
       })
 
-      (editor.tool (pkgs: pkgs.unstable.unzip))
-      (editor.tool (pkgs: pkgs.unstable.yarn))
+      (neovim.tool (pkgs: pkgs.unstable.unzip))
+      (neovim.tool (pkgs: pkgs.unstable.yarn))
     ];
   };
 }

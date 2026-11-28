@@ -7,10 +7,10 @@
 }:
 
 let
-  inherit (units) editor;
-  inherit (units.editor) plugins;
+  inherit (units) neovim;
+  inherit (units.neovim) plugins;
 
-  plugin = name: config: editor.plugin { inherit name config; };
+  plugin = name: config: neovim.plugin { inherit name config; };
 in
 
 {
@@ -27,7 +27,7 @@ in
       (plugin "gutenberg-nvim" ./gutenberg.lua)
 
       # Defer gitsigns until a buffer is read (~18ms saved)
-      (editor.plugin {
+      (neovim.plugin {
         name = "gitsigns-nvim";
         config = ./gitsigns.lua;
         defer.event = "BufReadPre";
@@ -37,7 +37,7 @@ in
 
       # Defer the markdown preview until markdown files are opened. It runs a
       # Node.js server to render the preview.
-      (editor.plugin {
+      (neovim.plugin {
         name = "markdown-preview-nvim";
         config = ./markdown-preview/config.lua;
         defer.ft = "markdown";
@@ -48,7 +48,7 @@ in
 
       # Configured through `opts`; its config forwards them to
       # `require('note').setup`.
-      (editor.plugin {
+      (neovim.plugin {
         name = "note-nvim";
         config = ./note.lua;
         opts.path = "~/attic/slip-box";
@@ -60,13 +60,13 @@ in
       # Bundle every grammar. `withAllGrammars` keeps the `nvim-treesitter`
       # pname, so this stays a single manifest entry rather than shadowing a
       # grammar-less copy installed separately.
-      (editor.plugin {
+      (neovim.plugin {
         name = "nvim-treesitter";
         package = pkgs: pkgs.unstable.vimPlugins.nvim-treesitter.withAllGrammars;
       })
 
       # Nixpkgs tracks frozen master branch; main branch has nvim-treesitter compat fixes
-      (editor.plugin {
+      (neovim.plugin {
         name = "nvim-treesitter-textobjects";
         config = ./nvim-treesitter-textobjects.lua;
 
@@ -90,7 +90,7 @@ in
       (plugin "telescope-nvim" ./telescope.lua)
 
       # Defer treesj until its keymap is used (~13ms saved)
-      (editor.plugin {
+      (neovim.plugin {
         name = "treesj";
         config = ./treesj.lua;
         defer.keys = "<leader>j";

@@ -79,7 +79,7 @@
 
       rhizome = inputs.rhizome.lib;
       units = rhizome.load ./units { inherit inputs lib; };
-      inherit (units) editor;
+      inherit (units) neovim;
 
       # One tree per machine in `units/hosts`.
       hosts = lib.mapAttrs (_: host: rhizome.eval { name = "dotfiles"; } host.unit) units.hosts;
@@ -110,7 +110,7 @@
           units.platform.host.scope
           units.platform.user.scope
         ];
-      } editor.profiles.full.unit;
+      } neovim.profiles.full.unit;
 
       loadPkgs =
         system:
@@ -138,13 +138,13 @@
 
       packages = eachSystem (
         _: pkgs: {
-          # `nix shell dotfiles#editor`
-          editor = editor.lib.build pkgs {
-            neovim = standalone.collect editor.neovim;
-            plugins = standalone.collect editor.plugin;
-            servers = standalone.collect editor.server;
-            config = standalone.collect editor.config;
-            tools = standalone.collect editor.tool;
+          # `nix shell dotfiles#neovim`
+          neovim = neovim.lib.build pkgs {
+            neovim = standalone.collect neovim.package;
+            plugins = standalone.collect neovim.plugin;
+            servers = standalone.collect neovim.server;
+            config = standalone.collect neovim.config;
+            tools = standalone.collect neovim.tool;
           };
 
           inherit (pkgs.custom) chrome-devtools-mcp claude-code-bin codex-bin;

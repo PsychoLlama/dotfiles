@@ -11,7 +11,7 @@ Nix configs for my workstations. Includes many custom features.
 - `units/`: Everything else, composed with `rhizome` (typed facts and collections shared between units). Loaded as `units.<path>`.
   - `platform/`: The `host` and `user` scopes and instances, and the facts and collections every unit shares.
   - `programs/`, `services/`, `system/`, `agents/`: One unit per concern.
-  - `editor/`: Neovim, assembled from collections. An unopinionated nixvim alternative.
+  - `neovim/`: Neovim, assembled from collections. An unopinionated nixvim alternative.
     - `runtime/`: Lua `core` library. Reads what the build generates.
   - `profiles/`: Groups of units. Hold no opinions themselves.
   - `hosts/`: One tree per machine. Becomes `nixosConfigurations.<name>`.

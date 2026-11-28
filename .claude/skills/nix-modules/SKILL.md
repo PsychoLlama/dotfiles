@@ -25,10 +25,10 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - A value that holds a package is a function of `pkgs` (`cmd = pkgs: [ ... ]`), or of the Home Manager module's arguments where the collection says so.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
 
-## Editor (`units/editor/`)
+## Editor (`units/neovim/`)
 
-- `editor.plugin`, `editor.server`, `editor.config`, `editor.tool`, `editor.neovim`. Emitting a plugin installs it.
-- `editor.lib.build pkgs { ... }` assembles Neovim from what was collected. `editor.unit` installs it for a user; the flake's `editor` package builds the same profile with no machine around it.
+- `neovim.plugin`, `neovim.server`, `neovim.config`, `neovim.tool`, `neovim.package`. Emitting a plugin installs it.
+- `neovim.lib.build pkgs { ... }` assembles Neovim from what was collected. `neovim.unit` installs it for a user; the flake's `neovim` package builds the same profile with no machine around it.
 
 ## Profiles
 

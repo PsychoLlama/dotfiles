@@ -1,13 +1,13 @@
 { units, define, ... }:
 
 let
-  inherit (units) editor;
+  inherit (units) neovim;
 in
 
 {
   unit = define.unit {
     provides = [
-      (editor.plugin {
+      (neovim.plugin {
         name = "alternaut-nvim";
         config = ./config.lua;
         opts = {
