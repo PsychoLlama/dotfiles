@@ -116,7 +116,7 @@
           [
             neovim.unit
             neovim.profiles.full.unit
-            (rhizome.ignore units.platform.home-manager.module)
+            (rhizome.discard units.platform.home-manager.module)
           ];
 
       loadPkgs =
