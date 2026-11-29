@@ -1,4 +1,9 @@
-{ units, define, ... }:
+{
+  nixpkgs,
+  units,
+  define,
+  ...
+}:
 
 let
   inherit (units) neovim;
@@ -6,7 +11,7 @@ in
 
 {
   unit = define.unit {
-    uses.pkgs = units.platform.nixpkgs.set;
+    uses.pkgs = nixpkgs.set;
 
     provides = { pkgs }: [
       (neovim.server {

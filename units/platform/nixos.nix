@@ -1,5 +1,6 @@
 {
   types,
+  nixpkgs,
   units,
   self,
   define,
@@ -8,7 +9,7 @@
 
 let
   t = types;
-  inherit (units.platform) host nixpkgs;
+  inherit (units.platform) host;
 in
 
 {
@@ -51,6 +52,7 @@ in
     uses = {
       inherit (host) name;
       inherit (nixpkgs) system;
+      pkgs = nixpkgs.set;
       modules = self.module;
     };
 
@@ -58,12 +60,21 @@ in
       {
         name,
         system,
+        pkgs,
         modules,
       }:
       [
         (self.machine {
           inherit name system;
-          inherit modules;
+
+          modules = modules ++ [
+            {
+              nixpkgs = {
+                inherit pkgs;
+                hostPlatform = system;
+              };
+            }
+          ];
         })
       ];
   };

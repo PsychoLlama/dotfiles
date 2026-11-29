@@ -78,7 +78,8 @@
       inherit (inputs.nixpkgs) lib;
 
       rhizome = inputs.rhizome.lib;
-      units = rhizome.load ./units { inherit inputs lib; };
+      nixpkgs = rhizome.load ./nixpkgs { inherit lib; };
+      units = rhizome.load ./units { inherit inputs lib nixpkgs; };
       inherit (units) neovim;
 
       # One tree per machine in `units/hosts`.
@@ -86,12 +87,16 @@
 
       # What the graph prints for a box or an edge: the name without what is
       # the same everywhere. `platform.host.instance[nas-001]` is
-      # `host[nas-001]`, and `services.ntfy.unit` is `services.ntfy`.
+      # `host[nas-001]`, and `services.ntfy.unit` is `services.ntfy`. What is
+      # loaded from outside `units/` leads with its root: `nixpkgs.set`.
       display =
         { address, label }:
         let
+          root = baseNameOf (toString address.namespace);
+
           parts =
-            lib.remove "platform" address.path
+            lib.optional (root != "units") root
+            ++ lib.remove "platform" address.path
             ++ lib.optional (
               !lib.elem address.name [
                 "unit"
@@ -110,12 +115,13 @@
           {
             name = "dotfiles";
             scopes = [
+              nixpkgs.scope
               units.platform.host.scope
               units.platform.user.scope
             ];
           }
           [
-            (units.platform.nixpkgs.set pkgs)
+            (nixpkgs.set pkgs)
             neovim.unit
             neovim.profiles.full.unit
             (rhizome.discard units.platform.home-manager.module)

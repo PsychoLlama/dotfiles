@@ -4,7 +4,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ---
 
 - Config is composed with rhizome. The `rhizome` skill documents the library; this one covers only what is specific to this repo.
-- `flake.nix` loads `units/` with `rhizome.load`. Every file takes `{ lib, rhizome, inputs, units, self, define, ... }` and returns an attrset.
+- `flake.nix` loads `units/` with `rhizome.load`. Every file takes `{ lib, inputs, nixpkgs, units, self, define, ... }` and returns an attrset.
 
 ## House conventions
 
@@ -22,8 +22,9 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `user.identity`, `theme.palette`, `agents.memory`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `nushell.abbreviation`: shell abbreviations, from any unit.
 - `agents.skill`: a skill for every agent. `claude-code.settings` and `claude-code.plugin`: Claude Code only.
-- `nixpkgs.set` is `pkgs`, built once per host and handed to NixOS. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
-- `nixpkgs.system`, `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
+- `nixpkgs` is its own load root (`nixpkgs/`), passed to every unit file as `nixpkgs`. Its scope is whatever owns one package set.
+- `nixpkgs.set` is `pkgs`, built once per `nixpkgs.instance { source; system; }`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
+- `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
 
@@ -41,7 +42,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 
 ## Hosts
 
-- `units/hosts/<name>/default.nix` exports a `host.instance` holding a `user.instance` as its `unit`.
+- `units/hosts/<name>/default.nix` exports its `unit`: a `nixpkgs.instance` holding a `host.instance` holding a `user.instance`.
 - The host writes the facts: identity, trusted directories, palette.
 - Every host becomes `nixosConfigurations.<name>`.
 

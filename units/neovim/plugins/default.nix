@@ -1,5 +1,6 @@
 # Every plugin. One with settings of its own gets a directory beside this.
 {
+  nixpkgs,
   units,
   self,
   define,
@@ -15,7 +16,7 @@ in
 
 {
   main = define.unit {
-    uses.pkgs = units.platform.nixpkgs.set;
+    uses.pkgs = nixpkgs.set;
 
     provides = { pkgs }: [
       (plugin "cmp-buffer" null)

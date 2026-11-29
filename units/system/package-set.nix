@@ -1,5 +1,6 @@
 {
   lib,
+  nixpkgs,
   units,
   inputs,
   define,
@@ -7,7 +8,7 @@
 }:
 
 let
-  inherit (units.platform) nixos nixpkgs;
+  inherit (units.platform) nixos;
 in
 
 {

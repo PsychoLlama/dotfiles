@@ -1,8 +1,13 @@
-{ units, define, ... }:
+{
+  nixpkgs,
+  units,
+  define,
+  ...
+}:
 
 {
   unit = define.unit {
-    uses.pkgs = units.platform.nixpkgs.set;
+    uses.pkgs = nixpkgs.set;
 
     provides = { pkgs }: [
       (units.agents.skill {

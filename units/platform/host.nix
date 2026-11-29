@@ -1,6 +1,7 @@
 # A machine, and what is true of all of it.
 {
   types,
+  nixpkgs,
   units,
   inputs,
   self,
@@ -10,7 +11,7 @@
 
 let
   t = types;
-  inherit (units.platform) nixos nixpkgs;
+  inherit (units.platform) nixos;
 
   fact =
     type:
@@ -29,25 +30,19 @@ in
   instance = self.scope.instance (input: {
     label = input.name;
 
-    type = {
-      name = self.name.type;
-      system = nixpkgs.system.type;
-    };
+    type.name = self.name.type;
 
     includes = [
       (self.name input.name)
-      (nixpkgs.system input.system)
 
       (nixos.module {
         networking.hostName = input.name;
-        nixpkgs.hostPlatform = input.system;
 
         # Surfaces the source commit in `nixos-version --json`.
         system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
       })
 
       nixos.unit
-      nixpkgs.unit
     ];
   });
 }

@@ -4,6 +4,7 @@
 {
   lib,
   types,
+  nixpkgs,
   units,
   self,
   define,
@@ -12,7 +13,7 @@
 
 let
   t = types;
-  inherit (units.platform) home-manager nixpkgs user;
+  inherit (units.platform) home-manager user;
 
   optional = type: t.default (t.either type t.null) null;
 

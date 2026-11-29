@@ -8,6 +8,7 @@ Nix configs for my workstations. Includes many custom features.
 - `pkgs/`: Custom package derivations. Overlayed as `pkgs.custom`.
   - `overlays.nix`: Every overlay the package set is built with.
   - `*.nvim/`: Custom neovim plugins.
+- `nixpkgs/`: Rhizome units that build a package set. Passed to `units/` as `nixpkgs`.
 - `units/`: Everything else, composed with `rhizome` (typed facts and collections shared between units). Loaded as `units.<path>`.
   - `platform/`: The `host` and `user` scopes and instances, and the facts and collections every unit shares.
   - `programs/`, `services/`, `system/`, `agents/`: One unit per concern.

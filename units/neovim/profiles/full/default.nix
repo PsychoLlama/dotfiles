@@ -1,6 +1,7 @@
 # Everything I want in the editor. Stands without a machine around it:
 # `nix shell dotfiles#neovim`.
 {
+  nixpkgs,
   units,
   self,
   define,
@@ -13,7 +14,7 @@ in
 
 {
   main = define.unit {
-    uses.pkgs = units.platform.nixpkgs.set;
+    uses.pkgs = nixpkgs.set;
 
     provides = { pkgs }: [
       (neovim.package (

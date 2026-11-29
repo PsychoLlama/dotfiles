@@ -6,14 +6,10 @@
   ...
 }:
 
-let
-  inherit (units.platform) host;
-in
-
 {
   # Names of unfree packages to allow.
   unfree-packages = define.collection {
-    scope = host.scope;
+    scope = units.scope;
     type = types.str;
   };
 }
