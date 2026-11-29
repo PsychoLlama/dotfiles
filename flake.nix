@@ -90,7 +90,13 @@
       };
 
       # One tree per machine in `units/hosts`.
-      hosts = lib.mapAttrs (_: host: rhizome.eval { name = "dotfiles"; } host.unit) units.hosts;
+      hosts = lib.mapAttrs (
+        _: host:
+        rhizome.eval { name = "dotfiles"; } [
+          units.outputs.overlays.unit
+          host.unit
+        ]
+      ) units.hosts;
 
       # What the graph prints for a box or an edge: the name without what is
       # the same everywhere. `platform.host.instance[nas-001]` is
@@ -119,6 +125,7 @@
       project = rhizome.eval { name = "dotfiles"; } [
         (flake.inputs inputs)
         flake.unit
+        units.outputs.overlays.unit
         units.outputs.templates.unit
 
         (map (
@@ -138,8 +145,6 @@
 
     project.collect flake.output
     // {
-      overlays = import ./pkgs/overlays.nix inputs;
-
       nixosConfigurations = lib.mapAttrs (
         _: host:
         lib.nixosSystem {

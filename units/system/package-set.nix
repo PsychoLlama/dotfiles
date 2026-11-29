@@ -1,6 +1,7 @@
 {
   lib,
   nixpkgs,
+  flake,
   units,
   inputs,
   self,
@@ -22,8 +23,10 @@ in
 
   # What every package set of mine is built with, on a machine or off.
   main = define.unit {
-    provides = [
-      (map nixpkgs.overlays (lib.attrValues (import ../../pkgs/overlays.nix inputs)))
+    uses.overlays = flake.overlay;
+
+    provides = { overlays }: [
+      (nixpkgs.overlays.each (lib.attrValues overlays))
 
       # Unfree licenses. To be replaced with libre alternatives.
       (map nixpkgs.config.unfree-packages [

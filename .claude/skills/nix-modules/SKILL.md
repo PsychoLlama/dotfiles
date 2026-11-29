@@ -25,7 +25,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `nixpkgs` is its own load root (`nixpkgs/`), passed to every unit file as `nixpkgs`. Its scope is whatever owns one package set.
 - `nixpkgs.set` is `pkgs`, built once per `nixpkgs.instance { source; system; }`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
 - `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
-- `flake` is its own load root (`flake/`). `flake.package { name = drv; }` and `flake.dev-shell { … }` are per system; `flake.template { … }` is not. `flake.output { … }` is anything else a flake returns.
+- `flake` is its own load root (`flake/`). `flake.package { name = drv; }` and `flake.dev-shell { … }` are per system; `flake.template { … }` and `flake.overlay { … }` are not. `flake.output { … }` is anything else a flake returns.
 - `flake.inputs` is the flake's inputs as a fact. Unit files also still take `inputs` as an argument.
 - `units/outputs/` states them. `flake.nix` evaluates one tree with a `nixpkgs.instance` per system and returns `collect flake.output`.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.

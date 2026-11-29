@@ -59,6 +59,9 @@ in
     type = t.attrs-of t.path;
   };
 
+  # `overlays`, by name.
+  overlay = named "overlays" { type = t.attrs-of t.function; };
+
   # `templates`, by name.
   template = named "templates" {
     type = t.attrs-of {
@@ -92,7 +95,11 @@ in
 
   # Offers what no system owns.
   unit = define.unit {
-    uses.templates = self.template;
-    provides = { templates }: [ (self.output { inherit templates; }) ];
+    uses = {
+      overlays = self.overlay;
+      templates = self.template;
+    };
+
+    provides = { overlays, templates }: [ (self.output { inherit overlays templates; }) ];
   };
 }
