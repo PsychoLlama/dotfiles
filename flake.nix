@@ -97,6 +97,7 @@
       };
 
       inherit (roots) dotfiles;
+      hosts = lib.attrValues dotfiles.hosts;
 
       # Every output, stated by units.
       flake = rhizome.lib.eval { name = "dotfiles"; } [
@@ -108,9 +109,6 @@
         dotfiles.outputs.overlays.unit
         dotfiles.outputs.templates.unit
 
-        # One tree per machine in `roots/dotfiles/hosts`.
-        (lib.mapAttrsToList (_: host: host.unit) dotfiles.hosts)
-
         (map (
           system:
           roots.nixpkgs.instance
@@ -120,9 +118,13 @@
             }
             [
               roots.flake.system
+              dotfiles.system.package-set.unit
               dotfiles.outputs.unit
+
+              # Machines on one system share its package set.
+              (map (host: host.unit) (lib.filter (host: host.values.system == system) hosts))
             ]
-        ) (import systems))
+        ) (lib.unique (import systems ++ map (host: host.values.system) hosts)))
       ];
     in
 

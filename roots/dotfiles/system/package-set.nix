@@ -1,28 +1,15 @@
+# What every package set of mine is built with. Goes beside the hosts in a
+# `nixpkgs.instance`, never inside one: hosts on one system share the set.
 {
   lib,
   nixpkgs,
   flake,
-  units,
-  inputs,
-  self,
   define,
   ...
 }:
 
-let
-  inherit (units.platform) nixos;
-in
-
 {
-  unit = define.group {
-    includes = [
-      self.main
-      self.registry
-    ];
-  };
-
-  # What every package set of mine is built with, on a machine or off.
-  main = define.unit {
+  unit = define.unit {
     uses.overlays = flake.overlay;
 
     provides = { overlays }: [
@@ -33,23 +20,6 @@ in
         "claude-code-bin"
         "spotify"
       ])
-    ];
-  };
-
-  registry = define.unit {
-    provides = [
-      (nixos.module (
-        { lib, ... }:
-
-        {
-          # Pin `<nixpkgs>` and `flake:nixpkgs` to match system packages.
-          nixpkgs.flake = {
-            source = lib.mkForce inputs.nixpkgs-unstable; # Stable is dumb. Live a little.
-            setNixPath = lib.mkForce true;
-            setFlakeRegistry = true;
-          };
-        }
-      ))
     ];
   };
 }

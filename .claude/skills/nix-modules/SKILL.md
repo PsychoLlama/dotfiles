@@ -27,7 +27,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
 - `flake` is its own load root (`roots/flake/`). `flake.package { name = drv; }` and `flake.dev-shell { … }` are per system; `flake.template { … }`, `flake.overlay { … }`, `flake.nixos-configuration { … }` and `flake.root { … }` (`rhizome.roots`) are not. `flake.output { … }` is anything else a flake returns.
 - `flake.inputs` is the flake's inputs as a fact. Unit files also still take `inputs` as an argument.
-- `outputs/` states them. `flake.nix` evaluates one tree, holding every host and a `nixpkgs.instance` per system, and returns `collect flake.output`.
+- `outputs/` states them. `flake.nix` evaluates one tree, a `nixpkgs.instance` per system, and returns `collect flake.output`.
 - `outputs.graph` draws that tree's routes as the `graph` package.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
@@ -43,13 +43,15 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - A profile is a group of units.
 - Profiles do not define new features: only groupings.
 - Hosts prefer profiles over specific units.
-- `profiles/substrate` is the baseline every host needs: package set, nix daemon, secrets.
+- `profiles/substrate` is the baseline every host needs: nix daemon, secrets.
 
 ## Hosts
 
-- `hosts/<name>/default.nix` exports its `unit`: a `nixpkgs.instance` holding a `host.instance` holding a `user.instance`.
+- `hosts/<name>/default.nix` exports its `unit`, a `host.instance` holding a `user.instance`, and `values.system`.
+- `flake.nix` builds one `nixpkgs.instance` per system and puts each host in the one for its system. Hosts on one system share a package set.
+- `system.package-set` states the overlays and unfree names. It sits beside the hosts, never inside one.
 - The host writes the facts: identity, trusted directories, palette.
-- Every host becomes `nixosConfigurations.<name>`. `flake.nix` includes each `hosts.<name>.unit`.
+- Every host becomes `nixosConfigurations.<name>`.
 
 ## Nix conventions
 

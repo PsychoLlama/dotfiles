@@ -1,6 +1,5 @@
 # My personal laptop and primary development machine.
 {
-  nixpkgs,
   units,
   inputs,
   self,
@@ -113,39 +112,34 @@ in
     ];
   };
 
-  unit =
-    nixpkgs.instance
+  # Decides which package set it is built from.
+  values.system = "x86_64-linux";
+
+  unit = host.instance { name = "ava"; } [
+    self.hardware
+    (theme.palette theme.values.palettes.one-dark)
+
+    (user.instance
       {
-        source = inputs.nixpkgs;
-        system = "x86_64-linux";
+        username = "overlord";
+        name = "Jesse Gibson";
+        email = "JesseTheGibson@gmail.com";
       }
       [
-        (host.instance { name = "ava"; } [
-          self.hardware
-          (theme.palette theme.values.palettes.one-dark)
+        self.account
 
-          (user.instance
-            {
-              username = "overlord";
-              name = "Jesse Gibson";
-              email = "JesseTheGibson@gmail.com";
-            }
-            [
-              self.account
-
-              (map user.trusted-directory [
-                "~/projects/psychollama"
-                "~/projects/@scratch"
-                "~/projects/retreon"
-                "~/projects/ambient-computer"
-              ])
-
-              profiles.substrate.unit
-              profiles.full.unit
-              profiles.home-lab-admin.unit
-              profiles.linux-desktop.unit
-            ]
-          )
+        (map user.trusted-directory [
+          "~/projects/psychollama"
+          "~/projects/@scratch"
+          "~/projects/retreon"
+          "~/projects/ambient-computer"
         ])
-      ];
+
+        profiles.substrate.unit
+        profiles.full.unit
+        profiles.home-lab-admin.unit
+        profiles.linux-desktop.unit
+      ]
+    )
+  ];
 }

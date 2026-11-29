@@ -18,7 +18,7 @@ in
   unit = define.unit {
     provides = [
       (nixos.module (
-        { pkgs, ... }:
+        { lib, pkgs, ... }:
 
         {
           nix = {
@@ -33,6 +33,13 @@ in
               experimental-features = "nix-command flakes";
               flake-registry = null; # Disable default listings.
             };
+          };
+
+          # Pin `<nixpkgs>` and `flake:nixpkgs` to match system packages.
+          nixpkgs.flake = {
+            source = lib.mkForce nixpkgs-unstable; # Stable is dumb. Live a little.
+            setNixPath = lib.mkForce true;
+            setFlakeRegistry = true;
           };
         }
       ))

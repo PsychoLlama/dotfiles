@@ -24,7 +24,6 @@ in
     includes = [
       self.main
       units.system.nix-daemon.unit
-      units.system.package-set.unit
     ];
   };
 }
