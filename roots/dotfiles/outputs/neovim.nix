@@ -15,7 +15,7 @@ in
 {
   main = define.unit {
     uses.neovim = neovim.product;
-    provides = { neovim }: [ (flake.package { inherit neovim; }) ];
+    provides = { neovim }: [ (flake.per-system.package { inherit neovim; }) ];
   };
 
   unit = user.detached { } [

@@ -111,13 +111,12 @@
 
         (map (
           system:
-          roots.nixpkgs.instance
+          roots.flake.per-system.instance
             {
               source = nixpkgs;
               inherit system;
             }
             [
-              roots.flake.system
               dotfiles.system.package-set.unit
               dotfiles.outputs.unit
 

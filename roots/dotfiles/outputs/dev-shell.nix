@@ -15,7 +15,7 @@
     provides =
       { pkgs, inputs }:
       [
-        (flake.dev-shell {
+        (flake.per-system.dev-shell {
           default = pkgs.mkShell {
             packages = [
               inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default

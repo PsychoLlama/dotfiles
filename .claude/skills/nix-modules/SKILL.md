@@ -25,9 +25,9 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `nixpkgs` is its own load root (`roots/nixpkgs/`), passed to every unit file as `nixpkgs`. Its scope is whatever owns one package set.
 - `nixpkgs.set` is `pkgs`, built once per `nixpkgs.instance { source; system; }`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
 - `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
-- `flake` is its own load root (`roots/flake/`). `flake.package { name = drv; }` and `flake.dev-shell { … }` are per system; `flake.template { … }`, `flake.overlay { … }`, `flake.nixos-configuration { … }` and `flake.root { … }` (`rhizome.roots`) are not. `flake.output { … }` is anything else a flake returns.
+- `flake` is its own load root (`roots/flake/`). `flake.per-system.package { name = drv; }` and `flake.per-system.dev-shell { … }` are stated once for each system; `flake.template { … }`, `flake.overlay { … }`, `flake.nixos-configuration { … }` and `flake.root { … }` (`rhizome.roots`) are not. `flake.output { … }` is anything else a flake returns.
 - `flake.inputs` is the flake's inputs as a fact. Unit files also still take `inputs` as an argument.
-- `outputs/` states them. `flake.nix` evaluates one tree, a `nixpkgs.instance` per system, and returns `collect flake.output`.
+- `outputs/` states them. `flake.nix` evaluates one tree, a `flake.per-system.instance` per system, and returns `collect flake.output`.
 - `outputs.graph` draws that tree's routes as the `graph` package.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
@@ -48,7 +48,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ## Hosts
 
 - `hosts/<name>/default.nix` exports its `unit`, a `host.instance` holding a `user.instance`, and `values.system`.
-- `flake.nix` builds one `nixpkgs.instance` per system and puts each host in the one for its system. Hosts on one system share a package set.
+- `flake.nix` builds one `flake.per-system.instance` per system (a `nixpkgs.instance` that also offers the per-system outputs) and puts each host in the one for its system. Hosts on one system share a package set.
 - `system.package-set` states the overlays and unfree names. It sits beside the hosts, never inside one.
 - The host writes the facts: identity, trusted directories, palette.
 - Every host becomes `nixosConfigurations.<name>`.

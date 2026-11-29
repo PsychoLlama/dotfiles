@@ -3,7 +3,6 @@
 {
   lib,
   types,
-  nixpkgs,
   self,
   define,
   ...
@@ -29,15 +28,24 @@ let
   # By name, from every statement.
   named =
     path: definition:
-    define.collection (
-      definition
-      // {
-        combine = entries: merge path (map (entry: entry.value) entries);
-      }
-    );
+    define.collection (definition // { combine = self.lib.combine path; });
 in
 
 {
+  lib = {
+    /**
+      A `combine` for a collection of attrsets stated by name. `path` is
+      where the result lands in the outputs, for errors.
+
+      # Type
+
+      ```
+      combine :: [String] -> [{ file, value :: AttrSet }] -> AttrSet
+      ```
+    */
+    combine = path: entries: merge path (map (entry: entry.value) entries);
+  };
+
   # The flake's `inputs`.
   inputs = define.fact { type = t.attrs; };
 
@@ -45,18 +53,6 @@ in
   output = define.collection {
     type = t.attrs;
     combine = entries: merge [ ] (map (entry: entry.value) entries);
-  };
-
-  # `packages.<system>`, by name.
-  package = named [ "packages" ] {
-    scope = nixpkgs.scope;
-    type = t.attrs-of t.path;
-  };
-
-  # `devShells.<system>`, by name.
-  dev-shell = named [ "devShells" ] {
-    scope = nixpkgs.scope;
-    type = t.attrs-of t.path;
   };
 
   # `overlays`, by name.
@@ -75,29 +71,6 @@ in
       description = t.str;
       path = t.path;
     };
-  };
-
-  # Offers what one system's package set built. Goes in each
-  # `nixpkgs.instance` the flake has outputs for.
-  system = define.unit {
-    uses = {
-      system = nixpkgs.system;
-      packages = self.package;
-      shells = self.dev-shell;
-    };
-
-    provides =
-      {
-        system,
-        packages,
-        shells,
-      }:
-      [
-        (self.output {
-          packages.${system} = packages;
-          devShells.${system} = shells;
-        })
-      ];
   };
 
   # Offers what no system owns.

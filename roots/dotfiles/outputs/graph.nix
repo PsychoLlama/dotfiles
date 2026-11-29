@@ -58,7 +58,7 @@ in
         routes,
       }:
       [
-        (flake.package {
+        (flake.per-system.package {
           graph = pkgs.callPackage inputs.rhizome.lib.render.dot {
             inherit routes display;
             format = "svg";
