@@ -141,7 +141,7 @@
       ) hosts;
 
       # Who writes what to whom, as Graphviz. See `just graph`.
-      graphs = lib.mapAttrs (_: host: rhizome.graph.dot { inherit display; } host.routes) hosts;
+      graphs = lib.mapAttrs (_: host: rhizome.render.dot { inherit display; } host.routes) hosts;
 
       packages = eachSystem (
         _: pkgs: {
