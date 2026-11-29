@@ -3,7 +3,7 @@
 {
   lib,
   types,
-  units,
+  root,
   self,
   define,
   ...
@@ -11,7 +11,7 @@
 
 let
   t = types;
-  inherit (units.platform) user;
+  inherit (root.platform) user;
 in
 
 {

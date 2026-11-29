@@ -1,4 +1,4 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 let
   # The collector's only listener. Loopback: nothing is exposed off-box.
@@ -12,7 +12,7 @@ in
 # details; the shape of what lands in `sink` is expected to change.
 
 let
-  inherit (units.platform) home-manager nixos user;
+  inherit (root.platform) home-manager nixos user;
 in
 
 {
@@ -88,7 +88,7 @@ in
         }
       ))
 
-      (units.programs.claude-code.settings {
+      (root.programs.claude-code.settings {
         env = {
           CLAUDE_CODE_ENABLE_TELEMETRY = "1";
           OTEL_METRICS_EXPORTER = "otlp";

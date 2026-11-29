@@ -1,6 +1,6 @@
 # My personal laptop and primary development machine.
 {
-  units,
+  root,
   inputs,
   self,
   define,
@@ -8,7 +8,7 @@
 }:
 
 let
-  inherit (units.platform)
+  inherit (root.platform)
     home-manager
     host
     nixos
@@ -16,7 +16,7 @@ let
     user
     ;
 
-  inherit (units) profiles;
+  inherit (root) profiles;
 in
 
 {

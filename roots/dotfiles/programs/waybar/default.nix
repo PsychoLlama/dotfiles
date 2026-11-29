@@ -1,7 +1,7 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 let
-  inherit (units.platform) home-manager theme;
+  inherit (root.platform) home-manager theme;
 in
 
 {
@@ -24,7 +24,7 @@ in
           # Sway's own idle inhibitor is the module's reason to exist, so key off
           # the service rather than assuming a profile wired it up.
           swayidle = config.services.swayidle;
-          path-condition = units.services.swayidle.lib.disabled-flag config.home.username;
+          path-condition = root.services.swayidle.lib.disabled-flag config.home.username;
 
           # Sway ignores every idle inhibitor that isn't attached to the lock surface
           # while a session lock is held (`sway_idle_inhibit_v1_is_active`), so waybar's

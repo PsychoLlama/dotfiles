@@ -9,7 +9,7 @@ Nix configs for my workstations. Includes many custom features.
   - `overlays.nix`: Every overlay the package set is built with.
   - `*.nvim/`: Custom neovim plugins.
 - `roots/`: Config composed with `rhizome` (typed facts and collections shared between units). One `rhizome.load` root per directory, exported as `rhizome.roots.<name>`.
-  - `dotfiles/`: Machines and what runs on them. Its files reach each other as `units.<path>`.
+  - `dotfiles/`: Machines and what runs on them. Its files reach each other as `root.<path>`.
     - `platform/`: The `host` and `user` scopes and instances, and the facts and collections every unit shares.
     - `programs/`, `services/`, `system/`, `agents/`: One unit per concern.
     - `neovim/`: Neovim, assembled from collections. An unopinionated nixvim alternative.

@@ -1,6 +1,6 @@
 {
   types,
-  units,
+  root,
   self,
   define,
   ...
@@ -8,8 +8,8 @@
 
 let
   t = types;
-  inherit (units) agents;
-  inherit (units.platform) home-manager user;
+  inherit (root) agents;
+  inherit (root.platform) home-manager user;
 
   # Everything written here may hold packages, so it may be a function of
   # the Home Manager module's arguments: `{ config, lib, pkgs, ... }: { }`.
@@ -67,7 +67,7 @@ in
       }:
       [
         # `a` short for `agent`
-        (units.programs.nushell.abbreviation { a = "claude"; })
+        (root.programs.nushell.abbreviation { a = "claude"; })
 
         (home-manager.module (
           args@{
@@ -295,18 +295,18 @@ in
   unit = define.group {
     includes = [
       self.main
-      units.programs.claude-code.hooks.agent-history.unit
-      units.programs.claude-code.hooks.auto-format.unit
-      units.programs.claude-code.hooks.block-env-files.unit
-      units.programs.claude-code.hooks.direnv.unit
-      units.programs.claude-code.hooks.notify-permission-request.unit
-      units.programs.claude-code.plugins.chrome-devtools.unit
-      units.programs.claude-code.plugins.lua-lsp.unit
-      units.programs.claude-code.plugins.nil-lsp.unit
-      units.programs.claude-code.plugins.nushell-lsp.unit
-      units.programs.claude-code.plugins.rust-lsp.unit
-      units.programs.claude-code.plugins.typescript-lsp.unit
-      units.programs.claude-code.statusline.unit
+      root.programs.claude-code.hooks.agent-history.unit
+      root.programs.claude-code.hooks.auto-format.unit
+      root.programs.claude-code.hooks.block-env-files.unit
+      root.programs.claude-code.hooks.direnv.unit
+      root.programs.claude-code.hooks.notify-permission-request.unit
+      root.programs.claude-code.plugins.chrome-devtools.unit
+      root.programs.claude-code.plugins.lua-lsp.unit
+      root.programs.claude-code.plugins.nil-lsp.unit
+      root.programs.claude-code.plugins.nushell-lsp.unit
+      root.programs.claude-code.plugins.rust-lsp.unit
+      root.programs.claude-code.plugins.typescript-lsp.unit
+      root.programs.claude-code.statusline.unit
     ];
   };
 }

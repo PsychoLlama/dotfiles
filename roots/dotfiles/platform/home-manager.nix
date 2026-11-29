@@ -2,7 +2,7 @@
 # module here until it owns its files itself.
 {
   types,
-  units,
+  root,
   inputs,
   self,
   define,
@@ -11,7 +11,7 @@
 
 let
   t = types;
-  inherit (units.platform) nixos user;
+  inherit (root.platform) nixos user;
 in
 
 {

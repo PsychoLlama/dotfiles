@@ -1,7 +1,7 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 let
-  inherit (units.platform) home-manager nixos;
+  inherit (root.platform) home-manager nixos;
 in
 
 {

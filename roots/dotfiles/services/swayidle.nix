@@ -1,12 +1,12 @@
 {
-  units,
+  root,
   self,
   define,
   ...
 }:
 
 let
-  inherit (units.platform) home-manager;
+  inherit (root.platform) home-manager;
 in
 
 {

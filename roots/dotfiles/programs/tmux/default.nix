@@ -1,14 +1,14 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 let
-  inherit (units.platform) home-manager;
+  inherit (root.platform) home-manager;
 in
 
 {
   unit = define.unit {
     provides = [
       (home-manager.lib.program "tmux")
-      (units.programs.nushell.abbreviation { t = "tmux"; })
+      (root.programs.nushell.abbreviation { t = "tmux"; })
 
       (home-manager.module (
         { config, pkgs, ... }:

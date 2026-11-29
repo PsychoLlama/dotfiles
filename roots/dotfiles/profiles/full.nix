@@ -1,12 +1,12 @@
 {
-  units,
+  root,
   self,
   define,
   ...
 }:
 
 let
-  inherit (units.platform) home-manager nixos;
+  inherit (root.platform) home-manager nixos;
 in
 
 {
@@ -62,56 +62,56 @@ in
   unit = define.group {
     includes = [
       self.main
-      units.agents.unit
-      units.profiles.agent-skills.unit
-      units.programs.bat.unit
-      units.programs.bottom.unit
-      units.programs.carapace.unit
-      units.programs.claude-code.unit
-      units.programs.codex.unit
-      units.programs.delta.unit
-      units.programs.dictation.unit
-      units.programs.direnv.unit
+      root.agents.unit
+      root.profiles.agent-skills.unit
+      root.programs.bat.unit
+      root.programs.bottom.unit
+      root.programs.carapace.unit
+      root.programs.claude-code.unit
+      root.programs.codex.unit
+      root.programs.delta.unit
+      root.programs.dictation.unit
+      root.programs.direnv.unit
       (home-manager.lib.package "dive")
       (home-manager.lib.package "dix")
       (home-manager.lib.package "doggo")
-      units.neovim.unit
-      units.neovim.profiles.full.unit
-      units.programs.fd.unit
+      root.neovim.unit
+      root.neovim.profiles.full.unit
+      root.programs.fd.unit
       (home-manager.lib.program "fzf")
-      units.programs.gh.unit
-      units.programs.git.unit
-      units.programs.glow.unit
+      root.programs.gh.unit
+      root.programs.git.unit
+      root.programs.glow.unit
       (home-manager.lib.program "jq")
       (home-manager.lib.package "miniserve")
       (home-manager.lib.package "nix-output-monitor")
-      units.programs.nushell.unit
-      units.programs.nushell.swizzle.unit
+      root.programs.nushell.unit
+      root.programs.nushell.swizzle.unit
       (home-manager.lib.package "python3")
-      units.programs.spotify.unit
-      units.programs.starship.unit
-      units.programs.sway.unit
+      root.programs.spotify.unit
+      root.programs.starship.unit
+      root.programs.sway.unit
       (home-manager.lib.package "termshark")
-      units.programs.tmux.unit
-      units.programs.viu.unit
+      root.programs.tmux.unit
+      root.programs.viu.unit
       (home-manager.lib.package "viddy")
-      units.programs.wezterm.unit
+      root.programs.wezterm.unit
       (home-manager.lib.package "whois")
-      units.programs.wireshark.unit
+      root.programs.wireshark.unit
       (home-manager.lib.program "zoxide")
-      units.services.agenix.unit
-      units.services.avahi.unit
-      units.services.greetd.unit
-      units.services.pipewire.unit
-      units.services.podman.unit
-      units.services.restic.unit
-      units.services.ssh-agent.unit
-      units.services.syncthing.unit
-      units.services.tailscale.unit
-      units.services.zfs.unit
-      units.system.fonts.unit
-      units.system.observability.unit
-      units.system.zram.unit
+      root.services.agenix.unit
+      root.services.avahi.unit
+      root.services.greetd.unit
+      root.services.pipewire.unit
+      root.services.podman.unit
+      root.services.restic.unit
+      root.services.ssh-agent.unit
+      root.services.syncthing.unit
+      root.services.tailscale.unit
+      root.services.zfs.unit
+      root.system.fonts.unit
+      root.system.observability.unit
+      root.system.zram.unit
     ];
   };
 }

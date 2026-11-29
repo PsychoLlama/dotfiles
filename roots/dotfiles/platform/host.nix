@@ -2,7 +2,7 @@
 {
   types,
   nixpkgs,
-  units,
+  root,
   inputs,
   self,
   define,
@@ -11,7 +11,7 @@
 
 let
   t = types;
-  inherit (units.platform) nixos;
+  inherit (root.platform) nixos;
 
   fact =
     type:

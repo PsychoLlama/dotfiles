@@ -1,6 +1,6 @@
 {
   types,
-  units,
+  root,
   self,
   define,
   ...
@@ -8,7 +8,7 @@
 
 let
   t = types;
-  inherit (units.platform) home-manager user;
+  inherit (root.platform) home-manager user;
 in
 
 {

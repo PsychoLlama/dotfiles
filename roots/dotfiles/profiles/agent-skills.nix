@@ -1,13 +1,13 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 {
   unit = define.group {
     includes = [
-      units.agents.skills.codex-review.unit
-      units.agents.skills.notify.unit
-      units.agents.skills.nushell-development.unit
-      units.agents.skills.pull-requests.unit
-      units.agents.skills.using-nix.unit
+      root.agents.skills.codex-review.unit
+      root.agents.skills.notify.unit
+      root.agents.skills.nushell-development.unit
+      root.agents.skills.pull-requests.unit
+      root.agents.skills.using-nix.unit
     ];
   };
 }

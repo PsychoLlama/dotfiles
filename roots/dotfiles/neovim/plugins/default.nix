@@ -1,15 +1,15 @@
 # Every plugin. One with settings of its own gets a directory beside this.
 {
   nixpkgs,
-  units,
+  root,
   self,
   define,
   ...
 }:
 
 let
-  inherit (units) neovim;
-  inherit (units.neovim) plugins;
+  inherit (root) neovim;
+  inherit (root.neovim) plugins;
 
   plugin = name: config: neovim.plugin { inherit name config; };
 in

@@ -4,14 +4,14 @@
 # programs I would rather configure myself.
 {
   types,
-  units,
+  root,
   define,
   ...
 }:
 
 let
   t = types;
-  inherit (units.platform) host;
+  inherit (root.platform) host;
 
   colors = {
     black = t.str;

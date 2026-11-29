@@ -1,6 +1,6 @@
 # What everything else stands on.
 {
-  units,
+  root,
   inputs,
   self,
   define,
@@ -9,7 +9,7 @@
 
 let
   inherit (inputs) agenix;
-  inherit (units.platform) home-manager nixos;
+  inherit (root.platform) home-manager nixos;
 in
 
 {
@@ -23,7 +23,7 @@ in
   unit = define.group {
     includes = [
       self.main
-      units.system.nix-daemon.unit
+      root.system.nix-daemon.unit
     ];
   };
 }

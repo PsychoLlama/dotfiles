@@ -84,12 +84,12 @@
       # Each directory of `roots/`. Later ones build on earlier ones, and
       # all of them on the roots rhizome ships.
       roots = {
-        dotfiles = rhizome.lib.load ./roots/dotfiles {
+        dotfiles = rhizome.lib.load { name = "dotfiles"; } ./roots/dotfiles {
           inherit inputs lib;
           inherit (rhizome.roots) flake nixpkgs;
         };
 
-        flake = rhizome.lib.load ./roots/flake {
+        flake = rhizome.lib.load { name = "dotfiles/flake"; } ./roots/flake {
           inherit lib;
           inherit (rhizome.roots) flake nixpkgs;
           inherit (roots) dotfiles;

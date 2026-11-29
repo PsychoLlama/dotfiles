@@ -1,7 +1,7 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 let
-  inherit (units.platform) nixos;
+  inherit (root.platform) nixos;
 in
 
 {

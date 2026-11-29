@@ -1,8 +1,8 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 let
-  inherit (units) agents;
-  inherit (units.platform) home-manager nixos;
+  inherit (root) agents;
+  inherit (root.platform) home-manager nixos;
 in
 
 {

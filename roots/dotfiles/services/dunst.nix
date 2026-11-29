@@ -1,12 +1,12 @@
 {
-  units,
+  root,
   self,
   define,
   ...
 }:
 
 let
-  inherit (units.platform) home-manager;
+  inherit (root.platform) home-manager;
 in
 
 {
@@ -17,7 +17,7 @@ in
         { lib, pkgs, ... }:
 
         let
-          play-sound = lib.getExe (units.system.sound-theme.lib.player pkgs);
+          play-sound = lib.getExe (root.system.sound-theme.lib.player pkgs);
 
           notificationSound = pkgs.writeShellApplication {
             name = "dunst-notification-sound";
@@ -89,7 +89,7 @@ in
   unit = define.group {
     includes = [
       self.main
-      units.system.sound-theme.unit
+      root.system.sound-theme.unit
     ];
   };
 }

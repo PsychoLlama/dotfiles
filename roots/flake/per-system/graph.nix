@@ -13,20 +13,12 @@
 let
   # The name without what is the same everywhere. `platform.host.instance[ava]`
   # is `host[ava]`, and `services.ntfy.unit` is `services.ntfy`. What is
-  # loaded from another root leads with its name: `nixpkgs.set`.
+  # loaded from another root leads with its name: `rhizome/nixpkgs:set`.
   display =
     { address, label }:
     let
-      root = baseNameOf (toString address.namespace);
-
       parts =
-        lib.optional (
-          !lib.elem root [
-            ""
-            "dotfiles"
-          ]
-        ) root
-        ++ lib.remove "platform" address.path
+        lib.remove "platform" address.path
         ++ lib.optional (
           !lib.elem address.name [
             "unit"
@@ -34,7 +26,18 @@ let
           ]
         ) address.name;
 
-      name = lib.concatStringsSep "." parts;
+      path = lib.concatStringsSep "." parts;
+
+      name =
+        if
+          lib.elem address.root [
+            null
+            "dotfiles"
+          ]
+        then
+          path
+        else
+          "${address.root}:${path}";
     in
     if label == null then name else "${name}[${label}]";
 in

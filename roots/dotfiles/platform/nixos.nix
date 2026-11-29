@@ -3,7 +3,7 @@
   types,
   nixpkgs,
   flake,
-  units,
+  root,
   self,
   define,
   ...
@@ -11,7 +11,7 @@
 
 let
   t = types;
-  inherit (units.platform) host;
+  inherit (root.platform) host;
 in
 
 {

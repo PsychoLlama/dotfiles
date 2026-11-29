@@ -1,9 +1,9 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 {
   unit = define.unit {
     provides = [
-      (units.agents.skill {
+      (root.agents.skill {
         name = "using-nix";
         description = "ALWAYS use this skill for anything related to Nix, NixOS, home-manager, or nixpkgs. This includes writing Nix code, looking up modules/options/packages, answering questions, and debugging Nix errors.";
         body = ./SKILL.md;

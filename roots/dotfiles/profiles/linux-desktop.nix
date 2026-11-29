@@ -1,12 +1,12 @@
 {
-  units,
+  root,
   self,
   define,
   ...
 }:
 
 let
-  inherit (units.platform) home-manager;
+  inherit (root.platform) home-manager;
 in
 
 {
@@ -21,29 +21,29 @@ in
     includes = [
       self.main
       (home-manager.lib.package "acpi")
-      units.programs.bemoji.unit
+      root.programs.bemoji.unit
       (home-manager.lib.package "brightnessctl")
-      units.programs.chromium.unit
-      units.programs.firefox.unit
-      units.programs.fuzzel.unit
+      root.programs.chromium.unit
+      root.programs.firefox.unit
+      root.programs.fuzzel.unit
       (home-manager.lib.package "grim")
       (home-manager.lib.package "pamixer")
       (home-manager.lib.package "parted")
       (home-manager.lib.package "playerctl")
       (home-manager.lib.package "slurp")
-      units.programs.sway.unit
-      units.programs.swaylock.unit
-      units.programs.waybar.unit
+      root.programs.sway.unit
+      root.programs.swaylock.unit
+      root.programs.waybar.unit
       (home-manager.lib.package "wireplumber")
       (home-manager.lib.package "wl-clipboard")
-      units.services.dunst.unit
-      units.services.gammastep.unit
-      units.services.network-manager.unit
-      units.services.swaybg.unit
-      units.services.swayidle.unit
-      units.system.fonts.unit
-      units.system.gtk.unit
-      units.system.sound-theme.unit
+      root.services.dunst.unit
+      root.services.gammastep.unit
+      root.services.network-manager.unit
+      root.services.swaybg.unit
+      root.services.swayidle.unit
+      root.system.fonts.unit
+      root.system.gtk.unit
+      root.system.sound-theme.unit
     ];
   };
 }

@@ -1,7 +1,7 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 let
-  inherit (units.programs) claude-code;
+  inherit (root.programs) claude-code;
 in
 
 {

@@ -1,12 +1,12 @@
 {
-  units,
+  root,
   inputs,
   define,
   ...
 }:
 
 let
-  inherit (units.platform) home-manager nixos theme;
+  inherit (root.platform) home-manager nixos theme;
 in
 
 {

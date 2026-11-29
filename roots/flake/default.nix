@@ -1,11 +1,11 @@
 # What this flake offers that no system owns.
-{ units, define, ... }:
+{ root, define, ... }:
 
 {
   unit = define.group {
     includes = [
-      units.overlays.unit
-      units.templates.unit
+      root.overlays.unit
+      root.templates.unit
     ];
   };
 }

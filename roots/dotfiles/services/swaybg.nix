@@ -1,10 +1,10 @@
 # The wallpaper.
-{ units, define, ... }:
+{ root, define, ... }:
 
 {
   unit = define.unit {
     provides = [
-      (units.platform.home-manager.module (
+      (root.platform.home-manager.module (
         { pkgs, ... }:
 
         {

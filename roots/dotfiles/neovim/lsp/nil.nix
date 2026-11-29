@@ -1,12 +1,12 @@
 {
   nixpkgs,
-  units,
+  root,
   define,
   ...
 }:
 
 let
-  inherit (units) neovim;
+  inherit (root) neovim;
 in
 
 {

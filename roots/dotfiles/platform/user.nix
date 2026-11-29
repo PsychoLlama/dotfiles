@@ -1,7 +1,7 @@
 # A person on the machine, and facts about them.
 {
   types,
-  units,
+  root,
   self,
   define,
   ...
@@ -9,7 +9,7 @@
 
 let
   t = types;
-  inherit (units.platform) home-manager host;
+  inherit (root.platform) home-manager host;
 in
 
 {

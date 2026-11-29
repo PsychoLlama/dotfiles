@@ -1,6 +1,6 @@
 {
   nixpkgs,
-  units,
+  root,
   define,
   ...
 }:
@@ -10,7 +10,7 @@
     uses.pkgs = nixpkgs.set;
 
     provides = { pkgs }: [
-      (units.agents.skill {
+      (root.agents.skill {
         name = "notify";
         description = "Send a desktop notification to get the user's attention. Use after a long-running task finishes, or when you need a response and the user is likely away from the terminal.";
         body = ./SKILL.md;

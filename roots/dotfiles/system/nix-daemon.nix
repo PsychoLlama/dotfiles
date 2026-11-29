@@ -1,5 +1,5 @@
 {
-  units,
+  root,
   inputs,
   self,
   define,
@@ -11,7 +11,7 @@ let
 in
 
 let
-  inherit (units.platform) nixos;
+  inherit (root.platform) nixos;
 in
 
 {

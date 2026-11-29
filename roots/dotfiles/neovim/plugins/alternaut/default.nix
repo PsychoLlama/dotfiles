@@ -1,7 +1,7 @@
-{ units, define, ... }:
+{ root, define, ... }:
 
 let
-  inherit (units) neovim;
+  inherit (root) neovim;
 in
 
 {

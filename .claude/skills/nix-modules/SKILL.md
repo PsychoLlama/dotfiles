@@ -5,7 +5,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 
 - Config is composed with rhizome. The `rhizome` skill documents the library; this one covers only what is specific to this repo.
 - `flake.nix` loads each directory of `roots/` as its own `rhizome.load` root: `dotfiles` and `flake`. Paths below are under `roots/dotfiles/` unless they name the other.
-- Every file takes `{ lib, nixpkgs, flake, units, self, define, ... }` and returns an attrset. `dotfiles` files also take `inputs`; `flake` files take `dotfiles`.
+- Every file takes `{ lib, nixpkgs, flake, root, self, define, ... }` and returns an attrset. `root` is the file's own root. `dotfiles` files also take `inputs`; `flake` files take `dotfiles`.
 - `nixpkgs` and `flake` as arguments are the roots rhizome ships. The `rhizome` skill documents them under `reference/roots.md`.
 
 ## House conventions

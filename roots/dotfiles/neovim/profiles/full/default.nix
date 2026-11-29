@@ -2,14 +2,14 @@
 # `nix shell dotfiles#neovim`.
 {
   nixpkgs,
-  units,
+  root,
   self,
   define,
   ...
 }:
 
 let
-  inherit (units) neovim;
+  inherit (root) neovim;
 in
 
 {
