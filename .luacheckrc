@@ -4,7 +4,7 @@ ignore = {
 
 include_files = {
   'pkgs/**/*.lua',
-  'units/**/*.lua',
+  'roots/**/*.lua',
 }
 
 exclude_files = {

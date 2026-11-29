@@ -78,9 +78,9 @@
       inherit (inputs.nixpkgs) lib;
 
       rhizome = inputs.rhizome.lib;
-      nixpkgs = rhizome.load ./units/nixpkgs { inherit lib; };
-      flake = rhizome.load ./units/flake { inherit lib nixpkgs; };
-      units = rhizome.load ./units/dotfiles {
+      nixpkgs = rhizome.load ./roots/nixpkgs { inherit lib; };
+      flake = rhizome.load ./roots/flake { inherit lib nixpkgs; };
+      units = rhizome.load ./roots/dotfiles {
         inherit
           inputs
           lib
@@ -89,7 +89,7 @@
           ;
       };
 
-      # One tree per machine in `units/dotfiles/hosts`.
+      # One tree per machine in `roots/dotfiles/hosts`.
       hosts = lib.mapAttrs (
         _: host:
         rhizome.eval { name = "dotfiles"; } [

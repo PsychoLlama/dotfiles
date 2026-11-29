@@ -8,7 +8,7 @@ Nix configs for my workstations. Includes many custom features.
 - `pkgs/`: Custom package derivations. Overlayed as `pkgs.custom`.
   - `overlays.nix`: Every overlay the package set is built with.
   - `*.nvim/`: Custom neovim plugins.
-- `units/`: Config composed with `rhizome` (typed facts and collections shared between units). One `rhizome.load` root per directory, exported as `rhizome.roots.<name>`.
+- `roots/`: Config composed with `rhizome` (typed facts and collections shared between units). One `rhizome.load` root per directory, exported as `rhizome.roots.<name>`.
   - `nixpkgs/`: Builds a package set. Passed to later roots as `nixpkgs`.
   - `flake/`: Collects flake outputs. Passed to later roots as `flake`.
   - `dotfiles/`: Everything else. Its files reach each other as `units.<path>`.

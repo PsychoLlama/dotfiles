@@ -11,5 +11,5 @@ let
 in
 
 {
-  "units/dotfiles/services/restic/env.age".publicKeys = allUsers ++ allHosts;
+  "roots/dotfiles/services/restic/env.age".publicKeys = allUsers ++ allHosts;
 }

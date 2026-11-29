@@ -4,7 +4,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ---
 
 - Config is composed with rhizome. The `rhizome` skill documents the library; this one covers only what is specific to this repo.
-- `flake.nix` loads each directory of `units/` as its own `rhizome.load` root. Paths below are under `units/dotfiles/` unless they name another root. Every file takes `{ lib, inputs, nixpkgs, flake, units, self, define, ... }` and returns an attrset.
+- `flake.nix` loads each directory of `roots/` as its own `rhizome.load` root. Paths below are under `roots/dotfiles/` unless they name another root. Every file takes `{ lib, inputs, nixpkgs, flake, units, self, define, ... }` and returns an attrset.
 
 ## House conventions
 
@@ -22,10 +22,10 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `user.identity`, `theme.palette`, `agents.memory`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `nushell.abbreviation`: shell abbreviations, from any unit.
 - `agents.skill`: a skill for every agent. `claude-code.settings` and `claude-code.plugin`: Claude Code only.
-- `nixpkgs` is its own load root (`units/nixpkgs/`), passed to every unit file as `nixpkgs`. Its scope is whatever owns one package set.
+- `nixpkgs` is its own load root (`roots/nixpkgs/`), passed to every unit file as `nixpkgs`. Its scope is whatever owns one package set.
 - `nixpkgs.set` is `pkgs`, built once per `nixpkgs.instance { source; system; }`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
 - `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
-- `flake` is its own load root (`units/flake/`). `flake.package { name = drv; }` and `flake.dev-shell { … }` are per system; `flake.template { … }` and `flake.overlay { … }` are not. `flake.output { … }` is anything else a flake returns.
+- `flake` is its own load root (`roots/flake/`). `flake.package { name = drv; }` and `flake.dev-shell { … }` are per system; `flake.template { … }` and `flake.overlay { … }` are not. `flake.output { … }` is anything else a flake returns.
 - `flake.inputs` is the flake's inputs as a fact. Unit files also still take `inputs` as an argument.
 - `outputs/` states them. `flake.nix` evaluates one tree with a `nixpkgs.instance` per system and returns `collect flake.output`.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.
