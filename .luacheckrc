@@ -9,6 +9,7 @@ include_files = {
 
 exclude_files = {
   'result*/**',
+  '**/.direnv/**',
 }
 
 globals = {
