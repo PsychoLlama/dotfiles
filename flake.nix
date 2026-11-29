@@ -124,7 +124,7 @@
               # Machines on one system share its package set.
               (map (host: host.unit) (lib.filter (host: host.values.system == system) hosts))
             ]
-        ) (lib.unique (import systems ++ map (host: host.values.system) hosts)))
+        ) (import systems))
       ];
     in
 
