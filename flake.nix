@@ -168,6 +168,8 @@
               pkgs.unstable.stylua
               pkgs.unstable.treefmt
             ];
+
+            RHIZOME_SKILL = inputs.rhizome.skills.default;
           };
         }
       );

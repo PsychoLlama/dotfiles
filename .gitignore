@@ -4,3 +4,4 @@ result
 result-*
 templates/*/flake.lock
 /*.svg
+/.claude/skills/rhizome
