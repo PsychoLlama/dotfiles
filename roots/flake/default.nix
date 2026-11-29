@@ -2,5 +2,10 @@
 { units, define, ... }:
 
 {
-  unit = define.group { includes = [ units.templates.unit ]; };
+  unit = define.group {
+    includes = [
+      units.overlays.unit
+      units.templates.unit
+    ];
+  };
 }

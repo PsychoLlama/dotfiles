@@ -107,7 +107,6 @@
 
         rhizome.roots.flake.unit
         roots.flake.unit
-        dotfiles.system.package-set.overlays
 
         (map (
           system:

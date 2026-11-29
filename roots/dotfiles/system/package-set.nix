@@ -4,17 +4,11 @@
   lib,
   nixpkgs,
   flake,
-  inputs,
   define,
   ...
 }:
 
 {
-  # Every overlay, offered to other flakes too. Stated once, at the top.
-  overlays = define.unit {
-    provides = [ (flake.overlay (import ../../../pkgs/overlays.nix inputs)) ];
-  };
-
   unit = define.unit {
     uses.overlays = flake.overlay;
 

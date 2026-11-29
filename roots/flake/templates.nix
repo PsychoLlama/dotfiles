@@ -7,22 +7,22 @@
       (flake.template {
         project = {
           description = "Flake environment with no assumptions";
-          path = ../../templates/project;
+          path = ./_templates/project;
         };
 
         typescript = {
           description = "Flake environment for building TypeScript projects";
-          path = ../../templates/typescript;
+          path = ./_templates/typescript;
         };
 
         rust = {
           description = "Flake environment for building Rust projects";
-          path = ../../templates/rust;
+          path = ./_templates/rust;
         };
 
         nvim = {
           description = "Flake environment for building Neovim plugins";
-          path = ../../templates/nvim;
+          path = ./_templates/nvim;
         };
       })
     ];
