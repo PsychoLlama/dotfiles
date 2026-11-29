@@ -78,9 +78,9 @@
       inherit (inputs.nixpkgs) lib;
 
       rhizome = inputs.rhizome.lib;
-      nixpkgs = rhizome.load ./nixpkgs { inherit lib; };
-      flake = rhizome.load ./flake { inherit lib nixpkgs; };
-      units = rhizome.load ./units {
+      nixpkgs = rhizome.load ./units/nixpkgs { inherit lib; };
+      flake = rhizome.load ./units/flake { inherit lib nixpkgs; };
+      units = rhizome.load ./units/dotfiles {
         inherit
           inputs
           lib
@@ -89,7 +89,7 @@
           ;
       };
 
-      # One tree per machine in `units/hosts`.
+      # One tree per machine in `units/dotfiles/hosts`.
       hosts = lib.mapAttrs (
         _: host:
         rhizome.eval { name = "dotfiles"; } [
@@ -101,14 +101,19 @@
       # What the graph prints for a box or an edge: the name without what is
       # the same everywhere. `platform.host.instance[nas-001]` is
       # `host[nas-001]`, and `services.ntfy.unit` is `services.ntfy`. What is
-      # loaded from outside `units/` leads with its root: `nixpkgs.set`.
+      # loaded from another root leads with its name: `nixpkgs.set`.
       display =
         { address, label }:
         let
           root = baseNameOf (toString address.namespace);
 
           parts =
-            lib.optional (root != "units") root
+            lib.optional (
+              !lib.elem root [
+                ""
+                "dotfiles"
+              ]
+            ) root
             ++ lib.remove "platform" address.path
             ++ lib.optional (
               !lib.elem address.name [
@@ -145,6 +150,12 @@
 
     project.collect flake.output
     // {
+      # Each `rhizome.load` root, for other flakes to build on.
+      rhizome.roots = {
+        inherit flake nixpkgs;
+        dotfiles = units;
+      };
+
       nixosConfigurations = lib.mapAttrs (
         _: host:
         lib.nixosSystem {

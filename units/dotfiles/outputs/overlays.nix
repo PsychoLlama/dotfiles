@@ -8,6 +8,6 @@
 
 {
   unit = define.unit {
-    provides = [ (flake.overlay (import ../../pkgs/overlays.nix inputs)) ];
+    provides = [ (flake.overlay (import ../../../pkgs/overlays.nix inputs)) ];
   };
 }
