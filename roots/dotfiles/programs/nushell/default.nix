@@ -79,7 +79,7 @@ in
               extraEnv = lib.mkMerge [
                 ''
                   ### Add custom libraries to the search path ###
-                  $env.NU_LIB_DIRS ++= ${lib.hm.nushell.toNushell { } [ (toString ./libraries) ]}
+                  $env.NU_LIB_DIRS ++= ${lib.hm.nushell.toNushell { } [ "${./libraries}" ]}
                 ''
 
                 ''
