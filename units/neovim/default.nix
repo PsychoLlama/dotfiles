@@ -212,10 +212,40 @@ in
   tool = collection t.path;
 
   # The finished editor.
-  product = define.collection { type = t.path; };
+  product = define.fact {
+    scope = user.scope;
+    type = t.path;
+  };
 
-  # Builds the editor, installs it for the user, and offers it as a product.
-  unit = define.unit {
+  # Builds the editor and installs it for the user.
+  unit = define.group {
+    includes = [
+      self.main
+      self.install
+    ];
+  };
+
+  install = define.unit {
+    uses.neovim = self.product;
+
+    provides =
+      { neovim }:
+      [
+        (home-manager.module {
+          home.packages = [ neovim ];
+
+          home.sessionVariables = {
+            EDITOR = "${neovim}/bin/nvim";
+            MANPAGER = "${neovim}/bin/nvim -c 'Man!'";
+          };
+
+          programs.git.ignores = [ ".vimrc.lua" ];
+        })
+      ];
+  };
+
+  # Builds the editor from what was collected.
+  main = define.unit {
     uses = {
       pkgs = nixpkgs.set;
       neovim = self.package;
@@ -229,26 +259,6 @@ in
       trusted = user.trusted-directory;
     };
 
-    provides =
-      collected:
-
-      let
-        neovim = build collected;
-      in
-
-      [
-        (self.product neovim)
-
-        (home-manager.module {
-          home.packages = [ neovim ];
-
-          home.sessionVariables = {
-            EDITOR = "${neovim}/bin/nvim";
-            MANPAGER = "${neovim}/bin/nvim -c 'Man!'";
-          };
-
-          programs.git.ignores = [ ".vimrc.lua" ];
-        })
-      ];
+    provides = collected: [ (self.product (build collected)) ];
   };
 }

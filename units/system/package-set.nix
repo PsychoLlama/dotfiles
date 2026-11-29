@@ -3,6 +3,7 @@
   nixpkgs,
   units,
   inputs,
+  self,
   define,
   ...
 }:
@@ -12,16 +13,28 @@ let
 in
 
 {
-  unit = define.unit {
+  unit = define.group {
+    includes = [
+      self.main
+      self.registry
+    ];
+  };
+
+  # What every package set of mine is built with, on a machine or off.
+  main = define.unit {
     provides = [
-      (map nixpkgs.overlays (lib.attrValues inputs.self.overlays))
+      (map nixpkgs.overlays (lib.attrValues (import ../../pkgs/overlays.nix inputs)))
 
       # Unfree licenses. To be replaced with libre alternatives.
       (map nixpkgs.config.unfree-packages [
         "claude-code-bin"
         "spotify"
       ])
+    ];
+  };
 
+  registry = define.unit {
+    provides = [
       (nixos.module (
         { lib, ... }:
 

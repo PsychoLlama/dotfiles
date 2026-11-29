@@ -4,11 +4,12 @@ Nix configs for my workstations. Includes many custom features.
 
 ## Structure
 
-- `flake.nix`: Inputs and every output.
+- `flake.nix`: Inputs. Evaluates the trees and returns what they offer.
 - `pkgs/`: Custom package derivations. Overlayed as `pkgs.custom`.
   - `overlays.nix`: Every overlay the package set is built with.
   - `*.nvim/`: Custom neovim plugins.
 - `nixpkgs/`: Rhizome units that build a package set. Passed to `units/` as `nixpkgs`.
+- `flake/`: Rhizome units that collect flake outputs. Passed to `units/` as `flake`.
 - `units/`: Everything else, composed with `rhizome` (typed facts and collections shared between units). Loaded as `units.<path>`.
   - `platform/`: The `host` and `user` scopes and instances, and the facts and collections every unit shares.
   - `programs/`, `services/`, `system/`, `agents/`: One unit per concern.
@@ -16,6 +17,7 @@ Nix configs for my workstations. Includes many custom features.
     - `runtime/`: Lua `core` library. Reads what the build generates.
   - `profiles/`: Groups of units. Hold no opinions themselves.
   - `hosts/`: One tree per machine. Becomes `nixosConfigurations.<name>`.
+  - `outputs/`: What the flake offers besides machines: packages, dev shell, templates.
 - `templates/`: Scaffolds other projects as `dotfiles#<tpl>`.
 
 ## Downstream

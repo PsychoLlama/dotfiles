@@ -4,7 +4,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ---
 
 - Config is composed with rhizome. The `rhizome` skill documents the library; this one covers only what is specific to this repo.
-- `flake.nix` loads `units/` with `rhizome.load`. Every file takes `{ lib, inputs, nixpkgs, units, self, define, ... }` and returns an attrset.
+- `flake.nix` loads `units/` with `rhizome.load`. Every file takes `{ lib, inputs, nixpkgs, flake, units, self, define, ... }` and returns an attrset.
 
 ## House conventions
 
@@ -25,13 +25,17 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `nixpkgs` is its own load root (`nixpkgs/`), passed to every unit file as `nixpkgs`. Its scope is whatever owns one package set.
 - `nixpkgs.set` is `pkgs`, built once per `nixpkgs.instance { source; system; }`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
 - `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
+- `flake` is its own load root (`flake/`). `flake.package { name = drv; }` and `flake.dev-shell { … }` are per system; `flake.template { … }` is not. `flake.output { … }` is anything else a flake returns.
+- `flake.inputs` is the flake's inputs as a fact. Unit files also still take `inputs` as an argument.
+- `units/outputs/` states them. `flake.nix` evaluates one tree with a `nixpkgs.instance` per system and returns `collect flake.output`.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
 
 ## Editor (`units/neovim/`)
 
 - `neovim.plugin`, `neovim.server`, `neovim.config`, `neovim.tool`, `neovim.package`. Emitting a plugin installs it.
-- `neovim.unit` builds Neovim from what was collected, installs it for a user, and emits it as `neovim.product`. The flake's `neovim` package collects that product with no machine around it, stating `nixpkgs.set` itself.
+- `neovim.main` builds Neovim from what was collected and states it as `neovim.product`. `neovim.install` installs it for a user. `neovim.unit` is both.
+- `outputs.neovim` builds it inside `user.detached`, with no machine around it, and offers it as a flake package.
 
 ## Profiles
 

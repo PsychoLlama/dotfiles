@@ -38,6 +38,9 @@ in
     allow-unread = true;
   };
 
+  # Someone with no machine and no identity, for what is built outside a host.
+  detached = self.scope.instance { label = "detached"; };
+
   instance = self.scope.instance (input: {
     label = input.username;
     type = self.identity.type;

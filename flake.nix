@@ -79,8 +79,15 @@
 
       rhizome = inputs.rhizome.lib;
       nixpkgs = rhizome.load ./nixpkgs { inherit lib; };
-      units = rhizome.load ./units { inherit inputs lib nixpkgs; };
-      inherit (units) neovim;
+      flake = rhizome.load ./flake { inherit lib nixpkgs; };
+      units = rhizome.load ./units {
+        inherit
+          inputs
+          lib
+          nixpkgs
+          flake
+          ;
+      };
 
       # One tree per machine in `units/hosts`.
       hosts = lib.mapAttrs (_: host: rhizome.eval { name = "dotfiles"; } host.unit) units.hosts;
@@ -108,37 +115,29 @@
         in
         if label == null then name else "${name}[${label}]";
 
-      # The editor, evaluated with no machine around it.
-      standalone =
-        pkgs:
-        rhizome.eval
-          {
-            name = "dotfiles";
-            scopes = [
-              nixpkgs.scope
-              units.platform.host.scope
-              units.platform.user.scope
-            ];
-          }
-          [
-            (nixpkgs.set pkgs)
-            neovim.unit
-            neovim.profiles.full.unit
-            (rhizome.discard units.platform.home-manager.module)
-          ];
+      # Everything but the machines.
+      project = rhizome.eval { name = "dotfiles"; } [
+        (flake.inputs inputs)
+        flake.unit
+        units.outputs.templates.unit
 
-      loadPkgs =
-        system:
-        import inputs.nixpkgs {
-          inherit system;
-          overlays = lib.attrValues self.overlays;
-        };
-
-      packages = lib.genAttrs (import inputs.systems) loadPkgs;
-      eachSystem = lib.flip lib.mapAttrs packages;
+        (map (
+          system:
+          nixpkgs.instance
+            {
+              source = inputs.nixpkgs;
+              inherit system;
+            }
+            [
+              flake.system
+              units.outputs.unit
+            ]
+        ) (import inputs.systems))
+      ];
     in
 
-    {
+    project.collect flake.output
+    // {
       overlays = import ./pkgs/overlays.nix inputs;
 
       nixosConfigurations = lib.mapAttrs (
@@ -150,59 +149,5 @@
 
       # Who writes what to whom, as Graphviz. See `just graph`.
       graphs = lib.mapAttrs (_: host: rhizome.render.dot { inherit display; } host.routes) hosts;
-
-      packages = eachSystem (
-        _: pkgs: {
-          # `nix shell dotfiles#neovim`
-          neovim = lib.head ((standalone pkgs).collect neovim.product);
-
-          inherit (pkgs.custom) chrome-devtools-mcp claude-code-bin codex-bin;
-        }
-      );
-
-      devShells = eachSystem (
-        system: pkgs: {
-          default = pkgs.mkShell {
-            packages = [
-              inputs.agenix.packages.${system}.default
-              pkgs.unstable.just
-              pkgs.unstable.lua-language-server
-              pkgs.unstable.luajitPackages.luacheck
-              pkgs.unstable.luajitPackages.vusted
-              pkgs.nh
-              pkgs.unstable.nix-update
-              pkgs.unstable.nixfmt
-              pkgs.unstable.prettier
-              pkgs.unstable.stylua
-              pkgs.unstable.treefmt
-            ];
-
-            RHIZOME_SKILL = inputs.rhizome.skills.default;
-          };
-        }
-      );
-
-      # Scaffolds for other projects: `nix flake init -t dotfiles#rust`.
-      templates = {
-        project = {
-          description = "Flake environment with no assumptions";
-          path = ./templates/project;
-        };
-
-        typescript = {
-          description = "Flake environment for building TypeScript projects";
-          path = ./templates/typescript;
-        };
-
-        rust = {
-          description = "Flake environment for building Rust projects";
-          path = ./templates/rust;
-        };
-
-        nvim = {
-          description = "Flake environment for building Neovim plugins";
-          path = ./templates/nvim;
-        };
-      };
     };
 }
