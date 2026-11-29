@@ -1,4 +1,5 @@
 {
+  lib,
   units,
   inputs,
   define,
@@ -6,40 +7,29 @@
 }:
 
 let
-  inherit (inputs) nixpkgs-unstable;
-  overlays = inputs.self.overlays;
-in
-
-let
-  inherit (units.platform) nixos;
+  inherit (units.platform) nixos nixpkgs;
 in
 
 {
   unit = define.unit {
     provides = [
+      (map nixpkgs.overlays (lib.attrValues inputs.self.overlays))
+
+      # Unfree licenses. To be replaced with libre alternatives.
+      (map nixpkgs.config.unfree-packages [
+        "claude-code-bin"
+        "spotify"
+      ])
+
       (nixos.module (
         { lib, ... }:
 
         {
-          nixpkgs = {
-            overlays = lib.attrValues overlays;
-
-            config = {
-              # Unfree licenses. To be replaced with libre alternatives.
-              allowUnfreePredicate =
-                pkg:
-                lib.elem (lib.getName pkg) [
-                  "claude-code-bin"
-                  "spotify"
-                ];
-            };
-
-            # Pin `<nixpkgs>` and `flake:nixpkgs` to match system packages.
-            flake = {
-              source = lib.mkForce nixpkgs-unstable; # Stable is dumb. Live a little.
-              setNixPath = lib.mkForce true;
-              setFlakeRegistry = true;
-            };
+          # Pin `<nixpkgs>` and `flake:nixpkgs` to match system packages.
+          nixpkgs.flake = {
+            source = lib.mkForce inputs.nixpkgs-unstable; # Stable is dumb. Live a little.
+            setNixPath = lib.mkForce true;
+            setFlakeRegistry = true;
           };
         }
       ))

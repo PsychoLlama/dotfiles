@@ -10,7 +10,7 @@
 
 let
   t = types;
-  inherit (units.platform) nixos;
+  inherit (units.platform) nixos nixpkgs;
 
   fact =
     type:
@@ -25,19 +25,18 @@ in
   scope = define.scope { };
 
   name = fact t.str;
-  system = fact t.str;
 
   instance = self.scope.instance (input: {
     label = input.name;
 
     type = {
       name = self.name.type;
-      system = self.system.type;
+      system = nixpkgs.system.type;
     };
 
     includes = [
       (self.name input.name)
-      (self.system input.system)
+      (nixpkgs.system input.system)
 
       (nixos.module {
         networking.hostName = input.name;
@@ -48,6 +47,7 @@ in
       })
 
       nixos.unit
+      nixpkgs.unit
     ];
   });
 }

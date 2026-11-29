@@ -8,7 +8,7 @@
 
 let
   t = types;
-  inherit (units.platform) host;
+  inherit (units.platform) host nixpkgs;
 in
 
 {
@@ -49,7 +49,8 @@ in
 
   unit = define.unit {
     uses = {
-      inherit (host) name system;
+      inherit (host) name;
+      inherit (nixpkgs) system;
       modules = self.module;
     };
 
