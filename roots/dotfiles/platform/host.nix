@@ -35,12 +35,26 @@ in
     includes = [
       (self.name input.name)
 
-      (nixos.module {
-        networking.hostName = input.name;
+      (nixos.module (
+        { config, lib, ... }:
 
-        # Surfaces the source commit in `nixos-version --json`.
-        system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-      })
+        {
+          networking.hostName = input.name;
+
+          # Read by `sys version`. Not `configurationRevision`: that is in
+          # the system path, so each commit rebuilds what depends on it.
+          system.systemBuilderCommands = ''
+            echo ${
+              lib.escapeShellArg (
+                builtins.toJSON {
+                  config = inputs.self.rev or inputs.self.dirtyRev or null;
+                  nixpkgs = config.system.nixos.revision;
+                }
+              )
+            } > $out/revisions.json
+          '';
+        }
+      ))
 
       nixos.unit
     ];

@@ -111,4 +111,5 @@ use dotfiles/agent *
 use dotfiles/project *
 use dotfiles/socket *
 use dotfiles/swizzle *
+use dotfiles/sys *
 use dotfiles/x *
