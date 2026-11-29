@@ -81,18 +81,18 @@
     let
       inherit (nixpkgs) lib;
 
-      # Each directory of `roots/`. Later ones build on earlier ones.
+      # Each directory of `roots/`. Later ones build on earlier ones, and
+      # all of them on the roots rhizome ships.
       roots = {
-        nixpkgs = rhizome.lib.load ./roots/nixpkgs { inherit lib; };
+        dotfiles = rhizome.lib.load ./roots/dotfiles {
+          inherit inputs lib;
+          inherit (rhizome.roots) flake nixpkgs;
+        };
 
         flake = rhizome.lib.load ./roots/flake {
           inherit lib;
-          inherit (roots) nixpkgs;
-        };
-
-        dotfiles = rhizome.lib.load ./roots/dotfiles {
-          inherit inputs lib;
-          inherit (roots) nixpkgs flake;
+          inherit (rhizome.roots) flake nixpkgs;
+          inherit (roots) dotfiles;
         };
       };
 
@@ -101,24 +101,24 @@
 
       # Every output, stated by units.
       flake = rhizome.lib.eval { name = "dotfiles"; } [
-        (roots.flake.inputs inputs)
-        (roots.flake.root roots)
-        (dotfiles.outputs.graph.routes flake.routes)
+        (rhizome.roots.flake.inputs inputs)
+        (rhizome.roots.flake.root roots)
+        (roots.flake.per-system.graph.routes flake.routes)
 
+        rhizome.roots.flake.unit
         roots.flake.unit
-        dotfiles.outputs.overlays.unit
-        dotfiles.outputs.templates.unit
+        dotfiles.system.package-set.overlays
 
         (map (
           system:
-          roots.flake.per-system.instance
+          rhizome.roots.flake.per-system.instance
             {
               source = nixpkgs;
               inherit system;
             }
             [
               dotfiles.system.package-set.unit
-              dotfiles.outputs.unit
+              roots.flake.per-system.unit
 
               # Machines on one system share its package set.
               (map (host: host.unit) (lib.filter (host: host.values.system == system) hosts))
@@ -127,5 +127,5 @@
       ];
     in
 
-    flake.collect roots.flake.output;
+    flake.collect rhizome.roots.flake.output;
 }

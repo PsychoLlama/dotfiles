@@ -4,7 +4,9 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ---
 
 - Config is composed with rhizome. The `rhizome` skill documents the library; this one covers only what is specific to this repo.
-- `flake.nix` loads each directory of `roots/` as its own `rhizome.load` root. Paths below are under `roots/dotfiles/` unless they name another root. Every file takes `{ lib, inputs, nixpkgs, flake, units, self, define, ... }` and returns an attrset.
+- `flake.nix` loads each directory of `roots/` as its own `rhizome.load` root: `dotfiles` and `flake`. Paths below are under `roots/dotfiles/` unless they name the other.
+- Every file takes `{ lib, nixpkgs, flake, units, self, define, ... }` and returns an attrset. `dotfiles` files also take `inputs`; `flake` files take `dotfiles`.
+- `nixpkgs` and `flake` as arguments are the roots rhizome ships. The `rhizome` skill documents them under `reference/roots.md`.
 
 ## House conventions
 
@@ -22,13 +24,11 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `user.identity`, `theme.palette`, `agents.memory`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `nushell.abbreviation`: shell abbreviations, from any unit.
 - `agents.skill`: a skill for every agent. `claude-code.settings` and `claude-code.plugin`: Claude Code only.
-- `nixpkgs` is its own load root (`roots/nixpkgs/`), passed to every unit file as `nixpkgs`. Its scope is whatever owns one package set.
-- `nixpkgs.set` is `pkgs`, built once per `nixpkgs.instance { source; system; }`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
-- `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
-- `flake` is its own load root (`roots/flake/`). `flake.per-system.package { name = drv; }` and `flake.per-system.dev-shell { … }` are stated once for each system; `flake.template { … }`, `flake.overlay { … }`, `flake.nixos-configuration { … }` and `flake.root { … }` (`rhizome.roots`) are not. `flake.output { … }` is anything else a flake returns.
-- `flake.inputs` is the flake's inputs as a fact. Unit files also still take `inputs` as an argument.
-- `outputs/` states them. `flake.nix` evaluates one tree, a `flake.per-system.instance` per system, and returns `collect flake.output`.
-- `outputs.graph` draws that tree's routes as the `graph` package.
+- `nixpkgs.set` is `pkgs`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
+- `system.package-set` shapes the set: `overlays` states `flake.overlay` once at the top, `unit` applies them and the unfree names to one set.
+- `flake.inputs` is the flake's inputs as a fact. `dotfiles` files also still take `inputs` as an argument.
+- `roots/flake/` states what the flake offers besides machines: `templates`, and under `per-system/` the packages, dev shell, graph and standalone editor.
+- `flake.nix` evaluates one tree, a `flake.per-system.instance` per system, and returns `collect flake.output`.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
 
@@ -36,7 +36,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 
 - `neovim.plugin`, `neovim.server`, `neovim.config`, `neovim.tool`, `neovim.package`. Emitting a plugin installs it.
 - `neovim.main` builds Neovim from what was collected and states it as `neovim.product`. `neovim.install` installs it for a user. `neovim.unit` is both.
-- `outputs.neovim` builds it inside `user.detached`, with no machine around it, and offers it as a flake package.
+- `roots/flake/per-system/neovim.nix` builds it inside `user.detached`, with no machine around it, and offers it as a flake package.
 
 ## Profiles
 

@@ -1,15 +1,15 @@
 # `nix shell dotfiles#neovim`: the editor with no machine around it.
 {
   flake,
-  units,
+  dotfiles,
   self,
   define,
   ...
 }:
 
 let
-  inherit (units) neovim;
-  inherit (units.platform) user;
+  inherit (dotfiles) neovim;
+  inherit (dotfiles.platform) user;
 in
 
 {
