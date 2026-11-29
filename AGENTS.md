@@ -18,7 +18,7 @@ Nix configs for my workstations. Includes many custom features.
     - `hosts/`: One tree per machine. Becomes `nixosConfigurations.<name>`.
   - `flake/`: What the flake offers besides machines. Reaches the other root as `dotfiles`.
     - `per-system/`: Packages, dev shell, graph.
-    - `_templates/`: Scaffolds other projects as `dotfiles#<tpl>`.
+    - `templates/`: Scaffolds other projects as `dotfiles#<tpl>`, one `_<tpl>/` each.
 - `nixpkgs` and `flake`, as unit file arguments, are the roots rhizome ships (`inputs.rhizome.roots`).
 
 ## Downstream

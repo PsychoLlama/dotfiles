@@ -27,7 +27,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `nixpkgs.set` is `pkgs`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
 - `system.package-set` shapes the set: it applies every `flake.overlay` and the unfree names to one set.
 - `flake.inputs` is the flake's inputs as a fact. `dotfiles` files also still take `inputs` as an argument.
-- `roots/flake/` states what the flake offers besides machines: `overlays`, `templates` (scaffolds in `_templates/`, which the loader skips), and under `per-system/` the packages, dev shell, graph and standalone editor.
+- `roots/flake/` states what the flake offers besides machines: `overlays`, `templates` (one scaffold per `templates/_<name>/`, which the loader skips), and under `per-system/` the packages, dev shell, graph and standalone editor.
 - `flake.nix` evaluates one tree, a `flake.per-system.instance` per system, and returns `collect flake.output`.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.

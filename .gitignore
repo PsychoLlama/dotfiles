@@ -2,6 +2,6 @@
 .luarc.check.lua
 result
 result-*
-roots/flake/_templates/*/flake.lock
+roots/flake/templates/_*/flake.lock
 /*.svg
 /.claude/skills/rhizome
