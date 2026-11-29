@@ -74,7 +74,6 @@
     inputs:
 
     let
-      inherit (inputs) self;
       inherit (inputs.nixpkgs) lib;
 
       rhizome = inputs.rhizome.lib;
@@ -89,49 +88,18 @@
           ;
       };
 
-      # One tree per machine in `roots/dotfiles/hosts`.
-      hosts = lib.mapAttrs (
-        _: host:
-        rhizome.eval { name = "dotfiles"; } [
-          units.outputs.overlays.unit
-          host.unit
-        ]
-      ) units.hosts;
-
-      # What the graph prints for a box or an edge: the name without what is
-      # the same everywhere. `platform.host.instance[nas-001]` is
-      # `host[nas-001]`, and `services.ntfy.unit` is `services.ntfy`. What is
-      # loaded from another root leads with its name: `nixpkgs.set`.
-      display =
-        { address, label }:
-        let
-          root = baseNameOf (toString address.namespace);
-
-          parts =
-            lib.optional (
-              !lib.elem root [
-                ""
-                "dotfiles"
-              ]
-            ) root
-            ++ lib.remove "platform" address.path
-            ++ lib.optional (
-              !lib.elem address.name [
-                "unit"
-                "instance"
-              ]
-            ) address.name;
-
-          name = lib.concatStringsSep "." parts;
-        in
-        if label == null then name else "${name}[${label}]";
-
-      # Everything but the machines.
+      # Every output, stated by units.
       project = rhizome.eval { name = "dotfiles"; } [
         (flake.inputs inputs)
+        (units.outputs.graph.routes project.routes)
+
         flake.unit
+        units.outputs.machines.unit
         units.outputs.overlays.unit
         units.outputs.templates.unit
+
+        # One tree per machine in `roots/dotfiles/hosts`.
+        (lib.mapAttrsToList (_: host: host.unit) units.hosts)
 
         (map (
           system:
@@ -155,15 +123,5 @@
         inherit flake nixpkgs;
         dotfiles = units;
       };
-
-      nixosConfigurations = lib.mapAttrs (
-        _: host:
-        lib.nixosSystem {
-          modules = lib.concatMap (machine: machine.modules) (host.collect units.platform.nixos.machine);
-        }
-      ) hosts;
-
-      # Who writes what to whom, as Graphviz. See `just graph`.
-      graphs = lib.mapAttrs (_: host: rhizome.render.dot { inherit display; } host.routes) hosts;
     };
 }

@@ -27,7 +27,8 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
 - `flake` is its own load root (`roots/flake/`). `flake.package { name = drv; }` and `flake.dev-shell { … }` are per system; `flake.template { … }` and `flake.overlay { … }` are not. `flake.output { … }` is anything else a flake returns.
 - `flake.inputs` is the flake's inputs as a fact. Unit files also still take `inputs` as an argument.
-- `outputs/` states them. `flake.nix` evaluates one tree with a `nixpkgs.instance` per system and returns `collect flake.output`.
+- `outputs/` states them. `flake.nix` evaluates one tree, holding every host and a `nixpkgs.instance` per system, and returns `collect flake.output`.
+- `outputs.graph` draws that tree's routes as the `graph` package. `outputs.machines` turns every `nixos.machine` into a `nixosConfigurations` entry.
 - `claude-code.plugin` may be a function of the Home Manager module's arguments.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
 
@@ -48,7 +49,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 
 - `hosts/<name>/default.nix` exports its `unit`: a `nixpkgs.instance` holding a `host.instance` holding a `user.instance`.
 - The host writes the facts: identity, trusted directories, palette.
-- Every host becomes `nixosConfigurations.<name>`.
+- Every host becomes `nixosConfigurations.<name>`. `flake.nix` includes each `hosts.<name>.unit`.
 
 ## Nix conventions
 
