@@ -6,11 +6,13 @@ in
 
 {
   unit = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (neovim.plugin {
         name = "conform-nvim";
         config = ./config.lua;
-        opts = pkgs: {
+        opts = {
           default_format_opts.undojoin = true;
 
           formatters = {

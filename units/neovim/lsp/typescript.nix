@@ -6,10 +6,12 @@ in
 
 {
   unit = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (neovim.server {
         name = "typescript";
-        cmd = pkgs: [
+        cmd = [
           "${pkgs.unstable.typescript-language-server}/bin/typescript-language-server"
           "--stdio"
         ];
@@ -26,8 +28,8 @@ in
         ];
       })
 
-      (neovim.tool (pkgs: pkgs.unstable.unzip))
-      (neovim.tool (pkgs: pkgs.unstable.yarn))
+      (neovim.tool pkgs.unstable.unzip)
+      (neovim.tool pkgs.unstable.yarn)
     ];
   };
 }

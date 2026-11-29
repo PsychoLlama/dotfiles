@@ -6,11 +6,13 @@ in
 
 {
   unit = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (neovim.plugin {
         name = "nvim-lint";
         config = ./config.lua;
-        opts = pkgs: {
+        opts = {
           linters = {
             eslint_d.cmd = "${pkgs.unstable.eslint_d}/bin/eslint_d";
             shellcheck.cmd = "${pkgs.unstable.shellcheck}/bin/shellcheck";

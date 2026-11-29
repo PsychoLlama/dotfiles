@@ -105,6 +105,7 @@
 
       # The editor, evaluated with no machine around it.
       standalone =
+        pkgs:
         rhizome.eval
           {
             name = "dotfiles";
@@ -114,6 +115,7 @@
             ];
           }
           [
+            (units.platform.nixpkgs.set pkgs)
             neovim.unit
             neovim.profiles.full.unit
             (rhizome.discard units.platform.home-manager.module)
@@ -146,7 +148,7 @@
       packages = eachSystem (
         _: pkgs: {
           # `nix shell dotfiles#neovim`
-          neovim = lib.head (standalone.collect neovim.product) pkgs;
+          neovim = lib.head ((standalone pkgs).collect neovim.product);
 
           inherit (pkgs.custom) chrome-devtools-mcp claude-code-bin codex-bin;
         }

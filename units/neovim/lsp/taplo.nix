@@ -6,10 +6,12 @@ in
 
 {
   unit = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (neovim.server {
         name = "taplo";
-        cmd = pkgs: [
+        cmd = [
           "${pkgs.unstable.taplo}/bin/taplo"
           "lsp"
           "stdio"

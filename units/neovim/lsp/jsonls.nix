@@ -6,10 +6,12 @@ in
 
 {
   unit = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (neovim.server {
         name = "jsonls";
-        cmd = pkgs: [
+        cmd = [
           "${pkgs.unstable.vscode-langservers-extracted}/bin/vscode-json-language-server"
           "--stdio"
         ];

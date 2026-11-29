@@ -6,10 +6,12 @@ in
 
 {
   unit = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (neovim.server {
         name = "clangd";
-        cmd = pkgs: [ "${pkgs.unstable.clang-tools}/bin/clangd" ];
+        cmd = [ "${pkgs.unstable.clang-tools}/bin/clangd" ];
         root_markers = [ "compile_commands.json" ];
         filetypes = [
           "c"

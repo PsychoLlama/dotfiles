@@ -13,19 +13,20 @@ in
 
 {
   main = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (neovim.package (
-        pkgs:
         if pkgs.stdenv.hostPlatform.isLinux then pkgs.unstable.custom.nvim-rs else pkgs.unstable.neovim
       ))
 
-      (neovim.config (pkgs: ''
+      (neovim.config ''
         -- Set mapleader before loading plugins so deferred keymaps expand correctly.
         vim.g.mapleader = ' '
         vim.api.nvim_set_keymap('n', '<space>', '<nop>', {})
         vim.o.shell = "${pkgs.dash}/bin/dash"
         vim.cmd.source('${./neovim.lua}')
-      ''))
+      '')
     ];
   };
 

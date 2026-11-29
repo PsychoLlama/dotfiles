@@ -22,13 +22,15 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `user.identity`, `theme.palette`, `agents.memory`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `nushell.abbreviation`: shell abbreviations, from any unit.
 - `agents.skill`: a skill for every agent. `claude-code.settings` and `claude-code.plugin`: Claude Code only.
-- A value that holds a package is a function of `pkgs` (`cmd = pkgs: [ ... ]`), or of the Home Manager module's arguments where the collection says so.
+- `nixpkgs.set` is `pkgs`, built once per host and handed to NixOS. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
+- `nixpkgs.system`, `nixpkgs.overlays` and `nixpkgs.config.unfree-packages` shape the set, named after the arguments of `import <nixpkgs> { }`. A unit that states one cannot read `nixpkgs.set`: that is a loop.
+- `claude-code.plugin` may be a function of the Home Manager module's arguments.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
 
 ## Editor (`units/neovim/`)
 
 - `neovim.plugin`, `neovim.server`, `neovim.config`, `neovim.tool`, `neovim.package`. Emitting a plugin installs it.
-- `neovim.unit` builds Neovim from what was collected, installs it for a user, and emits it as `neovim.product` (a function of `pkgs`). The flake's `neovim` package collects that product with no machine around it.
+- `neovim.unit` builds Neovim from what was collected, installs it for a user, and emits it as `neovim.product`. The flake's `neovim` package collects that product with no machine around it, stating `nixpkgs.set` itself.
 
 ## Profiles
 

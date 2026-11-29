@@ -62,8 +62,8 @@ in
       vars = t.default (t.attrs-of t.attrs) { };
 
       # Files or directories linked alongside `SKILL.md`: shared paths, or
-      # paths by agent. Given `pkgs` if it is a function.
-      files = t.default t.any { };
+      # paths by agent.
+      files = t.default t.attrs { };
     };
   };
 
@@ -87,8 +87,7 @@ in
               inherit agent;
 
               skill = {
-                inherit (skill) name body;
-                files = if lib.isFunction skill.files then skill.files pkgs else skill.files;
+                inherit (skill) name body files;
                 frontmatter = {
                   inherit (skill) name description;
                 }

@@ -15,7 +15,9 @@ in
 
 {
   main = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (plugin "cmp-buffer" null)
       (plugin "cmp-cmdline" null)
       (plugin "cmp-nvim-lsp" null)
@@ -62,7 +64,7 @@ in
       # grammar-less copy installed separately.
       (neovim.plugin {
         name = "nvim-treesitter";
-        package = pkgs: pkgs.unstable.vimPlugins.nvim-treesitter.withAllGrammars;
+        package = pkgs.unstable.vimPlugins.nvim-treesitter.withAllGrammars;
       })
 
       # Nixpkgs tracks frozen master branch; main branch has nvim-treesitter compat fixes
@@ -70,18 +72,16 @@ in
         name = "nvim-treesitter-textobjects";
         config = ./nvim-treesitter-textobjects.lua;
 
-        package =
-          pkgs:
-          pkgs.unstable.vimPlugins.nvim-treesitter-textobjects.overrideAttrs {
-            doCheck = false;
-            version = "0-unstable-2026-01-02";
-            src = pkgs.fetchFromGitHub {
-              owner = "nvim-treesitter";
-              repo = "nvim-treesitter-textobjects";
-              rev = "28a3494c075ef0f353314f627546537e43c09592";
-              hash = "sha256-5VeIAW09my+4fqXbzVG7RnLXrjpXAk/g2vd7RbhNws8=";
-            };
+        package = pkgs.unstable.vimPlugins.nvim-treesitter-textobjects.overrideAttrs {
+          doCheck = false;
+          version = "0-unstable-2026-01-02";
+          src = pkgs.fetchFromGitHub {
+            owner = "nvim-treesitter";
+            repo = "nvim-treesitter-textobjects";
+            rev = "28a3494c075ef0f353314f627546537e43c09592";
+            hash = "sha256-5VeIAW09my+4fqXbzVG7RnLXrjpXAk/g2vd7RbhNws8=";
           };
+        };
       })
 
       (plugin "onedarkpro-nvim" ./onedarkpro.lua)

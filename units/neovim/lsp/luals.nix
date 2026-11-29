@@ -6,10 +6,12 @@ in
 
 {
   unit = define.unit {
-    provides = [
+    uses.pkgs = units.platform.nixpkgs.set;
+
+    provides = { pkgs }: [
       (neovim.server {
         name = "luals";
-        cmd = pkgs: [ "${pkgs.unstable.lua-language-server}/bin/lua-language-server" ];
+        cmd = [ "${pkgs.unstable.lua-language-server}/bin/lua-language-server" ];
         filetypes = [ "lua" ];
         root_markers = [
           ".git/"

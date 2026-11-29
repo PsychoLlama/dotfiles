@@ -12,7 +12,7 @@
 
 let
   t = types;
-  inherit (units.platform) home-manager user;
+  inherit (units.platform) home-manager nixpkgs user;
 
   optional = type: t.default (t.either type t.null) null;
 
@@ -24,19 +24,16 @@ let
       allow-unread = true;
     };
 
-  # With `pkgs`, for values that hold packages.
-  resolve = pkgs: value: if lib.isFunction value then value pkgs else value;
-
   # Assembles the editor from what was added to its collections.
   build =
-    pkgs:
     {
-      neovim ? null,
-      plugins ? [ ],
-      servers ? [ ],
-      config ? [ ],
-      tools ? [ ],
-      trusted ? [ ],
+      pkgs,
+      neovim,
+      plugins,
+      servers,
+      config,
+      tools,
+      trusted,
     }:
 
     let
@@ -55,7 +52,7 @@ let
         plugin
         // {
           package =
-            if plugin.package == null then pkgs.unstable.vimPlugins.${plugin.name} else plugin.package pkgs;
+            if plugin.package == null then pkgs.unstable.vimPlugins.${plugin.name} else plugin.package;
         }
       ) (lib.sortOn (plugin: plugin.name) plugins);
 
@@ -78,7 +75,7 @@ let
         map (plugin: {
           name = plugin.package.pname;
           source = plugin.package.outPath;
-          opts = resolve pkgs plugin.opts;
+          inherit (plugin) opts;
           type = "pack";
           config = configFile plugin;
           inherit (plugin) defer;
@@ -90,14 +87,18 @@ let
           server:
           lib.nameValuePair server.name (
             lib.filterAttrs (_: value: value != null) {
-              cmd = resolve pkgs server.cmd;
-              inherit (server) filetypes root_markers settings;
+              inherit (server)
+                cmd
+                filetypes
+                root_markers
+                settings
+                ;
             }
           )
         ) servers
       );
 
-      init = pkgs.writeText "user-config.lua" (lib.concatStringsSep "\n" (map (resolve pkgs) config));
+      init = pkgs.writeText "user-config.lua" (lib.concatStringsSep "\n" config);
 
       # Isolate the runtime directory so changes elsewhere in the repo don't
       # invalidate the editor derivation. Tests (`*_spec.lua`) are excluded: they
@@ -129,11 +130,11 @@ let
       };
     in
 
-    (if neovim == null then pkgs.unstable.neovim else neovim pkgs).override {
+    (if neovim == null then pkgs.unstable.neovim else neovim).override {
       withNodeJs = lib.any (plugin: plugin.nodejs) plugins;
 
       extraMakeWrapperArgs = lib.concatStringsSep " " [
-        "--suffix PATH : ${lib.makeBinPath (map (tool: tool pkgs) tools)}"
+        "--suffix PATH : ${lib.makeBinPath tools}"
         (lib.cli.toCommandLineShell optionFormat {
           add-flags = [
             ''--cmd "set packpath^=${packdir}"''
@@ -158,11 +159,11 @@ let
 in
 
 {
-  # The editor itself, given `pkgs`. Defaults to `pkgs.unstable.neovim`.
+  # The editor itself. Defaults to `pkgs.unstable.neovim`.
   package = define.fact {
     scope = user.scope;
-    type = t.function;
-    default = pkgs: pkgs.unstable.neovim;
+    type = t.either t.path t.null;
+    default = null;
     allow-unread = true;
   };
 
@@ -171,14 +172,13 @@ in
     # Its attribute in `vimPlugins`.
     name = t.str;
 
-    # The package, given `pkgs`, when it isn't the one found by name.
-    package = optional t.function;
+    # The package, when it isn't the one found by name.
+    package = optional t.path;
 
     # A Lua file, or inline Lua. Runs after the plugin loads.
     config = optional (t.either t.path t.str);
 
-    # Passed to the config if it returns a function. Given `pkgs` if it is a
-    # function itself.
+    # Passed to the config if it returns a function.
     opts = t.default t.any { };
 
     # Load only once a trigger fires: `event`, `pattern`, `cmd`, `keys`, `ft`.
@@ -192,8 +192,8 @@ in
   server = collection {
     name = t.str;
 
-    # The executable and its arguments. Given `pkgs` if it is a function.
-    cmd = t.either (t.list t.str) t.function;
+    # The executable and its arguments.
+    cmd = t.list t.str;
 
     # Attach for these filetypes.
     filetypes = t.default (t.list t.str) [ ];
@@ -204,18 +204,19 @@ in
     settings = optional t.attrs;
   };
 
-  # Lines of `init.lua`. Given `pkgs` if it is a function.
-  config = collection (t.either t.str t.function);
+  # Lines of `init.lua`.
+  config = collection t.str;
 
-  # A program on the editor's `PATH`, given `pkgs`.
-  tool = collection t.function;
+  # A program on the editor's `PATH`.
+  tool = collection t.path;
 
-  # The finished editor, given `pkgs`.
-  product = define.collection { type = t.function; };
+  # The finished editor.
+  product = define.collection { type = t.path; };
 
   # Builds the editor, installs it for the user, and offers it as a product.
   unit = define.unit {
     uses = {
+      pkgs = nixpkgs.set;
       neovim = self.package;
       plugins = self.plugin;
       servers = self.server;
@@ -227,17 +228,17 @@ in
       trusted = user.trusted-directory;
     };
 
-    provides = collected: [
-      (self.product (pkgs: build pkgs collected))
+    provides =
+      collected:
 
-      (home-manager.module (
-        { pkgs, ... }:
+      let
+        neovim = build collected;
+      in
 
-        let
-          neovim = build pkgs collected;
-        in
+      [
+        (self.product neovim)
 
-        {
+        (home-manager.module {
           home.packages = [ neovim ];
 
           home.sessionVariables = {
@@ -246,8 +247,7 @@ in
           };
 
           programs.git.ignores = [ ".vimrc.lua" ];
-        }
-      ))
-    ];
+        })
+      ];
   };
 }
