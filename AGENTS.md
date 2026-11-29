@@ -18,7 +18,7 @@ Nix configs for my workstations. Includes many custom features.
       - `runtime/`: Lua `core` library. Reads what the build generates.
     - `profiles/`: Groups of units. Hold no opinions themselves.
     - `hosts/`: One tree per machine. Becomes `nixosConfigurations.<name>`.
-    - `outputs/`: What the flake returns: machines, packages, dev shell, overlays, templates, graph.
+    - `outputs/`: What the flake returns besides machines: packages, dev shell, overlays, templates, graph.
 - `templates/`: Scaffolds other projects as `dotfiles#<tpl>`.
 
 ## Downstream

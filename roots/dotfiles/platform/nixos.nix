@@ -1,6 +1,8 @@
 {
+  lib,
   types,
   nixpkgs,
+  flake,
   units,
   self,
   define,
@@ -18,15 +20,6 @@ in
     scope = host.scope;
     type = t.module;
     combine = map self.lib.locate;
-  };
-
-  # A machine to build, with every module written for it.
-  machine = define.collection {
-    type = {
-      name = t.str;
-      system = t.str;
-      modules = t.list t.module;
-    };
   };
 
   lib = {
@@ -64,17 +57,17 @@ in
         modules,
       }:
       [
-        (self.machine {
-          inherit name system;
-
-          modules = modules ++ [
-            {
-              nixpkgs = {
-                inherit pkgs;
-                hostPlatform = system;
-              };
-            }
-          ];
+        (flake.nixos-configuration {
+          ${name} = lib.nixosSystem {
+            modules = modules ++ [
+              {
+                nixpkgs = {
+                  inherit pkgs;
+                  hostPlatform = system;
+                };
+              }
+            ];
+          };
         })
       ];
   };

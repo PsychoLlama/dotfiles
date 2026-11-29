@@ -71,61 +71,60 @@
   };
 
   outputs =
-    inputs:
+    {
+      nixpkgs,
+      rhizome,
+      systems,
+      ...
+    }@inputs:
 
     let
-      inherit (inputs.nixpkgs) lib;
-
-      rhizome = inputs.rhizome.lib;
+      inherit (nixpkgs) lib;
 
       # Each directory of `roots/`. Later ones build on earlier ones.
       roots = {
-        nixpkgs = rhizome.load ./roots/nixpkgs { inherit lib; };
+        nixpkgs = rhizome.lib.load ./roots/nixpkgs { inherit lib; };
 
-        flake = rhizome.load ./roots/flake {
+        flake = rhizome.lib.load ./roots/flake {
           inherit lib;
           inherit (roots) nixpkgs;
         };
 
-        dotfiles = rhizome.load ./roots/dotfiles {
+        dotfiles = rhizome.lib.load ./roots/dotfiles {
           inherit inputs lib;
           inherit (roots) nixpkgs flake;
         };
       };
 
-      inherit (roots.dotfiles) hosts outputs;
+      inherit (roots) dotfiles;
 
       # Every output, stated by units.
-      flake = rhizome.eval { name = "dotfiles"; } [
+      flake = rhizome.lib.eval { name = "dotfiles"; } [
         (roots.flake.inputs inputs)
-        (outputs.graph.routes flake.routes)
+        (roots.flake.root roots)
+        (dotfiles.outputs.graph.routes flake.routes)
 
         roots.flake.unit
-        outputs.machines.unit
-        outputs.overlays.unit
-        outputs.templates.unit
+        dotfiles.outputs.overlays.unit
+        dotfiles.outputs.templates.unit
 
         # One tree per machine in `roots/dotfiles/hosts`.
-        (lib.mapAttrsToList (_: host: host.unit) hosts)
+        (lib.mapAttrsToList (_: host: host.unit) dotfiles.hosts)
 
         (map (
           system:
           roots.nixpkgs.instance
             {
-              source = inputs.nixpkgs;
+              source = nixpkgs;
               inherit system;
             }
             [
               roots.flake.system
-              outputs.unit
+              dotfiles.outputs.unit
             ]
-        ) (import inputs.systems))
+        ) (import systems))
       ];
     in
 
-    flake.collect roots.flake.output
-    // {
-      # For other flakes to build on.
-      rhizome = { inherit roots; };
-    };
+    flake.collect roots.flake.output;
 }

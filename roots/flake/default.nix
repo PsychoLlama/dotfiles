@@ -28,11 +28,11 @@ let
 
   # By name, from every statement.
   named =
-    kind: definition:
+    path: definition:
     define.collection (
       definition
       // {
-        combine = entries: merge [ kind ] (map (entry: entry.value) entries);
+        combine = entries: merge path (map (entry: entry.value) entries);
       }
     );
 in
@@ -48,22 +48,29 @@ in
   };
 
   # `packages.<system>`, by name.
-  package = named "packages" {
+  package = named [ "packages" ] {
     scope = nixpkgs.scope;
     type = t.attrs-of t.path;
   };
 
   # `devShells.<system>`, by name.
-  dev-shell = named "devShells" {
+  dev-shell = named [ "devShells" ] {
     scope = nixpkgs.scope;
     type = t.attrs-of t.path;
   };
 
   # `overlays`, by name.
-  overlay = named "overlays" { type = t.attrs-of t.function; };
+  overlay = named [ "overlays" ] { type = t.attrs-of t.function; };
+
+  # `nixosConfigurations`, by name.
+  nixos-configuration = named [ "nixosConfigurations" ] { type = t.attrs-of t.attrs; };
+
+  # `rhizome.roots`, by name: what `rhizome.load` returned, for other flakes
+  # to build on.
+  root = named [ "rhizome" "roots" ] { type = t.attrs-of t.attrs; };
 
   # `templates`, by name.
-  template = named "templates" {
+  template = named [ "templates" ] {
     type = t.attrs-of {
       description = t.str;
       path = t.path;
@@ -96,10 +103,25 @@ in
   # Offers what no system owns.
   unit = define.unit {
     uses = {
+      nixos-configurations = self.nixos-configuration;
       overlays = self.overlay;
+      roots = self.root;
       templates = self.template;
     };
 
-    provides = { overlays, templates }: [ (self.output { inherit overlays templates; }) ];
+    provides =
+      {
+        nixos-configurations,
+        overlays,
+        roots,
+        templates,
+      }:
+      [
+        (self.output {
+          nixosConfigurations = nixos-configurations;
+          rhizome = { inherit roots; };
+          inherit overlays templates;
+        })
+      ];
   };
 }
