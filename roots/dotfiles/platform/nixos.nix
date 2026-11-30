@@ -45,7 +45,7 @@ in
     uses = {
       inherit (host) name;
       inherit (nixpkgs) system;
-      pkgs = nixpkgs.set;
+      inherit (nixpkgs) pkgs;
       modules = self.module;
     };
 

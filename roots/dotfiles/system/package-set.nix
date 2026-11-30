@@ -16,7 +16,7 @@
       (nixpkgs.overlays.each (lib.attrValues overlays))
 
       # Unfree licenses. To be replaced with libre alternatives.
-      (map nixpkgs.config.unfree-packages [
+      (map nixpkgs.config.allow-unfree-packages [
         "claude-code-bin"
         "spotify"
       ])

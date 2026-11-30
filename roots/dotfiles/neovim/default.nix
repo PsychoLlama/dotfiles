@@ -247,7 +247,7 @@ in
   # Builds the editor from what was collected.
   main = define.unit {
     uses = {
-      pkgs = nixpkgs.set;
+      inherit (nixpkgs) pkgs;
       neovim = self.package;
       plugins = self.plugin;
       servers = self.server;

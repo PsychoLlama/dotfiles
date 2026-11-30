@@ -14,7 +14,7 @@ in
 
 {
   main = define.unit {
-    uses.pkgs = nixpkgs.set;
+    uses = { inherit (nixpkgs) pkgs; };
 
     provides = { pkgs }: [
       (neovim.package (

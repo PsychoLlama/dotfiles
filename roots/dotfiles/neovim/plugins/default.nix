@@ -16,7 +16,7 @@ in
 
 {
   main = define.unit {
-    uses.pkgs = nixpkgs.set;
+    uses = { inherit (nixpkgs) pkgs; };
 
     provides = { pkgs }: [
       (plugin "cmp-buffer" null)
