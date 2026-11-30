@@ -2,6 +2,7 @@
 
 let
   inherit (platform) home-manager user;
+  inherit (platform.programs) git;
 in
 
 {
@@ -57,14 +58,12 @@ in
               "
             }))
           '';
-
-          programs.git.ignores = [
-            # No trailing slash so it also matches the bare symlink worktrees use.
-            ".direnv"
-            ".envrc"
-          ];
         }
       ))
+
+      # No trailing slash so it also matches the bare symlink worktrees use.
+      (git.ignore ".direnv")
+      (git.ignore ".envrc")
     ];
   };
 }

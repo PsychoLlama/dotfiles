@@ -45,9 +45,9 @@ in
             EDITOR = "${neovim}/bin/nvim";
             MANPAGER = "${neovim}/bin/nvim -c 'Man!'";
           };
-
-          programs.git.ignores = [ ".vimrc.lua" ];
         })
+
+        (platform.programs.git.ignore ".vimrc.lua")
       ];
   };
 
