@@ -4,54 +4,71 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ---
 
 - Config is composed with rhizome. The `rhizome` skill documents the library; this one covers only what is specific to this repo.
-- `flake.nix` loads each directory of `roots/` as its own `rhizome.load` root: `dotfiles` and `flake`. Paths below are under `roots/dotfiles/` unless they name the other.
-- Every file takes `{ lib, nixpkgs, flake, root, self, define, ... }` and returns an attrset. `root` is the file's own root. `dotfiles` files also take `inputs`; `flake` files take `dotfiles`.
+- `flake.nix` loads each directory of `roots/` as its own `rhizome.load` root, in order: `platform`, `configs`, `hosts`, `flake`.
+- Every file takes `{ lib, nixpkgs, flake, root, self, define, ... }` and returns an attrset. `root` is the file's own root. Earlier roots arrive by name: `configs` files take `platform`; `hosts` and `flake` files take `platform` and `configs`.
 - `nixpkgs` and `flake` as arguments are the roots rhizome ships. The `rhizome` skill documents them under `reference/roots.md`.
+
+## Platform and configs
+
+- `platform` defines scopes, facts, collections, types and the units that render them. It holds no values I chose. Including a platform unit alone gives a stock program.
+- `configs` states things into the platform and carries assets: scripts, config files, skills. It defines no facts, collections or scopes. Needing one means the platform is missing a capability.
+- `hosts` instantiate the scopes, state the facts, include profiles, and hold what only that machine wants.
+- Paths mirror: `configs.programs.git` configures `platform.programs.git`.
+- A config `unit` is a group of the platform unit, its own `main`, and any config it cannot work without. Including it is enough.
+- A program gets a platform file when other units configure it or it needs rendering. One that only needs installing is `programs.lib.enable "name"`, and its settings are a Home Manager module in `configs`.
+- Raw `home-manager.module` and `nixos.module` are fine in `configs` for a program's own options. Writing another program's options from one is the sign a collection is missing.
 
 ## House conventions
 
 - `unit` is what a consumer includes: one unit, or a group.
 - Typed input is named `input`, and its type goes in `type`.
 - One value is a fact (`define.fact`, optionally with a `default`). Any number of values is a collection (`define.collection`, read as a list unless it has a `combine`). `allow-unread = true` lets either go unread.
+- A collection takes one value per statement. State it again for the next: `(git.ignore ".direnv")` then `(git.ignore ".envrc")`. What is keyed by name takes one attrset and merges in `combine`.
+- Text is given inline or as a file, typed `platform.text.vars.type`. The reader decides what a file means; callers never `readFile`.
+- A unit that needs a package reads the set: `uses.pkgs = nixpkgs.pkgs`. Statements then hold packages directly and need not be functions of module arguments.
 - A unit that is a group names its own unit `main`.
 - A file reaches its own definitions through `self`, never `rec`.
 - No NixOS or Home Manager `options`. A unit's settings are its input, a fact or a collection.
+- What another unit needs that is not a fact or collection is a function in `lib` or a constant in `vars`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `palettes.vars.one-dark`.
 
-## Facts
+## Platform
 
-- `nixos.module`, `home-manager.module`: a module for that class. Units write to them; the host and user instances hand them over.
-- `home-manager.lib.program "name"` installs through a Home Manager module that exists upstream. `home-manager.lib.package "name"` installs a bare package. Both from `pkgs.unstable`.
-- `user.identity`, `theme.palette`, `agents.memory`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
-- `nushell.abbreviation`: shell abbreviations, from any unit.
-- `agents.skill`: a skill for every agent. `claude-code.settings` and `claude-code.plugin`: Claude Code only.
-- `nixpkgs.set` is `pkgs`. A unit that needs a package reads it: `uses.pkgs = nixpkgs.set`.
-- `system.package-set` shapes the set: it applies every `flake.overlay` and the unfree names to one set.
-- `flake.inputs` is the flake's inputs as a fact. `dotfiles` files also still take `inputs` as an argument.
-- `roots/flake/` states what the flake offers besides machines: `overlays`, `templates` (one scaffold per `templates/_<name>/`, which the loader skips), and under `per-system/` the packages, dev shell, graph and standalone editor.
-- `flake.nix` evaluates one tree, a `flake.per-system.instance` per system, and returns `collect flake.output`.
-- `claude-code.plugin` may be a function of the Home Manager module's arguments.
-- What another unit needs that is not a fact or collection is a function in `lib` or a constant in `values`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `theme.values.palettes`.
+- `nixos.module`, `home-manager.module`: a module for that class. Units write to them; the host and user instances hand them over. A NixOS module stated where no NixOS host reads it fails as unread, on purpose.
+- `programs.lib.enable "name"` installs through a Home Manager module that exists upstream. `programs.lib.package "name"` installs a bare package. Both from `pkgs.unstable`. `programs.lib.merge` merges settings stated in parts.
+- `user.identity`, `theme.palette`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
+- `programs.git`: `ignore`, `settings`.
+- `programs.nushell`: `abbreviation`, `config`, `env`, `library`, `pre-prompt`.
+- `agents`: `context` (a section of memory), `rule` and `command` (by name), `skill`. For every agent.
+- `programs.claude`: `settings`, `hook`, `keybinding`, `plugin`. `plugin` may be a function of the Home Manager module's arguments. `programs.codex`: `settings`.
+- `secrets.unit` imports agenix. A unit declares a secret through `age.secrets` in its own module.
+- `package-set.unit` applies every `flake.overlay` to one set. It sits beside the hosts, never inside one.
+- `nixpkgs.config.allow-unfree-packages` is stated by the unit that installs the package.
+- `flake.inputs` is the flake's inputs as a fact: the flake that built the machine. `inputs` as a file argument is this flake's, fixed at load.
 
 ## Editor (`neovim/`)
 
-- `neovim.plugin`, `neovim.server`, `neovim.config`, `neovim.tool`, `neovim.package`. Emitting a plugin installs it.
-- `neovim.main` builds Neovim from what was collected and states it as `neovim.product`. `neovim.install` installs it for a user. `neovim.unit` is both.
-- `roots/flake/per-system/neovim.nix` builds it inside `user.detached`, with no machine around it, and offers it as a flake package.
+- `platform.neovim`: `plugin`, `server`, `config`, `tool`, `package`. Emitting a plugin installs it.
+- `platform.neovim.main` builds Neovim from what was collected and states it as `neovim.product`. `install` installs it for a user. `unit` is both.
+- `configs.neovim.editor` is what goes in it: servers, plugins, my init. `configs.neovim.unit` adds the build, the install and the session variables.
+- `roots/flake/per-system/neovim.nix` builds `editor` inside `user.detached`, with no machine around it, and offers it as a flake package.
 
-## Profiles
+## Profiles (`configs/profiles/`)
 
-- A profile is a group of units.
-- Profiles do not define new features: only groupings.
-- Hosts prefer profiles over specific units.
-- `profiles/substrate` is the baseline every host needs: nix daemon, secrets.
+- A profile is a group of units. It defines no features, only groupings.
+- Cut by which machines can take one: `workstation` (Home Manager only), `nixos`, `nixos.desktop`, `home-lab`.
+- Hosts prefer profiles over specific units. There is no `full`; a host lists what it takes.
 
 ## Hosts
 
-- `hosts/<name>/default.nix` exports its `unit`, a `host.instance` holding a `user.instance`, and `values.system`.
+- `hosts/<name>/default.nix` exports its `unit`, a `host.instance` holding a `user.instance`, and `vars.system`.
 - `flake.nix` builds one `flake.per-system.instance` per system (a `nixpkgs.instance` that also offers the per-system outputs) and puts each host in the one for its system. Hosts on one system share a package set.
-- `system.package-set` states the overlays and unfree names. It sits beside the hosts, never inside one.
 - The host writes the facts: identity, trusted directories, palette.
 - Every host becomes `nixosConfigurations.<name>`.
+
+## Flake (`roots/flake/`)
+
+- States what the flake offers besides machines: `overlays`, `templates` (one scaffold per `templates/_<name>/`, which the loader skips), and under `per-system/` the packages, dev shell, graph and standalone editor.
+- `flake.nix` evaluates one tree and returns `collect flake.output`.
 
 ## Nix conventions
 
