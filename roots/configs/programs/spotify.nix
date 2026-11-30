@@ -1,24 +1,17 @@
-{ platform, define, ... }:
-
-let
-  inherit (platform) home-manager;
-in
+{
+  nixpkgs,
+  platform,
+  define,
+  ...
+}:
 
 {
   unit = define.unit {
     provides = [
-      (home-manager.module (
-        {
-          config,
-          lib,
-          pkgs,
-          ...
-        }:
+      (platform.programs.lib.package "spotify")
 
-        {
-          home.packages = [ pkgs.unstable.spotify ];
-        }
-      ))
+      # To be replaced with a libre alternative.
+      (nixpkgs.config.allow-unfree-packages "spotify")
     ];
   };
 }

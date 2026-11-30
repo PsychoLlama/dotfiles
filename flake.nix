@@ -134,7 +134,7 @@
               inherit system;
             }
             [
-              roots.configs.system.package-set.unit
+              roots.platform.package-set.unit
               roots.flake.per-system.unit
 
               # Machines on one system share its package set.
