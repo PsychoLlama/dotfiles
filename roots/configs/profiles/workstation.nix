@@ -10,6 +10,7 @@
 let
   inherit (platform.programs.lib) enable package;
   inherit (root) programs;
+  inherit (platform) home-manager;
 in
 
 {
@@ -33,7 +34,7 @@ in
         "whois"
       ])
 
-      (platform.home-manager.module (
+      (home-manager.module (
         { pkgs, ... }:
 
         {

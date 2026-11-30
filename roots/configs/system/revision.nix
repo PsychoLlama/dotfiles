@@ -7,12 +7,16 @@
   ...
 }:
 
+let
+  inherit (platform) nixos;
+in
+
 {
   unit = define.unit {
     uses = { inherit (flake) inputs; };
 
     provides = { inputs }: [
-      (platform.nixos.module (
+      (nixos.module (
         { config, lib, ... }:
 
         {

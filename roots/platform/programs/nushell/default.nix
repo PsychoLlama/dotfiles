@@ -16,6 +16,8 @@ let
     user
     ;
 
+  inherit (root.programs.nushell) hooks;
+
   collection =
     type:
     define.collection {
@@ -40,16 +42,13 @@ in
   # A directory of modules, importable by name: `use <module>`.
   library = collection t.path;
 
-  # Nu run before each prompt is drawn.
-  pre-prompt = collection t.str;
-
   unit = define.unit {
     uses = {
       abbreviations = self.abbreviation;
       config = self.config;
       env = self.env;
       libraries = self.library;
-      pre-prompt = self.pre-prompt;
+      pre-prompt = hooks.pre-prompt;
     };
 
     provides =

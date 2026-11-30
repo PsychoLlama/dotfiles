@@ -10,6 +10,7 @@
 let
   inherit (platform.programs.lib) package;
   inherit (root) programs services system;
+  inherit (platform) home-manager;
 in
 
 {
@@ -27,7 +28,7 @@ in
         "wl-clipboard"
       ])
 
-      (platform.home-manager.module ({ pkgs, ... }: { home.packages = [ pkgs.signal-desktop ]; }))
+      (home-manager.module ({ pkgs, ... }: { home.packages = [ pkgs.signal-desktop ]; }))
     ];
   };
 

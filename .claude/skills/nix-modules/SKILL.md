@@ -28,6 +28,8 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - A unit that needs a package reads the set: `uses.pkgs = nixpkgs.pkgs`. Statements then hold packages directly and need not be functions of module arguments.
 - A unit that is a group names its own unit `main`.
 - A file reaches its own definitions through `self`, never `rec`.
+- Bind what a file uses with `let inherit`: `(git.ignore …)`, not `(platform.programs.git.ignore …)`.
+- Nest definitions when it says what they are: `nushell.hooks.pre-prompt`. A file is flat, so nesting is a directory.
 - No NixOS or Home Manager `options`. A unit's settings are its input, a fact or a collection.
 - What another unit needs that is not a fact or collection is a function in `lib` or a constant in `vars`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `palettes.vars.one-dark`.
 
@@ -37,7 +39,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `programs.lib.enable "name"` installs through a Home Manager module that exists upstream. `programs.lib.package "name"` installs a bare package. Both from `pkgs.unstable`. `programs.lib.merge` merges settings stated in parts.
 - `user.identity`, `theme.palette`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `programs.git`: `ignore`, `settings`.
-- `programs.nushell`: `abbreviation`, `config`, `env`, `library`, `pre-prompt`.
+- `programs.nushell`: `abbreviation`, `config`, `env`, `library`, `hooks.pre-prompt`.
 - `agents`: `context` (a section of memory), `rule` and `command` (by name), `skill`. For every agent.
 - `programs.claude`: `settings`, `hook`, `keybinding`, `plugin`. `plugin` may be a function of the Home Manager module's arguments. `programs.codex`: `settings`.
 - `secrets.unit` imports agenix. A unit declares a secret through `age.secrets` in its own module.

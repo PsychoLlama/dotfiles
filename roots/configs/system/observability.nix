@@ -17,6 +17,7 @@ in
 
 let
   inherit (platform) home-manager nixos user;
+  inherit (platform.programs) claude;
 in
 
 {
@@ -92,7 +93,7 @@ in
         }
       ))
 
-      (platform.programs.claude.settings {
+      (claude.settings {
         env = {
           CLAUDE_CODE_ENABLE_TELEMETRY = "1";
           OTEL_METRICS_EXPORTER = "otlp";

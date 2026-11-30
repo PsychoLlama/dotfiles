@@ -1,10 +1,14 @@
 # The wallpaper.
 { platform, define, ... }:
 
+let
+  inherit (platform) home-manager;
+in
+
 {
   unit = define.unit {
     provides = [
-      (platform.home-manager.module (
+      (home-manager.module (
         { pkgs, ... }:
 
         {

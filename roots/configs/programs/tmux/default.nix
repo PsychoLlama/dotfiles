@@ -7,13 +7,14 @@
 
 let
   inherit (platform) home-manager programs;
+  inherit (platform.programs) nushell;
 in
 
 {
   unit = define.unit {
     provides = [
       (programs.lib.enable "tmux")
-      (platform.programs.nushell.abbreviation { t = "tmux"; })
+      (nushell.abbreviation { t = "tmux"; })
 
       (home-manager.module (
         { config, pkgs, ... }:
@@ -47,7 +48,7 @@ in
 
       # The default session variable attempts POSIX interpolation, which
       # obviously doesn't work in Nushell.
-      (platform.programs.nushell.env "$env.TMUX_TMPDIR = $env.XDG_RUNTIME_DIR")
+      (nushell.env "$env.TMUX_TMPDIR = $env.XDG_RUNTIME_DIR")
     ];
   };
 }

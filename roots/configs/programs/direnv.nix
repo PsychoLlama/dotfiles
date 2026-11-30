@@ -53,7 +53,7 @@ in
           }
         ))
 
-        (nushell.pre-prompt ''
+        (nushell.hooks.pre-prompt ''
           let direnv = (${direnv} export json | from json)
           let direnv = if $direnv == null { {} } else { $direnv }
           $direnv | load-env
