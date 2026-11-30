@@ -1,6 +1,5 @@
 {
   platform,
-  inputs,
   define,
   ...
 }:

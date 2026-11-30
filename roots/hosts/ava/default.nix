@@ -118,7 +118,7 @@ in
 
   unit = host.instance { name = "ava"; } [
     self.hardware
-    (theme.palette theme.vars.palettes.one-dark)
+    (theme.palette configs.palettes.vars.one-dark)
 
     (user.instance
       {
@@ -136,10 +136,10 @@ in
           "~/projects/ambient-computer"
         ])
 
-        profiles.substrate.unit
-        profiles.full.unit
-        profiles.home-lab-admin.unit
-        profiles.linux-desktop.unit
+        profiles.workstation.unit
+        profiles.nixos.unit
+        profiles.nixos.desktop.unit
+        profiles.home-lab.unit
       ]
     )
   ];

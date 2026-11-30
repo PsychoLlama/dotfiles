@@ -1,3 +1,4 @@
+# Makes the machine an admin of the home lab: its deploy key and its hosts.
 {
   platform,
   root,
@@ -18,9 +19,6 @@ in
     provides = { identity }: [
       (nixos.module (
         { lib, ... }:
-
-        # Configure the machine as an admin to the home lab.
-        # See: https://github.com/PsychoLlama/home-lab/
 
         let
           inherit (identity) username;

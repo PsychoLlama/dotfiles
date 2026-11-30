@@ -1,11 +1,16 @@
-{ platform, define, ... }:
+{
+  platform,
+  self,
+  define,
+  ...
+}:
 
 let
-  inherit (platform) nixos;
+  inherit (platform) nixos secrets;
 in
 
 {
-  unit = define.unit {
+  main = define.unit {
     provides = [
       (nixos.module (
         {
@@ -39,6 +44,13 @@ in
           };
         }
       ))
+    ];
+  };
+
+  unit = define.group {
+    includes = [
+      secrets.unit
+      self.main
     ];
   };
 }

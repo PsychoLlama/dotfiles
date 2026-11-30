@@ -1,6 +1,7 @@
 {
   platform,
   root,
+  self,
   define,
   ...
 }:
@@ -10,7 +11,7 @@ let
 in
 
 {
-  unit = define.unit {
+  main = define.unit {
     uses = {
       inherit (user) identity;
     };
@@ -82,6 +83,14 @@ in
           };
         }
       ))
+    ];
+  };
+
+  unit = define.group {
+    includes = [
+      # Its credentials are a secret.
+      root.services.agenix.unit
+      self.main
     ];
   };
 }
