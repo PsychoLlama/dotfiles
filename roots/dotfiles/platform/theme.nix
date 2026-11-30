@@ -37,7 +37,7 @@ in
     };
   };
 
-  values.palettes.one-dark = {
+  vars.palettes.one-dark = {
     normal = {
       black = "#1e1e1e";
       red = "#e06c75";

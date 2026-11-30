@@ -120,7 +120,7 @@
               roots.flake.per-system.unit
 
               # Machines on one system share its package set.
-              (map (host: host.unit) (lib.filter (host: host.values.system == system) hosts))
+              (map (host: host.unit) (lib.filter (host: host.vars.system == system) hosts))
             ]
         ) (import systems))
       ];

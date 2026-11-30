@@ -113,11 +113,11 @@ in
   };
 
   # Decides which package set it is built from.
-  values.system = "x86_64-linux";
+  vars.system = "x86_64-linux";
 
   unit = host.instance { name = "ava"; } [
     self.hardware
-    (theme.palette theme.values.palettes.one-dark)
+    (theme.palette theme.vars.palettes.one-dark)
 
     (user.instance
       {
