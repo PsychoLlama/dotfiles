@@ -81,23 +81,41 @@
     let
       inherit (nixpkgs) lib;
 
+      shipped = { inherit (rhizome.roots) flake nixpkgs; };
+
       # Each directory of `roots/`. Later ones build on earlier ones, and
       # all of them on the roots rhizome ships.
       roots = {
-        dotfiles = rhizome.lib.load { name = "dotfiles"; } ./roots/dotfiles {
-          inherit inputs lib;
-          inherit (rhizome.roots) flake nixpkgs;
-        };
+        platform = rhizome.lib.load { name = "dotfiles/platform"; } ./roots/platform (
+          shipped // { inherit inputs lib; }
+        );
 
-        flake = rhizome.lib.load { name = "dotfiles/flake"; } ./roots/flake {
-          inherit lib;
-          inherit (rhizome.roots) flake nixpkgs;
-          inherit (roots) dotfiles;
-        };
+        configs = rhizome.lib.load { name = "dotfiles/configs"; } ./roots/configs (
+          shipped
+          // {
+            inherit inputs lib;
+            inherit (roots) platform;
+          }
+        );
+
+        hosts = rhizome.lib.load { name = "dotfiles/hosts"; } ./roots/hosts (
+          shipped
+          // {
+            inherit inputs lib;
+            inherit (roots) platform configs;
+          }
+        );
+
+        flake = rhizome.lib.load { name = "dotfiles/flake"; } ./roots/flake (
+          shipped
+          // {
+            inherit lib;
+            inherit (roots) platform configs;
+          }
+        );
       };
 
-      inherit (roots) dotfiles;
-      hosts = lib.attrValues dotfiles.hosts;
+      hosts = lib.attrValues roots.hosts;
 
       # Every output, stated by units.
       flake = rhizome.lib.eval { name = "dotfiles"; } [
@@ -116,7 +134,7 @@
               inherit system;
             }
             [
-              dotfiles.system.package-set.unit
+              roots.configs.system.package-set.unit
               roots.flake.per-system.unit
 
               # Machines on one system share its package set.

@@ -11,14 +11,15 @@
 }:
 
 let
-  # The name without what is the same everywhere. `platform.host.instance[ava]`
-  # is `host[ava]`, and `services.ntfy.unit` is `services.ntfy`. What is
-  # loaded from another root leads with its name: `rhizome/nixpkgs:set`.
+  # The name without what is the same everywhere. `hosts:ava.unit[ava]` is
+  # `ava[ava]`, and `configs:services.ntfy.unit` is `services.ntfy`. What is
+  # loaded from another root leads with its name: `platform:host[ava]`,
+  # `rhizome/nixpkgs:set`.
   display =
     { address, label }:
     let
       parts =
-        lib.remove "platform" address.path
+        address.path
         ++ lib.optional (
           !lib.elem address.name [
             "unit"
@@ -32,12 +33,13 @@ let
         if
           lib.elem address.root [
             null
-            "dotfiles"
+            "dotfiles/configs"
+            "dotfiles/hosts"
           ]
         then
           path
         else
-          "${address.root}:${path}";
+          "${lib.removePrefix "dotfiles/" address.root}:${path}";
     in
     if label == null then name else "${name}[${label}]";
 in
