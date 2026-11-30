@@ -55,7 +55,7 @@ in
       ];
   };
 
-  # What goes in the editor. Stands without a machine around it:
+  # What goes in the editor. Stands with nobody around it:
   # `nix shell dotfiles#neovim`.
   editor = define.group {
     includes = [
@@ -72,11 +72,8 @@ in
     ];
   };
 
-  unit = define.group {
-    includes = [
-      neovim.unit
-      self.editor
-      self.session
-    ];
-  };
+  unit = neovim.installed { } [
+    self.editor
+    self.session
+  ];
 }

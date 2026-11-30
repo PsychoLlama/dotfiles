@@ -1,4 +1,4 @@
-# `nix shell dotfiles#neovim`: the editor with no machine around it.
+# `nix shell dotfiles#neovim`: the editor with nobody around it.
 {
   flake,
   platform,
@@ -9,7 +9,7 @@
 }:
 
 let
-  inherit (platform) neovim user;
+  inherit (platform) neovim;
 in
 
 {
@@ -18,8 +18,7 @@ in
     provides = { neovim }: [ (flake.per-system.package { inherit neovim; }) ];
   };
 
-  unit = user.detached { } [
-    neovim.main
+  unit = neovim.instance { } [
     configs.neovim.editor
     self.main
   ];

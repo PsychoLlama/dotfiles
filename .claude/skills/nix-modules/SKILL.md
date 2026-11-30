@@ -49,10 +49,11 @@ description: Use when reading or writing Nix config in this repo — units, prof
 
 ## Editor (`neovim/`)
 
-- `platform.neovim`: `plugin`, `server`, `config`, `tool`, `package`. Emitting a plugin installs it.
-- `platform.neovim.main` builds Neovim from what was collected and states it as `neovim.product`. `install` installs it for a user. `unit` is both.
-- `configs.neovim.editor` is what goes in it: servers, plugins, my init. `configs.neovim.unit` adds the build, the install and the session variables.
-- `roots/flake/per-system/neovim.nix` builds `editor` inside `user.detached`, with no machine around it, and offers it as a flake package.
+- `platform.neovim.scope` is one editor. `plugin`, `server`, `config`, `tool`, `package` and `trusted-directory` are scoped to it. Emitting a plugin installs it.
+- `neovim.instance { } [ … ]` builds the editor from what its members state and states it as `neovim.product`. It needs no user or machine.
+- `neovim.installed { } [ … ]` also installs it for the user it sits in and trusts what the user trusts.
+- `configs.neovim.editor` is what goes in it: servers, plugins, my init. `configs.neovim.unit` is `installed` holding that and the session variables.
+- `roots/flake/per-system/neovim.nix` puts `editor` in a bare `neovim.instance` and offers the product as a flake package.
 
 ## Profiles (`configs/profiles/`)
 

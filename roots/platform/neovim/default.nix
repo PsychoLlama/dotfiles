@@ -20,7 +20,7 @@ let
   collection =
     type:
     define.collection {
-      scope = user.scope;
+      scope = self.scope;
       inherit type;
       allow-unread = true;
     };
@@ -164,9 +164,24 @@ let
 in
 
 {
+  # One editor. What is stated for it is stated inside.
+  scope = define.scope { };
+
+  # The editor alone, with nobody around it.
+  instance = self.scope.instance { includes = [ self.main ]; };
+
+  # The editor, installed for the user it sits in.
+  installed = self.scope.instance {
+    includes = [
+      self.main
+      self.install
+      self.trust
+    ];
+  };
+
   # The editor itself. Defaults to `pkgs.unstable.neovim`.
   package = define.fact {
-    scope = user.scope;
+    scope = self.scope;
     type = t.either t.path t.null;
     default = null;
     allow-unread = true;
@@ -215,23 +230,28 @@ in
   # A program on the editor's `PATH`.
   tool = collection t.path;
 
-  # The finished editor.
-  product = define.fact {
-    scope = user.scope;
-    type = t.path;
+  # A directory prefix. At or beneath one, a project-local vimrc is sourced
+  # without prompting. `~` is expanded at runtime by the env framework.
+  trusted-directory = define.collection {
+    scope = self.scope;
+    type = user.trusted-directory.type;
   };
 
-  # Builds the editor and installs it for the user.
-  unit = define.group {
-    includes = [
-      self.main
-      self.install
-    ];
+  # The finished editor.
+  product = define.fact {
+    scope = self.scope;
+    type = t.path;
   };
 
   install = define.unit {
     uses.neovim = self.product;
     provides = { neovim }: [ (home-manager.module { home.packages = [ neovim ]; }) ];
+  };
+
+  # Trusts what the user trusts.
+  trust = define.unit {
+    uses.directories = user.trusted-directory;
+    provides = { directories }: [ (self.trusted-directory.each directories) ];
   };
 
   # Builds the editor from what was collected.
@@ -243,10 +263,7 @@ in
       servers = self.server;
       config = self.config;
       tools = self.tool;
-
-      # At or beneath one, a project-local vimrc is sourced without
-      # prompting. `~` is expanded at runtime by the env framework.
-      trusted = user.trusted-directory;
+      trusted = self.trusted-directory;
     };
 
     provides = collected: [ (self.product (build collected)) ];
