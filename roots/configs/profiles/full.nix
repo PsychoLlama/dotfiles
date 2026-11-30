@@ -77,7 +77,6 @@ in
       (programs.lib.package "dix")
       (programs.lib.package "doggo")
       root.neovim.unit
-      root.neovim.profiles.full.unit
       root.programs.fd.unit
       (programs.lib.enable "fzf")
       root.programs.gh.unit

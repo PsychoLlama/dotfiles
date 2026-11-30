@@ -9,8 +9,7 @@
 }:
 
 let
-  inherit (configs) neovim;
-  inherit (platform) user;
+  inherit (platform) neovim user;
 in
 
 {
@@ -21,7 +20,7 @@ in
 
   unit = user.detached { } [
     neovim.main
-    neovim.profiles.full.unit
+    configs.neovim.editor
     self.main
   ];
 }

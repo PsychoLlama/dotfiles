@@ -1,12 +1,12 @@
 {
   nixpkgs,
-  root,
+  platform,
   define,
   ...
 }:
 
 let
-  inherit (root) neovim;
+  inherit (platform) neovim;
 in
 
 {

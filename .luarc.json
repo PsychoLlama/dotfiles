@@ -9,7 +9,7 @@
       "${3rd}/luv/library",
       "${3rd}/busted/library",
       "${3rd}/luassert/library",
-      "roots/configs/neovim/runtime",
+      "roots/platform/neovim/runtime",
       "pkgs/dotfiles.nvim",
       "pkgs/note.nvim"
     ],
