@@ -1,13 +1,13 @@
 { platform, define, ... }:
 
 let
-  inherit (platform) home-manager;
+  inherit (platform) home-manager programs;
 in
 
 {
   unit = define.unit {
     provides = [
-      (home-manager.lib.program "fd")
+      (programs.lib.enable "fd")
 
       (home-manager.module ({
         # `.git/` isn't covered by any .gitignore (git special-cases it), so

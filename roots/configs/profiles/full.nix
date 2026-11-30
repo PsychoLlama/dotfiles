@@ -7,7 +7,7 @@
 }:
 
 let
-  inherit (platform) home-manager nixos;
+  inherit (platform) home-manager nixos programs;
 in
 
 {
@@ -73,33 +73,33 @@ in
       root.programs.delta.unit
       root.programs.dictation.unit
       root.programs.direnv.unit
-      (home-manager.lib.package "dive")
-      (home-manager.lib.package "dix")
-      (home-manager.lib.package "doggo")
+      (programs.lib.package "dive")
+      (programs.lib.package "dix")
+      (programs.lib.package "doggo")
       root.neovim.unit
       root.neovim.profiles.full.unit
       root.programs.fd.unit
-      (home-manager.lib.program "fzf")
+      (programs.lib.enable "fzf")
       root.programs.gh.unit
       root.programs.git.unit
       root.programs.glow.unit
-      (home-manager.lib.program "jq")
-      (home-manager.lib.package "miniserve")
-      (home-manager.lib.package "nix-output-monitor")
+      (programs.lib.enable "jq")
+      (programs.lib.package "miniserve")
+      (programs.lib.package "nix-output-monitor")
       root.programs.nushell.unit
       root.programs.nushell.swizzle.unit
-      (home-manager.lib.package "python3")
+      (programs.lib.package "python3")
       root.programs.spotify.unit
       root.programs.starship.unit
       root.programs.sway.unit
-      (home-manager.lib.package "termshark")
+      (programs.lib.package "termshark")
       root.programs.tmux.unit
       root.programs.viu.unit
-      (home-manager.lib.package "viddy")
+      (programs.lib.package "viddy")
       root.programs.wezterm.unit
-      (home-manager.lib.package "whois")
+      (programs.lib.package "whois")
       root.programs.wireshark.unit
-      (home-manager.lib.program "zoxide")
+      (programs.lib.enable "zoxide")
       root.services.agenix.unit
       root.services.avahi.unit
       root.services.greetd.unit

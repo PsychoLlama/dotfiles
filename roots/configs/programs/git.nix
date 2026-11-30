@@ -6,7 +6,7 @@
 }:
 
 let
-  inherit (platform) home-manager user;
+  inherit (platform) home-manager programs user;
   inherit (root.programs) nushell;
 in
 
@@ -17,7 +17,7 @@ in
     };
 
     provides = { identity }: [
-      (home-manager.lib.program "git")
+      (programs.lib.enable "git")
 
       (nushell.abbreviation {
         g = "git";

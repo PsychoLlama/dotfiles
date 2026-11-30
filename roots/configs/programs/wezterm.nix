@@ -1,7 +1,7 @@
 { platform, define, ... }:
 
 let
-  inherit (platform) home-manager theme;
+  inherit (platform) home-manager programs theme;
 in
 
 {
@@ -11,7 +11,7 @@ in
     };
 
     provides = { palette }: [
-      (home-manager.lib.program "wezterm")
+      (programs.lib.enable "wezterm")
 
       (home-manager.module (
         {

@@ -6,13 +6,13 @@
 }:
 
 let
-  inherit (platform) home-manager;
+  inherit (platform) home-manager programs;
 in
 
 {
   unit = define.unit {
     provides = [
-      (home-manager.lib.program "tmux")
+      (programs.lib.enable "tmux")
       (root.programs.nushell.abbreviation { t = "tmux"; })
 
       (home-manager.module (

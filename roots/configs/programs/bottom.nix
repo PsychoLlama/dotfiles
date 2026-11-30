@@ -1,13 +1,13 @@
 { platform, define, ... }:
 
 let
-  inherit (platform) home-manager;
+  inherit (platform) home-manager programs;
 in
 
 {
   unit = define.unit {
     provides = [
-      (home-manager.lib.program "bottom")
+      (programs.lib.enable "bottom")
 
       (home-manager.module ({ programs.bottom.settings.flags.temperature_type = "f"; }))
     ];

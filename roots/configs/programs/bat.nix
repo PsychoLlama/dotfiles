@@ -1,13 +1,13 @@
 { platform, define, ... }:
 
 let
-  inherit (platform) home-manager;
+  inherit (platform) home-manager programs;
 in
 
 {
   unit = define.unit {
     provides = [
-      (home-manager.lib.program "bat")
+      (programs.lib.enable "bat")
 
       (home-manager.module {
         home.shellAliases.cat = "bat";

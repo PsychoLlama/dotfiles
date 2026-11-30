@@ -8,7 +8,7 @@
 
 let
   t = types;
-  inherit (platform) home-manager user;
+  inherit (platform) home-manager programs user;
 in
 
 {
@@ -27,7 +27,7 @@ in
     provides =
       { abbreviations }:
       [
-        (home-manager.lib.program "nushell")
+        (programs.lib.enable "nushell")
 
         (home-manager.module (
           {

@@ -22,45 +22,6 @@ in
     combine = map nixos.lib.locate;
   };
 
-  /**
-    Installs a package from `pkgs.unstable`.
-
-    # Type
-
-    ```
-    package :: String -> Emission
-    ```
-  */
-  lib.package =
-    name:
-    self.module (
-      { pkgs, ... }:
-      {
-        home.packages = [ pkgs.unstable.${name} ];
-      }
-    );
-
-  /**
-    Installs a program from `pkgs.unstable` through its Home Manager module.
-
-    # Type
-
-    ```
-    program :: String -> Emission
-    ```
-  */
-  lib.program =
-    name:
-    self.module (
-      { lib, pkgs, ... }:
-      {
-        programs.${name} = {
-          enable = lib.mkDefault true;
-          package = lib.mkDefault pkgs.unstable.${name};
-        };
-      }
-    );
-
   # Hands what the user's scope wrote to their account.
   unit = define.unit {
     uses = {
