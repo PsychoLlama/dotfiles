@@ -11,7 +11,7 @@
 let
   inherit (platform) home-manager;
   inherit (platform.programs) git;
-  inherit (root.programs) nushell;
+  inherit (platform.programs) nushell;
 in
 
 {

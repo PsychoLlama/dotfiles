@@ -1,69 +1,67 @@
-{ platform, define, ... }:
+{
+  lib,
+  nixpkgs,
+  platform,
+  define,
+  ...
+}:
 
 let
-  inherit (platform) home-manager user;
-  inherit (platform.programs) git;
+  inherit (platform) home-manager programs user;
+  inherit (platform.programs) git nushell;
 in
 
 {
   unit = define.unit {
     uses = {
+      inherit (nixpkgs) pkgs;
       trusted-directories = user.trusted-directory;
     };
 
-    provides = { trusted-directories }: [
-      (home-manager.module (
-        {
-          config,
-          lib,
-          pkgs,
-          ...
-        }:
+    provides =
+      { pkgs, trusted-directories }:
 
-        let
+      let
+        direnv = lib.getExe pkgs.unstable.direnv;
+      in
 
-          # direnv needs absolute prefixes; expand a leading `~` to the home directory.
-          toAbsolute =
-            dir:
-            if lib.hasPrefix "~/" dir then "${config.home.homeDirectory}/${lib.removePrefix "~/" dir}" else dir;
+      [
+        (programs.lib.enable "direnv")
 
-          direnv = lib.getExe config.programs.direnv.package;
-        in
+        (home-manager.module (
+          { config, ... }:
 
-        {
-          programs.direnv = {
-            enable = lib.mkDefault true;
-            package = lib.mkDefault pkgs.unstable.direnv;
+          let
+            # direnv needs absolute prefixes; expand a leading `~` to the home directory.
+            toAbsolute =
+              dir:
+              if lib.hasPrefix "~/" dir then "${config.home.homeDirectory}/${lib.removePrefix "~/" dir}" else dir;
+          in
 
-            enableNushellIntegration = false;
-            nix-direnv.enable = true;
+          {
+            programs.direnv = {
+              # Its hook uses `let-env`, which Nushell removed.
+              enableNushellIntegration = false;
+              nix-direnv.enable = true;
 
-            config = {
-              global.hide_env_diff = true;
+              config = {
+                global.hide_env_diff = true;
 
-              whitelist.prefix = map toAbsolute trusted-directories;
+                whitelist.prefix = map toAbsolute trusted-directories;
+              };
             };
-          };
+          }
+        ))
 
-          # Forked from home-manager. Nushell removed the `let-env` command.
-          programs.nushell.extraConfig = lib.mkAfter ''
-            $env.config = ($env | default {} config).config
-            $env.config = ($env.config | default {} hooks)
-            $env.config = ($env.config | update hooks ($env.config.hooks | default [] pre_prompt))
-            $env.config = ($env.config | update hooks.pre_prompt ($env.config.hooks.pre_prompt | append {
-              code: "
-                let direnv = (${direnv} export json | from json)
-                let direnv = if $direnv == null { {} } else { $direnv }
-                $direnv | load-env
-              "
-            }))
-          '';
-        }
-      ))
+        (nushell.pre-prompt ''
+          let direnv = (${direnv} export json | from json)
+          let direnv = if $direnv == null { {} } else { $direnv }
+          $direnv | load-env
+        '')
 
-      # No trailing slash so it also matches the bare symlink worktrees use.
-      (git.ignore ".direnv")
-      (git.ignore ".envrc")
-    ];
+        # No trailing slash so it also matches the bare symlink worktrees use.
+        (git.ignore ".direnv")
+        (git.ignore ".envrc")
+      ];
   };
 }

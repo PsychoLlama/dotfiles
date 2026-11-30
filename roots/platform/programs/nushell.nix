@@ -1,0 +1,118 @@
+# Nushell, extended by whoever has something to add to the shell.
+{
+  types,
+  root,
+  self,
+  define,
+  ...
+}:
+
+let
+  t = types;
+  inherit (root)
+    home-manager
+    programs
+    text
+    user
+    ;
+
+  collection =
+    type:
+    define.collection {
+      scope = user.scope;
+      inherit type;
+      allow-unread = true;
+    };
+in
+
+{
+  # Abbreviations expanded inline at the prompt, by what is typed. Unlike
+  # aliases, the expansion is committed to history, keeping substring search
+  # reliable.
+  abbreviation = collection (t.attrs-of t.str);
+
+  # Part of `config.nu`: Nu, or a file to source.
+  config = collection text.vars.type;
+
+  # Part of `env.nu`: Nu, or a file to source.
+  env = collection text.vars.type;
+
+  # A directory of modules, importable by name: `use <module>`.
+  library = collection t.path;
+
+  # Nu run before each prompt is drawn.
+  pre-prompt = collection t.str;
+
+  unit = define.unit {
+    uses = {
+      abbreviations = self.abbreviation;
+      config = self.config;
+      env = self.env;
+      libraries = self.library;
+      pre-prompt = self.pre-prompt;
+    };
+
+    provides =
+      {
+        abbreviations,
+        config,
+        env,
+        libraries,
+        pre-prompt,
+      }:
+      [
+        (programs.lib.enable "nushell")
+
+        (home-manager.module (
+          args@{ lib, ... }:
+
+          let
+            nu = lib.hm.nushell.toNushell { };
+            render = lib.concatMapStringsSep "\n" (
+              entry: if text.lib.is-file entry then "source ${entry}" else entry
+            );
+
+            # Some modules use POSIX interpolation, which Nushell doesn't
+            # support. Just ignore them.
+            session-variables = lib.filterAttrs (
+              _: value: !(lib.isString value && lib.strings.hasInfix "\${" value)
+            ) args.config.home.sessionVariables;
+          in
+
+          {
+            programs.nushell = {
+              extraConfig = lib.mkMerge [
+                ''
+                  ${render config}
+
+                  load-env ${nu session-variables}
+                ''
+
+                # Ordered after the rest of the config, which is free to replace
+                # `$env.config`. Without it the position depends on module order.
+                (lib.mkOrder 1100 ''
+                  $env.config.abbreviations = ($env.config.abbreviations | merge ${nu (lib.mergeAttrsList abbreviations)})
+                '')
+
+                (lib.mkIf (pre-prompt != [ ]) (
+                  lib.mkOrder 1100 ''
+                    $env.config.hooks.pre_prompt = ($env.config.hooks.pre_prompt? | default [] | append ${
+                      nu (map (code: { inherit code; }) pre-prompt)
+                    })
+                  ''
+                ))
+              ];
+
+              extraEnv = lib.mkMerge [
+                (lib.mkIf (libraries != [ ]) ''
+                  $env.NU_LIB_DIRS ++= ${nu (map (library: "${library}") libraries)}
+                '')
+
+                (render env)
+              ];
+            };
+          }
+        ))
+      ];
+  };
+}

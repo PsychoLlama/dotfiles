@@ -68,7 +68,7 @@ in
       }:
       [
         # `a` short for `agent`
-        (root.programs.nushell.abbreviation { a = "claude"; })
+        (platform.programs.nushell.abbreviation { a = "claude"; })
 
         (home-manager.module (
           args@{

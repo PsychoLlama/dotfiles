@@ -13,7 +13,7 @@ in
   unit = define.unit {
     provides = [
       (programs.lib.enable "tmux")
-      (root.programs.nushell.abbreviation { t = "tmux"; })
+      (platform.programs.nushell.abbreviation { t = "tmux"; })
 
       (home-manager.module (
         { config, pkgs, ... }:
@@ -42,14 +42,12 @@ in
               ''}
             '';
           };
-
-          # The default session variable attempts POSIX interpolation, which
-          # obviously doesn't work in Nushell.
-          programs.nushell.extraEnv = ''
-            $env.TMUX_TMPDIR = $env.XDG_RUNTIME_DIR
-          '';
         }
       ))
+
+      # The default session variable attempts POSIX interpolation, which
+      # obviously doesn't work in Nushell.
+      (platform.programs.nushell.env "$env.TMUX_TMPDIR = $env.XDG_RUNTIME_DIR")
     ];
   };
 }
