@@ -1,0 +1,121 @@
+# What every agent is told, whichever agent it is. Units state it here, and
+# each tool reads it and renders it its own way.
+{
+  lib,
+  types,
+  root,
+  define,
+  ...
+}:
+
+let
+  t = types;
+  inherit (root) text user;
+
+  collection =
+    fields:
+    define.collection (
+      {
+        scope = user.scope;
+        allow-unread = true;
+      }
+      // fields
+    );
+
+  by-name = entries: lib.mergeAttrsList (map (entry: entry.value) entries);
+in
+
+{
+  # A section of global memory: Claude Code's `CLAUDE.md`, codex's session
+  # instructions, and so on. Markdown, or a file of it.
+  context = collection {
+    type = text.vars.type;
+
+    combine = lib.concatMapStringsSep "\n" (
+      entry: if text.lib.is-file entry.value then builtins.readFile entry.value else entry.value
+    );
+  };
+
+  # Rule files by name. Markdown, in Claude Code's path-scoped rule format.
+  # Tools without an equivalent may render a subset or ignore them.
+  rule = collection {
+    type = t.attrs-of t.path;
+    combine = by-name;
+  };
+
+  # Slash-command files by name. Not every tool supports commands.
+  command = collection {
+    type = t.attrs-of t.path;
+    combine = by-name;
+  };
+
+  # Something an agent can be taught to do.
+  skill = collection {
+    type = {
+      # Written to frontmatter and used as its directory name.
+      name = t.str;
+
+      # When the agent should use this skill.
+      description = t.str;
+
+      # Markdown body without frontmatter. A minijinja template.
+      body = t.path;
+
+      # Agents for which this skill is provisioned.
+      targets = t.default (t.list t.str) [
+        "claude"
+        "codex"
+      ];
+
+      # More YAML frontmatter fields.
+      frontmatter = t.default t.attrs { };
+
+      # Template variables by name, then by agent.
+      vars = t.default (t.attrs-of t.attrs) { };
+
+      # Files or directories linked alongside `SKILL.md`: shared paths, or
+      # paths by agent.
+      files = t.default t.attrs { };
+    };
+  };
+
+  lib = {
+    /**
+      The skills written for one agent, rendered, by name.
+
+      # Type
+
+      ```
+      skills :: Pkgs -> String -> [Skill] -> { [String] :: Package }
+      ```
+    */
+    skills =
+      pkgs: agent: skills:
+      lib.listToAttrs (
+        map (
+          skill:
+          lib.nameValuePair skill.name (
+            pkgs.callPackage ./_render.nix {
+              inherit agent;
+
+              skill = {
+                inherit (skill) name body files;
+                frontmatter = {
+                  inherit (skill) name description;
+                }
+                // skill.frontmatter;
+
+                vars = {
+                  SKILL_DIRECTORY = {
+                    claude = "\${CLAUDE_SKILL_DIR}";
+                    codex = "~/.agents/skills/${skill.name}";
+                  };
+                }
+                // skill.vars;
+              };
+            }
+          )
+        ) (lib.filter (skill: lib.elem agent skill.targets) skills)
+      );
+  };
+}

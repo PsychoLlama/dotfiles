@@ -13,7 +13,7 @@
 
 let
   t = types;
-  inherit (root) home-manager user;
+  inherit (root) home-manager text user;
 
   optional = type: t.default (t.either type t.null) null;
 
@@ -101,7 +101,7 @@ let
 
       init = pkgs.writeText "user-config.lua" (
         lib.concatMapStringsSep "\n" (
-          entry: if lib.isPath entry then "vim.cmd.source('${entry}')" else entry
+          entry: if text.lib.is-file entry then "vim.cmd.source('${entry}')" else entry
         ) config
       );
 
@@ -210,7 +210,7 @@ in
   };
 
   # Part of `init.lua`: Lua, or a file to source.
-  config = collection (t.either t.path t.str);
+  config = collection text.vars.type;
 
   # A program on the editor's `PATH`.
   tool = collection t.path;

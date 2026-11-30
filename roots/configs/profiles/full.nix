@@ -64,11 +64,10 @@ in
     includes = [
       self.main
       root.agents.unit
-      root.profiles.agent-skills.unit
       root.programs.bat.unit
       root.programs.bottom.unit
       root.programs.carapace.unit
-      root.programs.claude-code.unit
+      root.programs.claude.unit
       root.programs.codex.unit
       root.programs.delta.unit
       root.programs.dictation.unit

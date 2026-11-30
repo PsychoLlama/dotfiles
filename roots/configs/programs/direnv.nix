@@ -8,7 +8,7 @@
 
 let
   inherit (platform) home-manager programs user;
-  inherit (platform.programs) git nushell;
+  inherit (platform.programs) claude git nushell;
 in
 
 {
@@ -58,6 +58,19 @@ in
           let direnv = if $direnv == null { {} } else { $direnv }
           $direnv | load-env
         '')
+
+        # Loads the project's environment into each Claude Code session.
+        (claude.hook {
+          event = "SessionStart";
+
+          command = pkgs.writers.writeDash "inject-direnv" ''
+            [ -z "''${CLAUDE_ENV_FILE:-}" ] && exit 0
+
+            cat >> "''$CLAUDE_ENV_FILE" <<DIRENV
+            eval "\$(${direnv} export bash 2>/dev/null)"
+            DIRENV
+          '';
+        })
 
         # No trailing slash so it also matches the bare symlink worktrees use.
         (git.ignore ".direnv")

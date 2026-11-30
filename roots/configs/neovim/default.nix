@@ -9,7 +9,7 @@
 }:
 
 let
-  inherit (platform) home-manager neovim;
+  inherit (platform) agents home-manager neovim;
   inherit (root.neovim) lsp plugins;
 in
 
@@ -48,6 +48,9 @@ in
         })
 
         (platform.programs.git.ignore ".vimrc.lua")
+
+        (agents.rule { neovim-development = ./rules/neovim-development.md; })
+        (agents.rule { neovim-local-vimrc = ./rules/neovim-local-vimrc.md; })
       ];
   };
 

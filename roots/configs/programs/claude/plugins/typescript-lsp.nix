@@ -1,13 +1,13 @@
-{ root, define, ... }:
+{ platform, define, ... }:
 
 let
-  inherit (root.programs) claude-code;
+  inherit (platform.programs) claude;
 in
 
 {
   unit = define.unit {
     provides = [
-      (claude-code.plugin (
+      (claude.plugin (
         {
           lib,
           config,

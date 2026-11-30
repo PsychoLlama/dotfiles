@@ -1,135 +1,48 @@
-# What every agent is told, whichever agent it is. Each tool reads these and
-# renders them its own way.
+# What I tell every agent.
 {
-  lib,
-  types,
   platform,
+  root,
   self,
   define,
   ...
 }:
 
 let
-  t = types;
-  inherit (platform) user;
+  inherit (platform) agents;
+  inherit (root.agents) skills;
 in
 
 {
-  memory = define.fact {
-    scope = user.scope;
-
-    type = {
-      # Global memory: Claude Code's `CLAUDE.md` context, codex's session
-      # instructions, and so on.
-      context = t.str;
-
-      # Rule files by name. Markdown, in Claude Code's path-scoped rule
-      # format. Tools without an equivalent may render a subset or ignore them.
-      rules = t.attrs-of t.path;
-
-      # Slash-command files by name. Not every tool supports commands.
-      commands = t.default (t.attrs-of t.path) { };
-    };
-
-    allow-unread = true;
-  };
-
-  # Something an agent can be taught to do. Each tool renders it its own way.
-  skill = define.collection {
-    scope = user.scope;
-    allow-unread = true;
-
-    type = {
-      # Written to frontmatter and used as its directory name.
-      name = t.str;
-
-      # When the agent should use this skill.
-      description = t.str;
-
-      # Markdown body without frontmatter. A minijinja template.
-      body = t.path;
-
-      # Agents for which this skill is provisioned.
-      targets = t.default (t.list t.str) [
-        "claude"
-        "codex"
-      ];
-
-      # More YAML frontmatter fields.
-      frontmatter = t.default t.attrs { };
-
-      # Template variables by name, then by agent.
-      vars = t.default (t.attrs-of t.attrs) { };
-
-      # Files or directories linked alongside `SKILL.md`: shared paths, or
-      # paths by agent.
-      files = t.default t.attrs { };
-    };
-  };
-
-  lib = {
-    /**
-      The skills written for one agent, rendered, by name.
-
-      # Type
-
-      ```
-      skills :: Pkgs -> String -> [Skill] -> { [String] :: Package }
-      ```
-    */
-    skills =
-      pkgs: agent: skills:
-      lib.listToAttrs (
-        map (
-          skill:
-          lib.nameValuePair skill.name (
-            pkgs.callPackage ./_render.nix {
-              inherit agent;
-
-              skill = {
-                inherit (skill) name body files;
-                frontmatter = {
-                  inherit (skill) name description;
-                }
-                // skill.frontmatter;
-
-                vars = {
-                  SKILL_DIRECTORY = {
-                    claude = "\${CLAUDE_SKILL_DIR}";
-                    codex = "~/.agents/skills/${skill.name}";
-                  };
-                }
-                // skill.vars;
-              };
-            }
-          )
-        ) (lib.filter (skill: lib.elem agent skill.targets) skills)
-      );
-  };
-
-  unit = define.unit {
+  main = define.unit {
     provides = [
-      (self.memory {
-        context = ''
-          # Environment
+      (agents.context ''
+        # Environment
 
-          - Nix is installed with `nix-command flakes` enabled.
-          - Prefer the `nix` command (`nix build` over `nix-build`, `nix shell` over `nix-shell`, etc).
-          - Prefer `fd` over `find`.
+        - Nix is installed with `nix-command flakes` enabled.
+        - Prefer the `nix` command (`nix build` over `nix-build`, `nix shell` over `nix-shell`, etc).
+        - Prefer `fd` over `find`.
+      '')
 
-          # Commit Messages
+      (agents.context ''
+        # Commit Messages
 
-          - Imperative title, descriptive body (markdown).
-          - Capture context not otherwise available (goal, failed approaches, decisions, etc).
-        '';
+        - Imperative title, descriptive body (markdown).
+        - Capture context not otherwise available (goal, failed approaches, decisions, etc).
+      '')
 
-        rules = {
-          authoring-agent-files = ./rules/authoring-agent-files.md;
-          authoring-memory-files = ./rules/authoring-memory-files.md;
-          neovim-development = ./rules/neovim-development.md;
-          neovim-local-vimrc = ./rules/neovim-local-vimrc.md;
-        };
-      })
+      (agents.rule { authoring-agent-files = ./rules/authoring-agent-files.md; })
+      (agents.rule { authoring-memory-files = ./rules/authoring-memory-files.md; })
+    ];
+  };
+
+  unit = define.group {
+    includes = [
+      self.main
+      skills.codex-review.unit
+      skills.notify.unit
+      skills.nushell-development.unit
+      skills.pull-requests.unit
+      skills.using-nix.unit
     ];
   };
 }

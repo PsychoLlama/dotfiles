@@ -1,6 +1,5 @@
 {
   platform,
-  root,
   define,
   ...
 }:
@@ -93,7 +92,7 @@ in
         }
       ))
 
-      (root.programs.claude-code.settings {
+      (platform.programs.claude.settings {
         env = {
           CLAUDE_CODE_ENABLE_TELEMETRY = "1";
           OTEL_METRICS_EXPORTER = "otlp";

@@ -1,6 +1,11 @@
 # Programs that need no more than installing. One that takes configuration
 # from other units has a file of its own here.
-{ root, ... }:
+{
+  lib,
+  root,
+  self,
+  ...
+}:
 
 let
   inherit (root) home-manager;
@@ -8,6 +13,26 @@ in
 
 {
   lib = {
+    /**
+      Merges settings stated in parts. Attrsets merge, lists join, and
+      anything else takes the last.
+
+      # Type
+
+      ```
+      merge :: [Attrs] -> Attrs
+      ```
+    */
+    merge = lib.zipAttrsWith (
+      _: values:
+      if lib.all lib.isAttrs values then
+        self.lib.merge values
+      else if lib.all lib.isList values then
+        lib.concatLists values
+      else
+        lib.last values
+    );
+
     /**
       Installs a package from `pkgs.unstable`.
 
