@@ -54,6 +54,22 @@
 - Owns package building. Nothing is built beside a module.
 - Free of Rhizome. Reached only through the platform, which builds everything against one package set.
 
+## Conventions
+
+- When pragmatic, prefer `home-manager` for its portability.
+- Avoid duplicating packages in the closure. Example: `foo.package` instead of `pkgs.foo` to follow what the closure uses.
+- Resolve executables with `lib.getExe` or `lib.getExe'`. Save it to a var for code clarity and reuse.
+- Foundations (kernel, FS, system services, etc) use `stable`. The rest prefers `unstable`.
+- No custom NixOS/HM/etc `options`. Rhizome owns composition.
+
+### Rhizome
+
+- Package inputs use `platform.pkgs.<stable|unstable|…>`.
+- Collections take one value per statement. Example: `[(f "a") (f "b")]`, not `[(f ["a" "b"])]`.
+- `text | file` input uses `platform.text.vars.type`. Readers handle file paths.
+- Bind what a file uses with `let inherit`: `(git.ignore …)`, not `(platform.programs.git.ignore …)`.
+- Nest definitions when it says what they are: `nushell.hooks.pre-prompt`. Nesting is a directory.
+
 ## Style
 
 ### General
