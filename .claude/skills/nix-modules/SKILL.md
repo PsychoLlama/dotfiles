@@ -1,51 +1,51 @@
 ---
 name: nix-modules
-description: Use when reading or writing Nix config in this repo — units, profiles, hosts, facts and collections. Covers this repo's facts and collections, layout and house conventions. For rhizome itself, load the `rhizome` skill.
+description: Use when reading or writing Nix config in this repo — modules, profiles, hosts, facts and collections. Covers this repo's facts and collections, layout and house conventions. For rhizome itself, load the `rhizome` skill.
 ---
 
 - Config is composed with rhizome. The `rhizome` skill documents the library; this one covers only what is specific to this repo.
 - `flake.nix` loads each directory of `roots/` as its own `rhizome.load` root, in order: `platform`, `configs`, `hosts`, `flake`.
-- Every file takes `{ lib, nixpkgs, flake, root, self, define, ... }` and returns an attrset. `root` is the file's own root. Earlier roots arrive by name: `configs` files take `platform`; `hosts` and `flake` files take `platform` and `configs`.
+- Every module takes `{ lib, nixpkgs, flake, root, self, define, ... }` and returns an attrset. `root` is the module's own root. Earlier roots arrive by name: `configs` files take `platform`; `hosts` and `flake` files take `platform` and `configs`.
 - `nixpkgs` and `flake` as arguments are the roots rhizome ships. The `rhizome` skill documents them under `reference/roots.md`.
 
 ## Platform and configs
 
-- `platform` defines scopes, facts, collections, types and the units that render them. It holds no values I chose. Including a platform unit alone gives a stock program.
+- `platform` defines scopes, facts, collections, types and the components that render them. It holds no values I chose. Including a platform component alone gives a stock program.
 - `configs` states things into the platform and carries assets: scripts, config files, skills. It defines no facts, collections or scopes. Needing one means the platform is missing a capability. A derived value is fine: it reads the platform and states nothing.
 - `hosts` instantiate the scopes, state the facts, include profiles, and hold what only that machine wants.
 - Paths mirror: `configs.programs.git` configures `platform.programs.git`.
-- A config `unit` is a group of the platform unit, its own `main`, and any config it cannot work without. Including it is enough.
-- A program gets a platform file when other units configure it or it needs rendering. One that only needs installing is `programs.lib.enable "name"`, and its settings are a Home Manager module in `configs`.
+- A config `unit` is a group of the platform `unit`, its own `main`, and any config it cannot work without. Including it is enough.
+- A program gets a platform module when other components configure it or it needs rendering. One that only needs installing is `programs.lib.enable "name"`, and its settings are a Home Manager module in `configs`.
 - Raw `home-manager.module` and `nixos.module` are fine in `configs` for a program's own options. Writing another program's options from one is the sign a collection is missing.
 
 ## House conventions
 
-- `unit` is what a consumer includes: one unit, or a group.
+- `unit` is what a consumer includes: one component, or a group.
 - Typed input is named `input`, and its type goes in `type`.
 - One value is a fact (`define.fact`, optionally with a `default`). Any number of values is a collection (`define.collection`, read as a list unless it has a `combine`). `allow-unread = true` lets either go unread.
 - A collection takes one value per statement. State it again for the next: `(git.ignore ".direnv")` then `(git.ignore ".envrc")`. What is keyed by name takes one attrset and merges in `combine`.
 - Text is given inline or as a file, typed `platform.text.vars.type`. The reader decides what a file means; callers never `readFile`.
-- A unit that needs a package reads the set: `uses.pkgs = nixpkgs.pkgs`. Statements then hold packages directly and need not be functions of module arguments.
-- A unit that is a group names its own unit `main`.
+- A component that needs a package reads the set: `uses.pkgs = nixpkgs.pkgs`. Statements then hold packages directly and need not be functions of module arguments.
+- A component that is a group names its own component `main`.
 - A file reaches its own definitions through `self`, never `rec`.
 - Bind what a file uses with `let inherit`: `(git.ignore …)`, not `(platform.programs.git.ignore …)`.
 - Nest definitions when it says what they are: `nushell.hooks.pre-prompt`. A file is flat, so nesting is a directory.
-- No NixOS or Home Manager `options`. A unit's settings are its input, a fact or a collection.
-- What another unit needs that is not a fact or collection is a function in `lib` or a constant in `vars`: `swayidle.lib.disabled-flag`, `palettes.vars.one-dark`.
+- No NixOS or Home Manager `options`. A component's settings are its input, a fact or a collection.
+- What another component needs that is not a fact or collection is a function in `lib` or a constant in `vars`: `swayidle.lib.disabled-flag`, `palettes.vars.one-dark`.
 - What it needs that is computed from facts, the package set included, is `define.derived`: `sound-theme.player`, `agents.rendered`, `neovim.product`. Never a `lib` function handed `pkgs`.
 
 ## Platform
 
-- `nixos.module`, `home-manager.module`: a module for that class. Units write to them; the host and user instances hand them over. A NixOS module stated where no NixOS host reads it fails as unread, on purpose.
+- `nixos.module`, `home-manager.module`: a module for that class. Components write to them; the host and user instances hand them over. A NixOS module stated where no NixOS host reads it fails as unread, on purpose.
 - `programs.lib.enable "name"` installs through a Home Manager module that exists upstream. `programs.lib.package "name"` installs a bare package. Both from `pkgs.unstable`. `programs.lib.merge` merges settings stated in parts.
 - `user.identity`, `theme.palette`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `programs.git`: `ignore`, `settings`.
 - `programs.nushell`: `abbreviation`, `config`, `env`, `library`, `hooks.pre-prompt`.
 - `agents`: `context` (a section of memory), `rule` and `command` (by name), `skill`. For every agent. `agents.rendered "claude"` is the skills rendered for one.
 - `programs.claude`: `settings`, `hook`, `keybinding`, `plugin`. `plugin` may be a function of the Home Manager module's arguments. `programs.codex`: `settings`.
-- `secrets.unit` imports agenix. A unit declares a secret through `age.secrets` in its own module.
+- `secrets.unit` imports agenix. A component declares a secret through `age.secrets` in its own module.
 - `package-set.unit` applies every `flake.overlay` to one set. It sits beside the hosts, never inside one.
-- `nixpkgs.config.allow-unfree-packages` is stated by the unit that installs the package.
+- `nixpkgs.config.allow-unfree-packages` is stated by the component that installs the package.
 - `flake.inputs` is the flake's inputs as a fact: the flake that built the machine. `inputs` as a file argument is this flake's, fixed at load.
 
 ## Editor (`neovim/`)
@@ -58,9 +58,9 @@ description: Use when reading or writing Nix config in this repo — units, prof
 
 ## Profiles (`configs/profiles/`)
 
-- A profile is a group of units. It defines no features, only groupings.
+- A profile is a group of components. It defines no features, only groupings.
 - Cut by which machines can take one: `workstation` (Home Manager only), `nixos`, `nixos.desktop`, `home-lab`.
-- Hosts prefer profiles over specific units. There is no `full`; a host lists what it takes.
+- Hosts prefer profiles over specific modules. There is no `full`; a host lists what it takes.
 
 ## Hosts
 
@@ -76,7 +76,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 
 ## Nix conventions
 
-- Prefer upstream `home-manager`/`nixos` options, set from a unit. Prefer `home-manager` over per-OS modules; it's the most cross-platform option.
+- Prefer upstream `home-manager`/`nixos` options, set from a component. Prefer `home-manager` over per-OS modules; it's the most cross-platform option.
 - Prefer `config.programs.<name>.package` over `pkgs.<name>` for programs Home Manager manages, to avoid stable/unstable copies in closures.
 - Resolve executables with `lib.getExe` or `lib.getExe'`. Bind at top of file.
 - `git add --intent-to-add` new files so Nix can discover them.

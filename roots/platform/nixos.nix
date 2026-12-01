@@ -25,7 +25,7 @@ in
   lib = {
     /**
       A module as its writer emitted it, wrapped so errors name the file
-      of the unit that wrote it.
+      of the component that wrote it.
 
       # Type
 
@@ -41,7 +41,7 @@ in
       };
   };
 
-  unit = define.unit {
+  unit = define.component {
     uses = {
       inherit (host) name;
       inherit (nixpkgs) system;

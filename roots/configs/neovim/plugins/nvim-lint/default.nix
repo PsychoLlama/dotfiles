@@ -10,7 +10,7 @@ let
 in
 
 {
-  unit = define.unit {
+  unit = define.component {
     uses = { inherit (nixpkgs) pkgs; };
 
     provides = { pkgs }: [

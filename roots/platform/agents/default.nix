@@ -1,4 +1,4 @@
-# What every agent is told, whichever agent it is. Units state it here, and
+# What every agent is told, whichever agent it is. Components state it here, and
 # each tool reads it and renders it its own way.
 {
   lib,

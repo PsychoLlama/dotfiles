@@ -10,7 +10,7 @@ let
 in
 
 {
-  unit = define.unit {
+  unit = define.component {
     provides = [
       (programs.lib.package "spotify")
 

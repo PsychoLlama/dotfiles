@@ -1,4 +1,4 @@
-# Text a unit states either inline or as a file. Each reader decides what a
+# Text a component states either inline or as a file. Each reader decides what a
 # file means to it: sourced, linked, or read.
 { lib, types, ... }:
 

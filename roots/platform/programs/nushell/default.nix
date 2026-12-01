@@ -42,7 +42,7 @@ in
   # A directory of modules, importable by name: `use <module>`.
   library = collection t.path;
 
-  unit = define.unit {
+  unit = define.component {
     uses = {
       abbreviations = self.abbreviation;
       config = self.config;

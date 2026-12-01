@@ -10,7 +10,7 @@ let
 in
 
 {
-  main = define.unit {
+  main = define.component {
     provides = [
       (nixos.module (
         {

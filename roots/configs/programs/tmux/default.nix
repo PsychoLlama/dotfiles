@@ -11,7 +11,7 @@ let
 in
 
 {
-  unit = define.unit {
+  unit = define.component {
     provides = [
       (programs.lib.enable "tmux")
       (nushell.abbreviation { t = "tmux"; })

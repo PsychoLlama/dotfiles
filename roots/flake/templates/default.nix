@@ -2,7 +2,7 @@
 { flake, define, ... }:
 
 {
-  unit = define.unit {
+  unit = define.component {
     provides = [
       (flake.template {
         project = {

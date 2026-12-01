@@ -13,7 +13,7 @@ let
 in
 
 {
-  main = define.unit {
+  main = define.component {
     uses.neovim = neovim.product;
     provides = { neovim }: [ (flake.per-system.package { inherit neovim; }) ];
   };

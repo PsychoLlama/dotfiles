@@ -14,7 +14,7 @@ let
 in
 
 {
-  main = define.unit {
+  main = define.component {
     provides = [
       (map package [
         "acpi"

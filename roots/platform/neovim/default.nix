@@ -1,4 +1,4 @@
-# Neovim, assembled from what units say they want in it: plugins, language
+# Neovim, assembled from what components say they want in it: plugins, language
 # servers, and config. An unopinionated nixvim alternative. `runtime/` is the
 # Lua `core` library that reads what is generated here.
 {
@@ -251,13 +251,13 @@ in
     value = build;
   };
 
-  install = define.unit {
+  install = define.component {
     uses.neovim = self.product;
     provides = { neovim }: [ (home-manager.module { home.packages = [ neovim ]; }) ];
   };
 
   # Trusts what the user trusts.
-  trust = define.unit {
+  trust = define.component {
     uses.directories = user.trusted-directory;
     provides = { directories }: [ (self.trusted-directory.each directories) ];
   };

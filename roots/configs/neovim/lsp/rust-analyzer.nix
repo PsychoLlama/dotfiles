@@ -5,7 +5,7 @@ let
 in
 
 {
-  unit = define.unit {
+  unit = define.component {
     provides = [
       (neovim.server {
         name = "rust-analyzer";

@@ -22,7 +22,7 @@ in
 
 {
   # The login, and what only this machine wants in it.
-  account = define.unit {
+  account = define.component {
     uses = { inherit (user) identity; };
 
     provides =
@@ -79,7 +79,7 @@ in
       ];
   };
 
-  hardware = define.unit {
+  hardware = define.component {
     provides = [
       (nixos.module (
         { lib, ... }:

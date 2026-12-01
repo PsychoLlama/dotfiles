@@ -14,7 +14,7 @@ in
   # inhibitor setting between NixOS activations.
   lib.disabled-flag = username: "/tmp/swayidle/${username}.disabled";
 
-  unit = define.unit {
+  unit = define.component {
     provides = [
       (home-manager.module (
         {

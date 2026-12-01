@@ -1,4 +1,4 @@
-# Claude Code, rendered from what units state for it and for every agent.
+# Claude Code, rendered from what components state for it and for every agent.
 #
 # Replaces home-manager's `programs.claude-code`. We use almost none of it
 # and fight the rest: its plugin support wraps the binary (which breaks
@@ -76,7 +76,7 @@ in
   # project settings.
   plugin = collection { type = t.either plugin t.function; };
 
-  unit = define.unit {
+  unit = define.component {
     uses = {
       inherit (agents) context;
       rules = agents.rule;

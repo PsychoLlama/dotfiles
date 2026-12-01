@@ -8,21 +8,21 @@ Nix configs for my workstations. Includes many custom features.
 - `pkgs/`: Custom package derivations. Overlayed as `pkgs.custom`.
   - `overlays.nix`: Every overlay the package set is built with.
   - `*.nvim/`: Custom neovim plugins.
-- `roots/`: Config composed with `rhizome` (typed facts and collections shared between units). One `rhizome.load` root per directory, exported as `rhizome.roots.<name>`. A file reaches its own root as `root.<path>` and the earlier ones by name.
-  - `platform/`: What makes configuration possible. Scopes, facts, collections and the units that render them. Holds no values I chose.
+- `roots/`: Config composed with `rhizome` (typed facts and collections shared between components). One `rhizome.load` root per directory, exported as `rhizome.roots.<name>`. A file reaches its own root as `root.<path>` and the earlier ones by name.
+  - `platform/`: What makes configuration possible. Scopes, facts, collections and the components that render them. Holds no values I chose.
     - `host`, `user`, `nixos`, `home-manager`: The scopes, their instances and the module classes.
-    - `programs/`: A program other units configure. `lib` installs the rest.
+    - `programs/`: A program other components configure. `lib` installs the rest.
     - `agents/`: What every agent is told, and the skill renderer.
     - `neovim/`: Neovim, assembled from collections. An unopinionated nixvim alternative.
       - `runtime/`: Lua `core` library. Reads what the build generates.
   - `configs/`: My configuration, stated against the platform. Defines no facts or collections.
-    - `programs/`, `services/`, `system/`, `agents/`, `neovim/`: One unit per concern.
-    - `profiles/`: Groups of units. Hold no opinions themselves.
+    - `programs/`, `services/`, `system/`, `agents/`, `neovim/`: One module per concern.
+    - `profiles/`: Groups of components. Hold no opinions themselves.
   - `hosts/`: One tree per machine. Becomes `nixosConfigurations.<name>`.
   - `flake/`: What the flake offers besides machines.
     - `per-system/`: Packages, dev shell, graph.
     - `templates/`: Scaffolds other projects as `dotfiles#<tpl>`, one `_<tpl>/` each.
-- `nixpkgs` and `flake`, as unit file arguments, are the roots rhizome ships (`inputs.rhizome.roots`).
+- `nixpkgs` and `flake`, as module arguments, are the roots rhizome ships (`inputs.rhizome.roots`).
 
 ## Downstream
 

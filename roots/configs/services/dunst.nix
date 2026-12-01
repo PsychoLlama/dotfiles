@@ -11,7 +11,7 @@ let
 in
 
 {
-  main = define.unit {
+  main = define.component {
     uses = { inherit (root.system.sound-theme) player; };
 
     provides =

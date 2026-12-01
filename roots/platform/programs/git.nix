@@ -27,7 +27,7 @@ in
   # Part of the config, by section. Statements merge.
   settings = collection t.attrs;
 
-  unit = define.unit {
+  unit = define.component {
     uses = {
       inherit (user) identity;
       ignores = self.ignore;

@@ -9,7 +9,7 @@
 }:
 
 {
-  unit = define.unit {
+  unit = define.component {
     uses.overlays = flake.overlay;
 
     provides = { overlays }: [

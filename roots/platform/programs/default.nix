@@ -1,5 +1,5 @@
 # Programs that need no more than installing. One that takes configuration
-# from other units has a file of its own here.
+# from other components has a file of its own here.
 {
   lib,
   root,

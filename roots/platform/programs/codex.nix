@@ -1,4 +1,4 @@
-# Codex, rendered from what units state for it and for every agent.
+# Codex, rendered from what components state for it and for every agent.
 {
   types,
   root,
@@ -26,7 +26,7 @@ in
     allow-unread = true;
   };
 
-  unit = define.unit {
+  unit = define.component {
     uses = {
       inherit (agents) context;
       skills = agents.rendered;

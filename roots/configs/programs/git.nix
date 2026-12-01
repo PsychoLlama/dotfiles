@@ -15,7 +15,7 @@ let
 in
 
 {
-  main = define.unit {
+  main = define.component {
     uses = { inherit (nixpkgs) pkgs; };
 
     provides =

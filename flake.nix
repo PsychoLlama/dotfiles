@@ -117,7 +117,7 @@
 
       hosts = lib.attrValues roots.hosts;
 
-      # Every output, stated by units.
+      # Every output, stated by components.
       flake = rhizome.lib.eval { name = "dotfiles"; } [
         (rhizome.roots.flake.inputs inputs)
         (rhizome.roots.flake.root roots)

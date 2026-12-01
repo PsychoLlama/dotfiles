@@ -1,4 +1,4 @@
-# The way out of Home Manager is through it. A unit writes a Home Manager
+# The way out of Home Manager is through it. A component writes a Home Manager
 # module here until it owns its files itself.
 {
   types,
@@ -23,7 +23,7 @@ in
   };
 
   # Hands what the user's scope wrote to their account.
-  unit = define.unit {
+  unit = define.component {
     uses = {
       inherit (user) identity;
       modules = self.module;

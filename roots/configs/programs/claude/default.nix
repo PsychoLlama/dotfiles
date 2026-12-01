@@ -12,7 +12,7 @@ let
 in
 
 {
-  main = define.unit {
+  main = define.component {
     provides = [
       # `a` short for `agent`
       (nushell.abbreviation { a = "claude"; })

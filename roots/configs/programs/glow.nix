@@ -6,7 +6,7 @@ let
 in
 
 {
-  unit = define.unit {
+  unit = define.component {
     uses = { inherit stable unstable; };
 
     provides =

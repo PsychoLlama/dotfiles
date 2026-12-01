@@ -34,7 +34,7 @@ in
       };
   };
 
-  unit = define.unit {
+  unit = define.component {
     uses = { inherit (self) player; };
 
     provides =

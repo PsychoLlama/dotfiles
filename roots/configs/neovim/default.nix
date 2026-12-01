@@ -15,7 +15,7 @@ let
 in
 
 {
-  main = define.unit {
+  main = define.component {
     uses = { inherit (nixpkgs) pkgs; };
 
     provides = { pkgs }: [
@@ -35,7 +35,7 @@ in
   };
 
   # Makes it the editor everything else opens.
-  session = define.unit {
+  session = define.component {
     uses.neovim = neovim.product;
 
     provides =

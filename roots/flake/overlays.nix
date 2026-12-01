@@ -2,7 +2,7 @@
 { flake, define, ... }:
 
 {
-  unit = define.unit {
+  unit = define.component {
     uses = { inherit (flake) inputs; };
     provides = { inputs }: [ (flake.overlay (import ../../pkgs/overlays.nix inputs)) ];
   };

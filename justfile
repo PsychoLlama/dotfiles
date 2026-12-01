@@ -25,7 +25,7 @@ fmt:
 fmt-check:
   treefmt --ci
 
-# Draw how every unit is connected, as `graph.svg`.
+# Draw how every component is connected, as `graph.svg`.
 graph:
   nix build .#graph --out-link graph.svg
 
