@@ -10,8 +10,8 @@
       "${3rd}/busted/library",
       "${3rd}/luassert/library",
       "roots/platform/neovim/runtime",
-      "roots/configs/neovim/plugins/_dotfiles.nvim",
-      "roots/configs/neovim/plugins/_note.nvim"
+      "pkgs/dotfiles.nvim",
+      "pkgs/note.nvim"
     ],
     "ignoreDir": [".direnv", ".claude"]
   }

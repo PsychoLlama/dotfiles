@@ -18,21 +18,17 @@ in
   main = define.component {
     uses = {
       inherit (nixpkgs) pkgs;
-      inherit (platform.pkgs) unstable;
+      inherit (platform.pkgs) custom unstable;
     };
 
     provides =
       {
         pkgs,
+        custom,
         unstable,
       }:
       [
-        (neovim.package (
-          if pkgs.stdenv.hostPlatform.isLinux then
-            (unstable.wrapNeovim (unstable.callPackage ./_nvim-rs { }) { })
-          else
-            unstable.neovim
-        ))
+        (neovim.package (if pkgs.stdenv.hostPlatform.isLinux then custom.nvim-rs else unstable.neovim))
 
         (neovim.config ''
           -- Set mapleader before loading plugins so deferred keymaps expand correctly.

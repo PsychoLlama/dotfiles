@@ -1,7 +1,6 @@
 # Codex, rendered from what components state for it and for every agent.
 {
   types,
-  nixpkgs,
   root,
   self,
   define,
@@ -27,15 +26,9 @@ in
     allow-unread = true;
   };
 
-  package = define.derived {
-    scope = nixpkgs.scope;
-    uses = { inherit (root.pkgs) unstable; };
-    value = { unstable }: unstable.callPackage ./_package { };
-  };
-
   unit = define.component {
     uses = {
-      inherit (self) package;
+      inherit (root.pkgs) custom;
       inherit (agents) context;
       skills = agents.rendered;
       settings = self.settings;
@@ -46,7 +39,7 @@ in
         context,
         skills,
         settings,
-        package,
+        custom,
       }:
       [
         (home-manager.module (
@@ -69,7 +62,7 @@ in
           in
 
           {
-            environment.systemPackages = [ package ];
+            environment.systemPackages = [ custom.codex-bin ];
 
             environment.etc."codex/config.toml".source = toml.generate "codex-config.toml" (
               programs.lib.merge (

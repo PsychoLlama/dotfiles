@@ -3,6 +3,7 @@ ignore = {
 }
 
 include_files = {
+  'pkgs/**/*.lua',
   'roots/**/*.lua',
 }
 

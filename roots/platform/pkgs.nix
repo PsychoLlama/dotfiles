@@ -2,6 +2,7 @@
 {
   nixpkgs,
   flake,
+  self,
   define,
   ...
 }:
@@ -22,5 +23,12 @@
     };
 
     value = { inputs, options }: import inputs.nixpkgs-unstable options;
+  };
+
+  # What `pkgs/` builds, against the unstable set.
+  custom = define.derived {
+    scope = nixpkgs.scope;
+    uses = { inherit (self) unstable; };
+    value = { unstable }: import ../../pkgs unstable;
   };
 }

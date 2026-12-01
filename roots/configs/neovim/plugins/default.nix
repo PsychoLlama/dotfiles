@@ -21,11 +21,12 @@ in
     uses = {
       inherit (flake) inputs;
       inherit (nixpkgs) pkgs system;
-      inherit (platform.pkgs) unstable;
+      inherit (platform.pkgs) custom unstable;
     };
 
     provides =
       {
+        custom,
         inputs,
         pkgs,
         system,
@@ -50,7 +51,7 @@ in
         (mine "deja-view-nvim" null)
         (neovim.plugin {
           name = "dotfiles-nvim";
-          package = unstable.callPackage ./_dotfiles.nvim { };
+          package = custom.dotfiles-nvim;
         })
         (plugin "fzf-vim" null)
         (plugin "gitlinker-nvim" ./gitlinker.lua)
@@ -80,7 +81,7 @@ in
         # `require('note').setup`.
         (neovim.plugin {
           name = "note-nvim";
-          package = unstable.callPackage ./_note.nvim { };
+          package = custom.note-nvim;
           config = ./note.lua;
           opts.path = "~/attic/slip-box";
         })

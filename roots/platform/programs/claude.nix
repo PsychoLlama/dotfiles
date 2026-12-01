@@ -8,7 +8,6 @@
 {
   lib,
   types,
-  nixpkgs,
   root,
   self,
   define,
@@ -77,15 +76,9 @@ in
   # project settings.
   plugin = collection { type = t.either plugin t.function; };
 
-  package = define.derived {
-    scope = nixpkgs.scope;
-    uses = { inherit (root.pkgs) unstable; };
-    value = { unstable }: unstable.callPackage ./_package { };
-  };
-
   unit = define.component {
     uses = {
-      inherit (self) package;
+      inherit (root.pkgs) custom;
       inherit (agents) context;
       rules = agents.rule;
       commands = agents.command;
@@ -108,7 +101,7 @@ in
         hooks,
         keybindings,
         plugins,
-        package,
+        custom,
       }:
       [
         (home-manager.module (
@@ -201,7 +194,7 @@ in
 
           {
             # Deliberately unwrapped. Wrapping `claude` breaks its CLI flag parsing.
-            home.packages = [ package ];
+            home.packages = [ custom.claude-code-bin ];
 
             home.file = lib.mkMerge [
               {

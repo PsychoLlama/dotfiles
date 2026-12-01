@@ -45,9 +45,9 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 - `programs.claude`: `settings`, `hook`, `keybinding`, `plugin`. `plugin` may be a function of the Home Manager module's arguments. `programs.codex`: `settings`.
 - `secrets.unit` imports agenix. A component declares a secret through `age.secrets` in its own module.
 - `pkgs.stable` is `nixpkgs.pkgs`. `pkgs.unstable` is `nixpkgs-unstable` imported with `nixpkgs.options`, so it matches the stable set. Both derived, one per package set.
-- No overlays. A package I build lives in `_package/` beside the module that uses it, built with `unstable.callPackage`. A patch is an `overrideAttrs` where the package is used.
-- A package others read is a derived `package`: `programs.claude.package`, `programs.codex.package`. One with a single reader is built inline.
-- A plugin that is not in `vimPlugins` states its `package`: from its flake's `packages`, or from `_<name>.nvim/` beside the plugins.
+- `pkgs.custom` is what `pkgs/` builds, against the unstable set: `custom.claude-code-bin`. Package building stays in `pkgs/`, never beside a module.
+- No overlays. A patch is an `overrideAttrs` where the package is used.
+- A plugin that is not in `vimPlugins` states its `package`: from its flake's `packages`, or from `custom`.
 - `package-set.unit` states what every set allows. It sits beside the hosts, never inside one.
 - `nixpkgs.config.allow-unfree-packages` is stated by the component that installs the package.
 - `flake.inputs` is the flake's inputs as a fact: the flake that built the machine. `inputs` as a file argument is this flake's, fixed at load.

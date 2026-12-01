@@ -1,26 +1,14 @@
-{
-  nixpkgs,
-  platform,
-  self,
-  define,
-  ...
-}:
+{ platform, define, ... }:
 
 let
   inherit (platform.programs) claude;
 in
 
 {
-  package = define.derived {
-    scope = nixpkgs.scope;
-    uses = { inherit (platform.pkgs) unstable; };
-    value = { unstable }: unstable.callPackage ./_package { };
-  };
-
   unit = define.component {
-    uses = { inherit (self) package; };
+    uses = { inherit (platform.pkgs) custom; };
 
-    provides = { package }: [
+    provides = { custom }: [
       (claude.plugin (
         {
           config,
@@ -41,7 +29,7 @@ in
                 args=(${lib.optionalString pkgs.stdenv.isLinux "--executablePath ${chromiumExe}"})
               fi
 
-              exec ${lib.getExe package} "''${args[@]}" "$@"
+              exec ${lib.getExe custom.chrome-devtools-mcp} "''${args[@]}" "$@"
             '';
           };
         in
