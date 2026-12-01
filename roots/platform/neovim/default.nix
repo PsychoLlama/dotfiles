@@ -166,12 +166,11 @@ in
   scope = define.scope { };
 
   # The editor alone, with nobody around it.
-  instance = self.scope.instance { includes = [ self.main ]; };
+  instance = self.scope.instance { };
 
   # The editor, installed for the user it sits in.
   installed = self.scope.instance {
     includes = [
-      self.main
       self.install
       self.trust
     ];
@@ -235,10 +234,21 @@ in
     type = user.trusted-directory.type;
   };
 
-  # The finished editor.
-  product = define.fact {
+  # The finished editor, built from what was collected.
+  product = define.derived {
     scope = self.scope;
-    type = t.path;
+
+    uses = {
+      inherit (nixpkgs) pkgs;
+      neovim = self.package;
+      plugins = self.plugin;
+      servers = self.server;
+      config = self.config;
+      tools = self.tool;
+      trusted = self.trusted-directory;
+    };
+
+    value = build;
   };
 
   install = define.unit {
@@ -250,20 +260,5 @@ in
   trust = define.unit {
     uses.directories = user.trusted-directory;
     provides = { directories }: [ (self.trusted-directory.each directories) ];
-  };
-
-  # Builds the editor from what was collected.
-  main = define.unit {
-    uses = {
-      inherit (nixpkgs) pkgs;
-      neovim = self.package;
-      plugins = self.plugin;
-      servers = self.server;
-      config = self.config;
-      tools = self.tool;
-      trusted = self.trusted-directory;
-    };
-
-    provides = collected: [ (self.product (build collected)) ];
   };
 }

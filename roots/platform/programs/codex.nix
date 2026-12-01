@@ -29,7 +29,7 @@ in
   unit = define.unit {
     uses = {
       inherit (agents) context;
-      skills = agents.skill;
+      skills = agents.rendered;
       settings = self.settings;
     };
 
@@ -41,11 +41,11 @@ in
       }:
       [
         (home-manager.module (
-          { lib, pkgs, ... }:
+          { lib, ... }:
           {
             home.file = lib.mapAttrs' (
               name: source: lib.nameValuePair ".agents/skills/${name}" { inherit source; }
-            ) (agents.lib.skills pkgs "codex" skills);
+            ) (skills "codex");
           }
         ))
 

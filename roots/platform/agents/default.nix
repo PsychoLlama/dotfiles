@@ -3,7 +3,9 @@
 {
   lib,
   types,
+  nixpkgs,
   root,
+  self,
   define,
   ...
 }:
@@ -79,18 +81,26 @@ in
     };
   };
 
-  lib = {
-    /**
-      The skills written for one agent, rendered, by name.
+  /**
+    The skills written for one agent, rendered, by name.
 
-      # Type
+    # Type
 
-      ```
-      skills :: Pkgs -> String -> [Skill] -> { [String] :: Package }
-      ```
-    */
-    skills =
-      pkgs: agent: skills:
+    ```
+    rendered :: String -> { [String] :: Package }
+    ```
+  */
+  rendered = define.derived {
+    scope = user.scope;
+
+    uses = {
+      inherit (nixpkgs) pkgs;
+      skills = self.skill;
+    };
+
+    value =
+      { pkgs, skills }:
+      agent:
       lib.listToAttrs (
         map (
           skill:

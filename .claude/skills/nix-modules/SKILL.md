@@ -11,7 +11,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ## Platform and configs
 
 - `platform` defines scopes, facts, collections, types and the units that render them. It holds no values I chose. Including a platform unit alone gives a stock program.
-- `configs` states things into the platform and carries assets: scripts, config files, skills. It defines no facts, collections or scopes. Needing one means the platform is missing a capability.
+- `configs` states things into the platform and carries assets: scripts, config files, skills. It defines no facts, collections or scopes. Needing one means the platform is missing a capability. A derived value is fine: it reads the platform and states nothing.
 - `hosts` instantiate the scopes, state the facts, include profiles, and hold what only that machine wants.
 - Paths mirror: `configs.programs.git` configures `platform.programs.git`.
 - A config `unit` is a group of the platform unit, its own `main`, and any config it cannot work without. Including it is enough.
@@ -31,7 +31,8 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - Bind what a file uses with `let inherit`: `(git.ignore …)`, not `(platform.programs.git.ignore …)`.
 - Nest definitions when it says what they are: `nushell.hooks.pre-prompt`. A file is flat, so nesting is a directory.
 - No NixOS or Home Manager `options`. A unit's settings are its input, a fact or a collection.
-- What another unit needs that is not a fact or collection is a function in `lib` or a constant in `vars`: `swayidle.lib.disabled-flag`, `sound-theme.lib.player`, `palettes.vars.one-dark`.
+- What another unit needs that is not a fact or collection is a function in `lib` or a constant in `vars`: `swayidle.lib.disabled-flag`, `palettes.vars.one-dark`.
+- What it needs that is computed from facts, the package set included, is `define.derived`: `sound-theme.player`, `agents.rendered`, `neovim.product`. Never a `lib` function handed `pkgs`.
 
 ## Platform
 
@@ -40,7 +41,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 - `user.identity`, `theme.palette`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `programs.git`: `ignore`, `settings`.
 - `programs.nushell`: `abbreviation`, `config`, `env`, `library`, `hooks.pre-prompt`.
-- `agents`: `context` (a section of memory), `rule` and `command` (by name), `skill`. For every agent.
+- `agents`: `context` (a section of memory), `rule` and `command` (by name), `skill`. For every agent. `agents.rendered "claude"` is the skills rendered for one.
 - `programs.claude`: `settings`, `hook`, `keybinding`, `plugin`. `plugin` may be a function of the Home Manager module's arguments. `programs.codex`: `settings`.
 - `secrets.unit` imports agenix. A unit declares a secret through `age.secrets` in its own module.
 - `package-set.unit` applies every `flake.overlay` to one set. It sits beside the hosts, never inside one.
@@ -50,7 +51,7 @@ description: Use when reading or writing Nix config in this repo — units, prof
 ## Editor (`neovim/`)
 
 - `platform.neovim.scope` is one editor. `plugin`, `server`, `config`, `tool`, `package` and `trusted-directory` are scoped to it. Emitting a plugin installs it.
-- `neovim.instance { } [ … ]` builds the editor from what its members state and states it as `neovim.product`. It needs no user or machine.
+- `neovim.instance { } [ … ]` holds one editor. `neovim.product` is derived from what its members state. It needs no user or machine.
 - `neovim.installed { } [ … ]` also installs it for the user it sits in and trusts what the user trusts.
 - `configs.neovim.editor` is what goes in it: servers, plugins, my init. `configs.neovim.unit` is `installed` holding that and the session variables.
 - `roots/flake/per-system/neovim.nix` puts `editor` in a bare `neovim.instance` and offers the product as a flake package.

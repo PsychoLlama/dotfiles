@@ -81,7 +81,7 @@ in
       inherit (agents) context;
       rules = agents.rule;
       commands = agents.command;
-      skills = agents.skill;
+      skills = agents.rendered;
       trusted-directories = user.trusted-directory;
       settings = self.settings;
       hooks = self.hook;
@@ -242,7 +242,7 @@ in
                   inherit source;
                   recursive = true;
                 }
-              ) (agents.lib.skills pkgs "claude" skills))
+              ) (skills "claude"))
             ];
           }
         ))

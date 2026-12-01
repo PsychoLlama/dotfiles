@@ -1,5 +1,6 @@
 {
   platform,
+  nixpkgs,
   self,
   define,
   ...
@@ -12,42 +13,41 @@ in
 {
   /**
     Plays a sound from the theme by name: `play-sound message-new-instant`.
-
-    # Type
-
-    ```
-    player :: Pkgs -> Package
-    ```
   */
-  lib.player =
-    pkgs:
-    pkgs.writeShellApplication {
-      name = "play-sound";
-      runtimeInputs = [
-        pkgs.pipewire
-        pkgs.procps
-      ];
+  player = define.derived {
+    scope = nixpkgs.scope;
+    uses = { inherit (nixpkgs) pkgs; };
 
-      text = ''
-        pkill -x pw-play || true
-        pw-play "${pkgs.unstable.kdePackages.ocean-sound-theme}/share/sounds/ocean/stereo/$1.oga"
-      '';
-    };
+    value =
+      { pkgs }:
+      pkgs.writeShellApplication {
+        name = "play-sound";
+        runtimeInputs = [
+          pkgs.pipewire
+          pkgs.procps
+        ];
+
+        text = ''
+          pkill -x pw-play || true
+          pw-play "${pkgs.unstable.kdePackages.ocean-sound-theme}/share/sounds/ocean/stereo/$1.oga"
+        '';
+      };
+  };
 
   unit = define.unit {
-    provides = [
-      (home-manager.module (
-        { pkgs, ... }:
+    uses = { inherit (self) player; };
 
-        {
-          home.packages = [ (self.lib.player pkgs) ];
+    provides =
+      { player }:
+      [
+        (home-manager.module {
+          home.packages = [ player ];
 
           dconf.settings."org/gnome/desktop/sound" = {
             theme-name = "ocean";
             event-sounds = true;
           };
-        }
-      ))
-    ];
+        })
+      ];
   };
 }
