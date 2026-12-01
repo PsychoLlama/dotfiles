@@ -2,23 +2,24 @@
 
 let
   inherit (platform) home-manager;
+  inherit (platform.nixpkgs) stable unstable;
 in
 
 {
   unit = define.unit {
-    provides = [
-      (home-manager.module (
-        { pkgs, ... }:
+    uses = { inherit stable unstable; };
 
-        {
-          home.packages = [ pkgs.unstable.glow ];
+    provides =
+      { stable, unstable }:
+      [
+        (home-manager.module {
+          home.packages = [ unstable.glow ];
 
-          xdg.configFile."glow/glow.yml".source = (pkgs.formats.yaml { }).generate "glow-config" {
+          xdg.configFile."glow/glow.yml".source = (stable.formats.yaml { }).generate "glow-config" {
             local = true;
             pager = false;
           };
-        }
-      ))
-    ];
+        })
+      ];
   };
 }
