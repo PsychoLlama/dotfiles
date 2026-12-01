@@ -15,8 +15,6 @@ let
   t = types;
   inherit (root) home-manager text user;
 
-  optional = type: t.default (t.either type t.null) null;
-
   collection =
     type:
     define.collection {
@@ -193,16 +191,16 @@ in
     name = t.str;
 
     # The package, when it isn't the one found by name.
-    package = optional t.path;
+    package = t.optional t.path;
 
     # A Lua file, or inline Lua. Runs after the plugin loads.
-    config = optional (t.either t.path t.str);
+    config = t.optional (t.either t.path t.str);
 
     # Passed to the config if it returns a function.
     opts = t.default t.any { };
 
     # Load only once a trigger fires: `event`, `pattern`, `cmd`, `keys`, `ft`.
-    defer = optional (t.attrs-of t.any);
+    defer = t.optional (t.attrs-of t.any);
 
     # It runs on Node.js.
     nodejs = t.default t.bool false;
@@ -221,7 +219,7 @@ in
     # Search upward for these. The directory found is the workspace root.
     root_markers = t.default (t.list t.str) [ ];
 
-    settings = optional t.attrs;
+    settings = t.optional t.attrs;
   };
 
   # Part of `init.lua`: Lua, or a file to source.

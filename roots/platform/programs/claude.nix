@@ -55,7 +55,7 @@ in
       event = t.str;
 
       # Narrows the event, such as to tool names: `Write|Edit`.
-      matcher = t.default (t.either t.str t.null) null;
+      matcher = t.optional t.str;
 
       command = t.path;
     };
