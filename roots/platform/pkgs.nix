@@ -18,17 +18,9 @@
 
     uses = {
       inherit (flake) inputs;
-      inherit (nixpkgs) pkgs;
+      inherit (nixpkgs) options;
     };
 
-    value =
-      {
-        inputs,
-        pkgs,
-      }:
-      import inputs.nixpkgs-unstable {
-        inherit (pkgs.stdenv.hostPlatform) system;
-        inherit (pkgs) config;
-      };
+    value = { inputs, options }: import inputs.nixpkgs-unstable options;
   };
 }

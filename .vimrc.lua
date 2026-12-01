@@ -2,7 +2,10 @@ local repo = vim.fn.expand('<sfile>:h')
 
 require('core.pkg').override('dotfiles.nvim', function(plugin)
   return vim.tbl_extend('force', plugin or {}, {
-    source = vim.fs.joinpath(repo, 'roots/configs/neovim/plugins/_dotfiles.nvim'),
+    source = vim.fs.joinpath(
+      repo,
+      'roots/configs/neovim/plugins/_dotfiles.nvim'
+    ),
     type = 'path',
   })
 end)
