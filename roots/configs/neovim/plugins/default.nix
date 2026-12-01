@@ -48,7 +48,7 @@ in
         # Node.js server to render the preview.
         (neovim.plugin {
           name = "markdown-preview-nvim";
-          config = ./markdown-preview/config.lua;
+          config = ./markdown-preview.lua;
           defer.ft = "markdown";
           nodejs = true;
         })
