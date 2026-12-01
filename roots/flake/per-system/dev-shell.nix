@@ -9,7 +9,7 @@
 {
   unit = define.component {
     uses = {
-      inherit (platform.pkgs) unstable;
+      inherit (platform.pkgs) custom unstable;
       inherit (nixpkgs) pkgs;
       inherit (flake) inputs;
     };
@@ -18,13 +18,14 @@
       {
         pkgs,
         inputs,
+        custom,
         unstable,
       }:
       [
         (flake.per-system.dev-shell {
           default = pkgs.mkShell {
             packages = [
-              inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+              custom.agenix
               unstable.just
               unstable.lua-language-server
               unstable.luajitPackages.luacheck

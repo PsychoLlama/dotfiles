@@ -28,7 +28,12 @@
   # What `pkgs/` builds, against the unstable set.
   custom = define.derived {
     scope = nixpkgs.scope;
-    uses.pkgs = self.unstable;
+
+    uses = {
+      inherit (flake) inputs;
+      pkgs = self.unstable;
+    };
+
     value = import ../../pkgs;
   };
 
