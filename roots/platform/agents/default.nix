@@ -82,6 +82,43 @@ in
       ```
     */
     by-name = entries: lib.mergeAttrsList (map (entry: entry.value) entries);
+
+    /**
+      Hooks as the settings Claude Code and codex both read: one matcher
+      group per hook, under its event.
+
+      # Type
+
+      ```
+      hook-settings :: [Hook] -> [Attrs]
+      ```
+    */
+    hook-settings = map (hook: {
+      hooks.${hook.event} = [
+        (
+          lib.optionalAttrs (hook.matcher != null) { inherit (hook) matcher; }
+          // {
+            hooks = [
+              {
+                type = "command";
+                command = "${hook.command}";
+              }
+            ];
+          }
+        )
+      ];
+    });
+  };
+
+  # A command an agent runs when something happens in a session.
+  vars.hook = {
+    # When it runs: `PreToolUse`, `SessionStart`, and so on.
+    event = t.str;
+
+    # Narrows the event, such as to tool names: `Write|Edit`.
+    matcher = t.optional t.str;
+
+    command = t.path;
   };
 
   /**

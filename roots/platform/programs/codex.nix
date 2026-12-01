@@ -23,12 +23,16 @@ in
   # Part of `config.toml`. Attrsets merge and lists join.
   settings = define.collection (user.lib.optional { type = t.attrs; });
 
+  # A command run when something happens in a session.
+  hook = define.collection (user.lib.optional { type = agents.vars.hook; });
+
   unit = define.component {
     uses = {
       inherit (root.pkgs) custom;
       inherit (agents) context;
       skills = agents.rendered;
       settings = codex.settings;
+      hooks = codex.hook;
     };
 
     provides =
@@ -36,6 +40,7 @@ in
         context,
         skills,
         settings,
+        hooks,
         custom,
       }:
       [
@@ -64,6 +69,7 @@ in
             environment.etc."codex/config.toml".source = toml.generate "codex-config.toml" (
               programs.lib.merge (
                 settings
+                ++ agents.lib.hook-settings hooks
                 ++ [
                   # The nearest thing to `~/.claude/CLAUDE.md`. Codex reads a
                   # file too, but only from the user's home.

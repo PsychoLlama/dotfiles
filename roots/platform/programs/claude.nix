@@ -42,15 +42,7 @@ in
 
   # A command run when something happens in a session.
   hook = define.collection (optional {
-    type = {
-      # When it runs: `PreToolUse`, `SessionStart`, and so on.
-      event = t.str;
-
-      # Narrows the event, such as to tool names: `Write|Edit`.
-      matcher = t.optional t.str;
-
-      command = t.path;
-    };
+    type = agents.vars.hook;
   });
 
   # Key bindings by context, then by key. Null unbinds.
@@ -167,23 +159,6 @@ in
             markdown =
               subdir:
               lib.mapAttrs' (name: source: lib.nameValuePair "${home}/${subdir}/${name}.md" { inherit source; });
-
-            # One matcher group per hook, under its event.
-            hook-settings = map (hook: {
-              hooks.${hook.event} = [
-                (
-                  lib.optionalAttrs (hook.matcher != null) { inherit (hook) matcher; }
-                  // {
-                    hooks = [
-                      {
-                        type = "command";
-                        command = "${hook.command}";
-                      }
-                    ];
-                  }
-                )
-              ];
-            }) hooks;
           in
 
           {
@@ -197,7 +172,7 @@ in
                 "${home}/settings.json".source = json.generate "claude-settings.json" (
                   programs.lib.merge (
                     settings
-                    ++ hook-settings
+                    ++ agents.lib.hook-settings hooks
                     ++ lib.optional (trusted-directories != [ ]) {
                       permissions.additionalDirectories = map toAbsolute trusted-directories;
                     }
