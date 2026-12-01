@@ -1,5 +1,6 @@
 # Home Manager, given the modules components write for a user.
 {
+  lib,
   types,
   root,
   inputs,
@@ -18,7 +19,7 @@ in
   module = define.collection {
     scope = user.scope;
     type = t.module;
-    combine = map nixos.lib.locate;
+    combine = map (entry: lib.setDefaultModuleLocation entry.file entry.value);
   };
 
   # Hands what the user's scope wrote to their account.

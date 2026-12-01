@@ -20,26 +20,7 @@ in
   module = define.collection {
     scope = host.scope;
     type = t.module;
-    combine = map nixos.lib.locate;
-  };
-
-  lib = {
-    /**
-      A module as its writer emitted it, wrapped so errors name the file
-      of the component that wrote it.
-
-      # Type
-
-      ```
-      locate :: { file :: Path, value :: Module } -> Module
-      ```
-    */
-    locate =
-      { file, value }:
-      {
-        _file = file;
-        imports = [ value ];
-      };
+    combine = map (entry: lib.setDefaultModuleLocation entry.file entry.value);
   };
 
   unit = define.component {
