@@ -29,7 +29,7 @@
   custom = define.derived {
     scope = nixpkgs.scope;
     uses = { inherit (self) unstable; };
-    value = { unstable }: import ../../pkgs unstable;
+    value = { unstable }: import ../../pkgs { pkgs = unstable; };
   };
 
   # The unstable `vimPlugins`, with my own added.
@@ -41,6 +41,11 @@
       inherit (self) unstable;
     };
 
-    value = { inputs, unstable }: import ../../pkgs/vim-plugins.nix inputs unstable;
+    value =
+      { inputs, unstable }:
+      import ../../pkgs/vim-plugins.nix {
+        inherit inputs;
+        pkgs = unstable;
+      };
   };
 }

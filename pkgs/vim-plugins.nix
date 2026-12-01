@@ -1,5 +1,5 @@
 # `vimPlugins`, with my own added. Each is built against the set given.
-inputs: pkgs:
+{ pkgs, inputs }:
 
 let
   # A plugin with a flake of its own.

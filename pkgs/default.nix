@@ -1,5 +1,7 @@
 # Everything I build myself, given a package set.
-pkgs: {
+{ pkgs }:
+
+{
   chrome-devtools-mcp = pkgs.callPackage ./chrome-devtools-mcp { };
   claude-code-bin = pkgs.callPackage ./claude-code { };
   codex-bin = pkgs.callPackage ./codex { };
