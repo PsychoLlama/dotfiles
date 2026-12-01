@@ -19,31 +19,38 @@ let
 
   inherit (root.programs.nushell) hooks;
 
-  inherit (user.lib) optional;
 in
 
 {
   # Abbreviations expanded inline at the prompt, by what is typed. Unlike
   # aliases, the expansion is committed to history, keeping substring search
   # reliable.
-  abbreviation = define.collection (optional {
+  abbreviation = define.collection {
+    scope = user.scope;
     type = t.attrs-of t.str;
-  });
+    allow-unread = true;
+  };
 
   # Part of `config.nu`: Nu, or a file to source.
-  config = define.collection (optional {
+  config = define.collection {
+    scope = user.scope;
     type = text.vars.type;
-  });
+    allow-unread = true;
+  };
 
   # Part of `env.nu`: Nu, or a file to source.
-  env = define.collection (optional {
+  env = define.collection {
+    scope = user.scope;
     type = text.vars.type;
-  });
+    allow-unread = true;
+  };
 
   # A directory of modules, importable by name: `use <module>`.
-  library = define.collection (optional {
+  library = define.collection {
+    scope = user.scope;
     type = t.path;
-  });
+    allow-unread = true;
+  };
 
   unit = define.group {
     includes = [

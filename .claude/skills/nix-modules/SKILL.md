@@ -38,7 +38,6 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 
 - `nixos.module`, `home-manager.module`: a module for that class. Components write to them; the host and user instances hand them over. A NixOS module stated where no NixOS host reads it fails as unread, on purpose.
 - `programs.enable "name"` installs through a Home Manager module that exists upstream. `programs.package "name"` installs a bare package. Both are components that read `pkgs.unstable`, so they go in `includes`, never `provides`. `programs.lib.merge` merges settings stated in parts.
-- `user.lib.optional { type = …; }`: the fields of a fact or collection in the user's scope that may go unread. Hand it to `define.fact` or `define.collection`.
 - `user.identity`, `theme.palette`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `programs.git`: `ignore`, `settings`.
 - `programs.nushell`: `abbreviation`, `config`, `env`, `library`, `hooks.pre-prompt`.

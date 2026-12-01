@@ -15,7 +15,6 @@ let
   neovim = self;
   t = types;
   inherit (root) home-manager text user;
-  inherit (neovim.lib) optional;
 
   # Assembles the editor from what was added to its collections.
   build =
@@ -160,26 +159,6 @@ in
   # One editor. What is stated for it is stated inside.
   scope = define.scope { };
 
-  lib = {
-    /**
-      Fields for a fact or collection in an editor's scope that nothing has to
-      read.
-
-      # Type
-
-      ```
-      optional :: Attrs -> Attrs
-      ```
-    */
-    optional =
-      fields:
-      {
-        scope = neovim.scope;
-        allow-unread = true;
-      }
-      // fields;
-  };
-
   # The editor alone, with nobody around it.
   instance = neovim.scope.instance { };
 
@@ -192,13 +171,19 @@ in
   };
 
   # The editor itself. Defaults to the unstable `neovim`.
-  package = define.fact (optional {
+  package = define.fact {
+    scope = neovim.scope;
+    allow-unread = true;
+
     type = t.either t.path t.null;
     default = null;
-  });
+  };
 
   # A plugin to install.
-  plugin = define.collection (optional {
+  plugin = define.collection {
+    scope = neovim.scope;
+    allow-unread = true;
+
     type = {
       # Its attribute in `pkgs.vim-plugins`.
       name = t.str;
@@ -218,10 +203,13 @@ in
       # It runs on Node.js.
       nodejs = t.default t.bool false;
     };
-  });
+  };
 
   # A language server. Fields mirror `vim.lsp.Config`.
-  server = define.collection (optional {
+  server = define.collection {
+    scope = neovim.scope;
+    allow-unread = true;
+
     type = {
       name = t.str;
 
@@ -236,17 +224,21 @@ in
 
       settings = t.optional t.attrs;
     };
-  });
+  };
 
   # Part of `init.lua`: Lua, or a file to source.
-  config = define.collection (optional {
+  config = define.collection {
+    scope = neovim.scope;
     type = text.vars.type;
-  });
+    allow-unread = true;
+  };
 
   # A program on the editor's `PATH`.
-  tool = define.collection (optional {
+  tool = define.collection {
+    scope = neovim.scope;
     type = t.path;
-  });
+    allow-unread = true;
+  };
 
   # A directory prefix. At or beneath one, a project-local vimrc is sourced
   # without prompting. `~` is expanded at runtime by the env framework.

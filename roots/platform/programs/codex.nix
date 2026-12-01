@@ -21,10 +21,18 @@ in
 
 {
   # Part of `config.toml`. Attrsets merge and lists join.
-  settings = define.collection (user.lib.optional { type = t.attrs; });
+  settings = define.collection {
+    scope = user.scope;
+    type = t.attrs;
+    allow-unread = true;
+  };
 
   # A command run when something happens in a session.
-  hook = define.collection (user.lib.optional { type = agents.vars.hook; });
+  hook = define.collection {
+    scope = user.scope;
+    type = agents.vars.hook;
+    allow-unread = true;
+  };
 
   unit = define.component {
     uses = {

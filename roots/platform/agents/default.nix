@@ -14,35 +14,46 @@ let
   agents = self;
   t = types;
   inherit (root) text user;
-  inherit (user.lib) optional;
 in
 
 {
   # A section of global memory: Claude Code's `CLAUDE.md`, codex's session
   # instructions, and so on. Markdown, or a file of it.
-  context = define.collection (optional {
+  context = define.collection {
+    scope = user.scope;
+    allow-unread = true;
+
     type = text.vars.type;
 
     combine = lib.concatMapStringsSep "\n" (
       entry: if text.lib.is-file entry.value then builtins.readFile entry.value else entry.value
     );
-  });
+  };
 
   # Rule files by name. Markdown, in Claude Code's path-scoped rule format.
   # Tools without an equivalent may render a subset or ignore them.
-  rule = define.collection (optional {
+  rule = define.collection {
+    scope = user.scope;
+    allow-unread = true;
+
     type = t.attrs-of t.path;
     combine = agents.lib.by-name;
-  });
+  };
 
   # Slash-command files by name. Not every tool supports commands.
-  command = define.collection (optional {
+  command = define.collection {
+    scope = user.scope;
+    allow-unread = true;
+
     type = t.attrs-of t.path;
     combine = agents.lib.by-name;
-  });
+  };
 
   # Something an agent can be taught to do.
-  skill = define.collection (optional {
+  skill = define.collection {
+    scope = user.scope;
+    allow-unread = true;
+
     type = {
       # Written to frontmatter and used as its directory name.
       name = t.str;
@@ -69,7 +80,7 @@ in
       # paths by agent.
       files = t.default t.attrs { };
     };
-  });
+  };
 
   lib = {
     /**

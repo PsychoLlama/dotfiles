@@ -20,7 +20,6 @@ let
     user
     ;
 
-  inherit (user.lib) optional;
 in
 
 {
@@ -36,20 +35,27 @@ in
   };
 
   # Part of `settings.json`. Attrsets merge and lists join.
-  settings = define.collection (optional {
+  settings = define.collection {
+    scope = user.scope;
     type = t.attrs;
-  });
+    allow-unread = true;
+  };
 
   # A command run when something happens in a session.
-  hook = define.collection (optional {
+  hook = define.collection {
+    scope = user.scope;
     type = agents.vars.hook;
-  });
+    allow-unread = true;
+  };
 
   # Key bindings by context, then by key. Null unbinds.
-  keybinding = define.collection (optional {
+  keybinding = define.collection {
+    scope = user.scope;
+    allow-unread = true;
+
     type = t.attrs-of (t.attrs-of (t.either t.str t.null));
     combine = entries: lib.foldl' lib.recursiveUpdate { } (map (entry: entry.value) entries);
-  });
+  };
 
   # A locally-defined plugin, published through an inline marketplace. It
   # may hold packages, so it may be a function of the Home Manager module's
@@ -58,9 +64,11 @@ in
   # Every plugin is provisioned *disabled*: the marketplace makes it
   # available, and each repository enables the ones it wants through its own
   # project settings.
-  plugin = define.collection (optional {
+  plugin = define.collection {
+    scope = user.scope;
     type = t.either claude.vars.plugin t.function;
-  });
+    allow-unread = true;
+  };
 
   unit = define.component {
     uses = {
