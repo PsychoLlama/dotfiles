@@ -6,7 +6,9 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) custom; };
+
+    provides = { custom }: [
       (claude.plugin (
         {
           config,
@@ -27,7 +29,7 @@ in
                 args=(${lib.optionalString pkgs.stdenv.isLinux "--executablePath ${chromiumExe}"})
               fi
 
-              exec ${lib.getExe pkgs.custom.chrome-devtools-mcp} "''${args[@]}" "$@"
+              exec ${lib.getExe custom.chrome-devtools-mcp} "''${args[@]}" "$@"
             '';
           };
         in

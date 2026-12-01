@@ -18,23 +18,27 @@ in
   main = define.component {
     uses = {
       inherit (nixpkgs) pkgs;
-      inherit (platform.pkgs) unstable;
+      inherit (platform.pkgs) custom unstable;
     };
 
-    provides = { pkgs, unstable }: [
-      (neovim.package (
-        if pkgs.stdenv.hostPlatform.isLinux then unstable.custom.nvim-rs else unstable.neovim
-      ))
+    provides =
+      {
+        pkgs,
+        custom,
+        unstable,
+      }:
+      [
+        (neovim.package (if pkgs.stdenv.hostPlatform.isLinux then custom.nvim-rs else unstable.neovim))
 
-      (neovim.config ''
-        -- Set mapleader before loading plugins so deferred keymaps expand correctly.
-        vim.g.mapleader = ' '
-        vim.api.nvim_set_keymap('n', '<space>', '<nop>', {})
-        vim.o.shell = "${pkgs.dash}/bin/dash"
-      '')
+        (neovim.config ''
+          -- Set mapleader before loading plugins so deferred keymaps expand correctly.
+          vim.g.mapleader = ' '
+          vim.api.nvim_set_keymap('n', '<space>', '<nop>', {})
+          vim.o.shell = "${pkgs.dash}/bin/dash"
+        '')
 
-      (neovim.config ./neovim.lua)
-    ];
+        (neovim.config ./neovim.lua)
+      ];
   };
 
   # Makes it the editor everything else opens.

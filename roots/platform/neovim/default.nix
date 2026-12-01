@@ -28,6 +28,7 @@ let
     {
       pkgs,
       unstable,
+      vim-plugins,
       neovim,
       plugins,
       servers,
@@ -51,7 +52,7 @@ let
         plugin:
         plugin
         // {
-          package = if plugin.package == null then unstable.vimPlugins.${plugin.name} else plugin.package;
+          package = if plugin.package == null then vim-plugins.${plugin.name} else plugin.package;
         }
       ) (lib.sortOn (plugin: plugin.name) plugins);
 
@@ -186,7 +187,7 @@ in
 
   # A plugin to install.
   plugin = collection {
-    # Its attribute in `vimPlugins`.
+    # Its attribute in `pkgs.vim-plugins`.
     name = t.str;
 
     # The package, when it isn't the one found by name.
@@ -240,7 +241,7 @@ in
 
     uses = {
       inherit (nixpkgs) pkgs;
-      inherit (root.pkgs) unstable;
+      inherit (root.pkgs) unstable vim-plugins;
       neovim = self.package;
       plugins = self.plugin;
       servers = self.server;

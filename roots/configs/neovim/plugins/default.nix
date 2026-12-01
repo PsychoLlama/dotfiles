@@ -19,10 +19,10 @@ in
   main = define.component {
     uses = {
       inherit (nixpkgs) pkgs;
-      inherit (platform.pkgs) unstable;
+      inherit (platform.pkgs) vim-plugins;
     };
 
-    provides = { pkgs, unstable }: [
+    provides = { pkgs, vim-plugins }: [
       (plugin "cmp-buffer" null)
       (plugin "cmp-cmdline" null)
       (plugin "cmp-nvim-lsp" null)
@@ -69,7 +69,7 @@ in
       # grammar-less copy installed separately.
       (neovim.plugin {
         name = "nvim-treesitter";
-        package = unstable.vimPlugins.nvim-treesitter.withAllGrammars;
+        package = vim-plugins.nvim-treesitter.withAllGrammars;
       })
 
       # Nixpkgs tracks frozen master branch; main branch has nvim-treesitter compat fixes
@@ -77,7 +77,7 @@ in
         name = "nvim-treesitter-textobjects";
         config = ./nvim-treesitter-textobjects.lua;
 
-        package = unstable.vimPlugins.nvim-treesitter-textobjects.overrideAttrs {
+        package = vim-plugins.nvim-treesitter-textobjects.overrideAttrs {
           doCheck = false;
           version = "0-unstable-2026-01-02";
           src = pkgs.fetchFromGitHub {

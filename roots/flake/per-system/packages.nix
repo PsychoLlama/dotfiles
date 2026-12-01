@@ -1,5 +1,5 @@
 {
-  nixpkgs,
+  platform,
   flake,
   define,
   ...
@@ -7,13 +7,13 @@
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = { inherit (platform.pkgs) custom; };
 
     provides =
-      { pkgs }:
+      { custom }:
       [
         (flake.per-system.package {
-          inherit (pkgs.custom) chrome-devtools-mcp claude-code-bin codex-bin;
+          inherit (custom) chrome-devtools-mcp claude-code-bin codex-bin;
         })
       ];
   };
