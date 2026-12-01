@@ -4,7 +4,6 @@
 {
   unit = define.group {
     includes = [
-      root.overlays.unit
       root.templates.unit
     ];
   };

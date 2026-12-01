@@ -1,5 +1,6 @@
 {
   platform,
+  configs,
   flake,
   define,
   ...
@@ -7,13 +8,21 @@
 
 {
   unit = define.component {
-    uses = { inherit (platform.pkgs) custom; };
+    uses = {
+      claude-code-bin = platform.programs.claude.package;
+      codex-bin = platform.programs.codex.package;
+      chrome-devtools-mcp = configs.programs.claude.plugins.chrome-devtools.package;
+    };
 
     provides =
-      { custom }:
+      {
+        claude-code-bin,
+        codex-bin,
+        chrome-devtools-mcp,
+      }:
       [
         (flake.per-system.package {
-          inherit (custom) chrome-devtools-mcp claude-code-bin codex-bin;
+          inherit chrome-devtools-mcp claude-code-bin codex-bin;
         })
       ];
   };

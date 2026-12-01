@@ -25,7 +25,7 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 - One value is a fact (`define.fact`, optionally with a `default`). Any number of values is a collection (`define.collection`, read as a list unless it has a `combine`). `allow-unread = true` lets either go unread.
 - A collection takes one value per statement. State it again for the next: `(git.ignore ".direnv")` then `(git.ignore ".envrc")`. What is keyed by name takes one attrset and merges in `combine`.
 - Text is given inline or as a file, typed `platform.text.vars.type`. The reader decides what a file means; callers never `readFile`.
-- A component that needs a package reads a set: `uses = { inherit (platform.pkgs) stable unstable; }`. There is no `pkgs.unstable`. Likewise `custom` and `vim-plugins`. Statements then hold packages directly and need not be functions of module arguments.
+- A component that needs a package reads a set: `uses = { inherit (platform.pkgs) stable unstable; }`. There is no `pkgs.unstable`. Statements then hold packages directly and need not be functions of module arguments.
 - A component that is a group names its own component `main`.
 - A file reaches its own definitions through `self`, never `rec`.
 - Bind what a file uses with `let inherit`: `(git.ignore …)`, not `(platform.programs.git.ignore …)`.
@@ -44,9 +44,11 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 - `agents`: `context` (a section of memory), `rule` and `command` (by name), `skill`. For every agent. `agents.rendered "claude"` is the skills rendered for one.
 - `programs.claude`: `settings`, `hook`, `keybinding`, `plugin`. `plugin` may be a function of the Home Manager module's arguments. `programs.codex`: `settings`.
 - `secrets.unit` imports agenix. A component declares a secret through `age.secrets` in its own module.
-- `pkgs.stable` is `nixpkgs.pkgs`. `pkgs.unstable` is `nixpkgs-unstable` with the same config and overlays. Both derived, one per package set.
-- `pkgs.custom` is what `pkgs/` builds, against the unstable set. `pkgs.vim-plugins` is the unstable `vimPlugins` plus my own. Neither is an overlay: there is no `pkgs.custom`.
-- `package-set.unit` applies every `flake.overlay` to one set. It sits beside the hosts, never inside one.
+- `pkgs.stable` is `nixpkgs.pkgs`. `pkgs.unstable` is `nixpkgs-unstable` with the same config. Both derived, one per package set.
+- No overlays. A package I build lives in `_package/` beside the module that uses it, built with `unstable.callPackage`. A patch is an `overrideAttrs` where the package is used.
+- A package others read is a derived `package`: `programs.claude.package`, `programs.codex.package`. One with a single reader is built inline.
+- A plugin that is not in `vimPlugins` states its `package`: from its flake's `packages`, or from `_<name>.nvim/` beside the plugins.
+- `package-set.unit` states what every set allows. It sits beside the hosts, never inside one.
 - `nixpkgs.config.allow-unfree-packages` is stated by the component that installs the package.
 - `flake.inputs` is the flake's inputs as a fact: the flake that built the machine. `inputs` as a file argument is this flake's, fixed at load.
 
@@ -73,7 +75,7 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 
 ## Flake (`roots/flake/`)
 
-- States what the flake offers besides machines: `overlays`, `templates` (one scaffold per `templates/_<name>/`, which the loader skips), and under `per-system/` the packages, dev shell, graph and standalone editor.
+- States what the flake offers besides machines: `templates` (one scaffold per `templates/_<name>/`, which the loader skips), and under `per-system/` the packages, dev shell, graph and standalone editor.
 - `flake.nix` evaluates one tree and returns `collect flake.output`.
 
 ## Nix conventions

@@ -3,11 +3,11 @@ set indentation := "  "
 
 # Run luacheck on all Lua files.
 lint:
-  luacheck pkgs roots
+  luacheck roots
 
 # Run Lua unit tests with vusted.
 test:
-  vusted pkgs roots
+  vusted roots
 
 # Run lua-language-server type checks.
 typecheck:

@@ -1,9 +1,6 @@
 # Lint, typecheck, and test Lua sources.
 mod lua 'lua.just'
 
-# Manage custom package derivations.
-mod packages 'pkgs/justfile'
-
 set indentation := "  "
 set default-list
 
@@ -32,7 +29,10 @@ graph:
 # Update all flake inputs and custom packages.
 update:
   nix flake update
-  @just packages update
+  roots/platform/programs/claude/_package/update.sh
+  roots/platform/programs/codex/_package/update.sh
+  roots/configs/programs/claude/plugins/chrome-devtools/_package/update.sh
+  roots/configs/neovim/_nvim-rs/update.sh
 
 # Run all checks, reporting all failures.
 check:
