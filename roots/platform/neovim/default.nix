@@ -12,16 +12,10 @@
 }:
 
 let
+  neovim = self;
   t = types;
   inherit (root) home-manager text user;
-
-  collection =
-    type:
-    define.collection {
-      scope = self.scope;
-      inherit type;
-      allow-unread = true;
-    };
+  inherit (neovim.lib) optional;
 
   # Assembles the editor from what was added to its collections.
   build =
@@ -29,7 +23,7 @@ let
       pkgs,
       unstable,
       vim-plugins,
-      neovim,
+      package,
       plugins,
       servers,
       config,
@@ -134,7 +128,7 @@ let
       };
     in
 
-    (if neovim == null then unstable.neovim else neovim).override {
+    (if package == null then unstable.neovim else package).override {
       withNodeJs = lib.any (plugin: plugin.nodejs) plugins;
 
       extraMakeWrapperArgs = lib.concatStringsSep " " [
@@ -166,101 +160,127 @@ in
   # One editor. What is stated for it is stated inside.
   scope = define.scope { };
 
+  lib = {
+    /**
+      Fields for a fact or collection in an editor's scope that nothing has to
+      read.
+
+      # Type
+
+      ```
+      optional :: Attrs -> Attrs
+      ```
+    */
+    optional =
+      fields:
+      {
+        scope = neovim.scope;
+        allow-unread = true;
+      }
+      // fields;
+  };
+
   # The editor alone, with nobody around it.
-  instance = self.scope.instance { };
+  instance = neovim.scope.instance { };
 
   # The editor, installed for the user it sits in.
-  installed = self.scope.instance {
+  installed = neovim.scope.instance {
     includes = [
-      self.install
-      self.trust
+      neovim.install
+      neovim.trust
     ];
   };
 
   # The editor itself. Defaults to the unstable `neovim`.
-  package = define.fact {
-    scope = self.scope;
+  package = define.fact (optional {
     type = t.either t.path t.null;
     default = null;
-    allow-unread = true;
-  };
+  });
 
   # A plugin to install.
-  plugin = collection {
-    # Its attribute in `pkgs.vim-plugins`.
-    name = t.str;
+  plugin = define.collection (optional {
+    type = {
+      # Its attribute in `pkgs.vim-plugins`.
+      name = t.str;
 
-    # The package, when it isn't the one found by name.
-    package = t.optional t.path;
+      # The package, when it isn't the one found by name.
+      package = t.optional t.path;
 
-    # A Lua file, or inline Lua. Runs after the plugin loads.
-    config = t.optional (t.either t.path t.str);
+      # A Lua file, or inline Lua. Runs after the plugin loads.
+      config = t.optional (t.either t.path t.str);
 
-    # Passed to the config if it returns a function.
-    opts = t.default t.any { };
+      # Passed to the config if it returns a function.
+      opts = t.default t.any { };
 
-    # Load only once a trigger fires: `event`, `pattern`, `cmd`, `keys`, `ft`.
-    defer = t.optional (t.attrs-of t.any);
+      # Load only once a trigger fires: `event`, `pattern`, `cmd`, `keys`, `ft`.
+      defer = t.optional (t.attrs-of t.any);
 
-    # It runs on Node.js.
-    nodejs = t.default t.bool false;
-  };
+      # It runs on Node.js.
+      nodejs = t.default t.bool false;
+    };
+  });
 
   # A language server. Fields mirror `vim.lsp.Config`.
-  server = collection {
-    name = t.str;
+  server = define.collection (optional {
+    type = {
+      name = t.str;
 
-    # The executable and its arguments.
-    cmd = t.list t.str;
+      # The executable and its arguments.
+      cmd = t.list t.str;
 
-    # Attach for these filetypes.
-    filetypes = t.default (t.list t.str) [ ];
+      # Attach for these filetypes.
+      filetypes = t.default (t.list t.str) [ ];
 
-    # Search upward for these. The directory found is the workspace root.
-    root_markers = t.default (t.list t.str) [ ];
+      # Search upward for these. The directory found is the workspace root.
+      root_markers = t.default (t.list t.str) [ ];
 
-    settings = t.optional t.attrs;
-  };
+      settings = t.optional t.attrs;
+    };
+  });
 
   # Part of `init.lua`: Lua, or a file to source.
-  config = collection text.vars.type;
+  config = define.collection (optional {
+    type = text.vars.type;
+  });
 
   # A program on the editor's `PATH`.
-  tool = collection t.path;
+  tool = define.collection (optional {
+    type = t.path;
+  });
 
   # A directory prefix. At or beneath one, a project-local vimrc is sourced
   # without prompting. `~` is expanded at runtime by the env framework.
   trusted-directory = define.collection {
-    scope = self.scope;
+    scope = neovim.scope;
     type = user.trusted-directory.type;
   };
 
   # The finished editor, built from what was collected.
   product = define.derived {
-    scope = self.scope;
+    scope = neovim.scope;
 
     uses = {
       inherit (nixpkgs) pkgs;
       inherit (root.pkgs) unstable vim-plugins;
-      neovim = self.package;
-      plugins = self.plugin;
-      servers = self.server;
-      config = self.config;
-      tools = self.tool;
-      trusted = self.trusted-directory;
+      package = neovim.package;
+      plugins = neovim.plugin;
+      servers = neovim.server;
+      config = neovim.config;
+      tools = neovim.tool;
+      trusted = neovim.trusted-directory;
     };
 
     value = build;
   };
 
   install = define.component {
-    uses.neovim = self.product;
-    provides = { neovim }: [ (home-manager.module { home.packages = [ neovim ]; }) ];
+    uses = { inherit (neovim) product; };
+    provides = { product }: [ (home-manager.module { home.packages = [ product ]; }) ];
   };
 
   # Trusts what the user trusts.
   trust = define.component {
     uses.directories = user.trusted-directory;
-    provides = { directories }: [ (self.trusted-directory.each directories) ];
+    provides = { directories }: [ (neovim.trusted-directory.each directories) ];
   };
 }

@@ -24,17 +24,12 @@ let
     user
     ;
 
-  collection =
-    fields:
-    define.collection (
-      {
-        scope = user.scope;
-        allow-unread = true;
-      }
-      // fields
-    );
+  inherit (user.lib) optional;
+in
 
-  plugin = t.from {
+{
+  # What a plugin holds.
+  vars.plugin = t.from {
     name = t.str;
     description = t.default t.str "";
 
@@ -43,14 +38,14 @@ let
     lsp = t.default t.attrs { };
     mcp = t.default t.attrs { };
   };
-in
 
-{
   # Part of `settings.json`. Attrsets merge and lists join.
-  settings = collection { type = t.attrs; };
+  settings = define.collection (optional {
+    type = t.attrs;
+  });
 
   # A command run when something happens in a session.
-  hook = collection {
+  hook = define.collection (optional {
     type = {
       # When it runs: `PreToolUse`, `SessionStart`, and so on.
       event = t.str;
@@ -60,13 +55,13 @@ in
 
       command = t.path;
     };
-  };
+  });
 
   # Key bindings by context, then by key. Null unbinds.
-  keybinding = collection {
+  keybinding = define.collection (optional {
     type = t.attrs-of (t.attrs-of (t.either t.str t.null));
     combine = entries: lib.foldl' lib.recursiveUpdate { } (map (entry: entry.value) entries);
-  };
+  });
 
   # A locally-defined plugin, published through an inline marketplace. It
   # may hold packages, so it may be a function of the Home Manager module's
@@ -75,7 +70,9 @@ in
   # Every plugin is provisioned *disabled*: the marketplace makes it
   # available, and each repository enables the ones it wants through its own
   # project settings.
-  plugin = collection { type = t.either plugin t.function; };
+  plugin = define.collection (optional {
+    type = t.either claude.vars.plugin t.function;
+  });
 
   unit = define.component {
     uses = {
@@ -125,7 +122,7 @@ in
               if lib.hasPrefix "~/" dir then "${config.home.homeDirectory}/${lib.removePrefix "~/" dir}" else dir;
 
             installed = lib.sortOn (plugin: plugin.name) (
-              map (value: t.validate "claude.plugin" plugin (resolve value)) plugins
+              map (value: t.validate "claude.plugin" claude.vars.plugin (resolve value)) plugins
             );
 
             manifests =

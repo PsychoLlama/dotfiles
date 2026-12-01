@@ -14,46 +14,35 @@ let
   agents = self;
   t = types;
   inherit (root) text user;
-
-  collection =
-    fields:
-    define.collection (
-      {
-        scope = user.scope;
-        allow-unread = true;
-      }
-      // fields
-    );
-
-  by-name = entries: lib.mergeAttrsList (map (entry: entry.value) entries);
+  inherit (user.lib) optional;
 in
 
 {
   # A section of global memory: Claude Code's `CLAUDE.md`, codex's session
   # instructions, and so on. Markdown, or a file of it.
-  context = collection {
+  context = define.collection (optional {
     type = text.vars.type;
 
     combine = lib.concatMapStringsSep "\n" (
       entry: if text.lib.is-file entry.value then builtins.readFile entry.value else entry.value
     );
-  };
+  });
 
   # Rule files by name. Markdown, in Claude Code's path-scoped rule format.
   # Tools without an equivalent may render a subset or ignore them.
-  rule = collection {
+  rule = define.collection (optional {
     type = t.attrs-of t.path;
-    combine = by-name;
-  };
+    combine = agents.lib.by-name;
+  });
 
   # Slash-command files by name. Not every tool supports commands.
-  command = collection {
+  command = define.collection (optional {
     type = t.attrs-of t.path;
-    combine = by-name;
-  };
+    combine = agents.lib.by-name;
+  });
 
   # Something an agent can be taught to do.
-  skill = collection {
+  skill = define.collection (optional {
     type = {
       # Written to frontmatter and used as its directory name.
       name = t.str;
@@ -80,6 +69,19 @@ in
       # paths by agent.
       files = t.default t.attrs { };
     };
+  });
+
+  lib = {
+    /**
+      What was stated by name, as one attrset.
+
+      # Type
+
+      ```
+      by-name :: [{ value :: Attrs }] -> Attrs
+      ```
+    */
+    by-name = entries: lib.mergeAttrsList (map (entry: entry.value) entries);
   };
 
   /**

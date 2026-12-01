@@ -1,26 +1,28 @@
+# A local sink for observability data. Alloy and OTLP are implementation
+# details; the shape of what lands in `sink` is expected to change.
 {
   platform,
+  self,
   define,
   ...
 }:
 
 let
-  # The collector's only listener. Loopback: nothing is exposed off-box.
-  address = "127.0.0.1:4318";
-
-  group = "observability";
-  sink = "/var/log/observability";
-in
-
-# A local sink for observability data. Alloy and OTLP are implementation
-# details; the shape of what lands in `sink` is expected to change.
-
-let
-  inherit (platform) home-manager nixos user;
+  observability = self;
+  inherit (platform) nixos user;
   inherit (platform.programs) claude;
+  inherit (observability.vars) address group sink;
 in
 
 {
+  vars = {
+    # The collector's only listener. Loopback: nothing is exposed off-box.
+    address = "127.0.0.1:4318";
+
+    group = "observability";
+    sink = "/var/log/observability";
+  };
+
   unit = define.component {
     uses = {
       inherit (user) identity;

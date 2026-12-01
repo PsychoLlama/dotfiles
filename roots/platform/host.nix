@@ -12,20 +12,16 @@ let
   host = self;
   t = types;
   inherit (root) nixos;
-
-  fact =
-    type:
-    define.fact {
-      scope = host.scope;
-      inherit type;
-      allow-unread = true;
-    };
 in
 
 {
   scope = define.scope { };
 
-  name = fact t.str;
+  name = define.fact {
+    scope = host.scope;
+    type = t.str;
+    allow-unread = true;
+  };
 
   instance = host.scope.instance (input: {
     label = input.name;

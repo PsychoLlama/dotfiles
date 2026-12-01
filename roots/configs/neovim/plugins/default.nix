@@ -11,11 +11,13 @@
 let
   inherit (platform) neovim;
   inherit (root.neovim) plugins;
-
-  plugin = name: config: neovim.plugin { inherit name config; };
+  inherit (plugins.lib) plugin;
 in
 
 {
+  # A plugin that needs no more than a name and its config.
+  lib.plugin = name: config: neovim.plugin { inherit name config; };
+
   main = define.component {
     uses = {
       inherit (nixpkgs) pkgs;

@@ -5,15 +5,20 @@
 {
   types,
   root,
+  self,
   define,
   ...
 }:
 
 let
+  theme = self;
   t = types;
   inherit (root) host;
+in
 
-  colors = {
+{
+  # One half of a palette.
+  vars.colors = {
     black = t.str;
     red = t.str;
     green = t.str;
@@ -23,17 +28,15 @@ let
     cyan = t.str;
     white = t.str;
   };
-in
 
-{
   # The two halves of a base16 palette.
   palette = define.fact {
     scope = host.scope;
     allow-unread = true;
 
     type = {
-      normal = colors;
-      bright = colors;
+      normal = theme.vars.colors;
+      bright = theme.vars.colors;
     };
   };
 }

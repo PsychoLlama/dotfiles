@@ -21,11 +21,7 @@ in
 
 {
   # Part of `config.toml`. Attrsets merge and lists join.
-  settings = define.collection {
-    scope = user.scope;
-    type = t.attrs;
-    allow-unread = true;
-  };
+  settings = define.collection (user.lib.optional { type = t.attrs; });
 
   unit = define.component {
     uses = {

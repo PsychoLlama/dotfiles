@@ -11,22 +11,19 @@ let
   git = self;
   t = types;
   inherit (root) home-manager programs user;
-
-  collection =
-    type:
-    define.collection {
-      scope = user.scope;
-      inherit type;
-      allow-unread = true;
-    };
+  inherit (user.lib) optional;
 in
 
 {
   # A pattern ignored in every repository.
-  ignore = collection t.str;
+  ignore = define.collection (optional {
+    type = t.str;
+  });
 
   # Part of the config, by section. Statements merge.
-  settings = collection t.attrs;
+  settings = define.collection (optional {
+    type = t.attrs;
+  });
 
   unit = define.group {
     includes = [
