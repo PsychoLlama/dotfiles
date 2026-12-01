@@ -1,7 +1,4 @@
 # One color palette for the machine, read by the programs that draw with it.
-# `nix-colors` and `stylix` cover the same ground, but each landed on the
-# wrong side of what I wanted: one does too little, the other reaches into
-# programs I would rather configure myself.
 {
   types,
   root,

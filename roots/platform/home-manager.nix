@@ -1,5 +1,4 @@
-# The way out of Home Manager is through it. A component writes a Home Manager
-# module here until it owns its files itself.
+# Home Manager, given the modules components write for a user.
 {
   types,
   root,

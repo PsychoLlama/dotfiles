@@ -1,10 +1,6 @@
 # Claude Code, rendered from what components state for it and for every agent.
-#
-# Replaces home-manager's `programs.claude-code`. We use almost none of it
-# and fight the rest: its plugin support wraps the binary (which breaks
-# Claude's CLI flag parsing outright), its `marketplaces` option overwrites
-# `settings.extraKnownMarketplaces` wholesale, and its `skills` rejects
-# derivations. What's left is a thin mapping onto `home.file`.
+# Written to `home.file` directly, not through home-manager's
+# `programs.claude-code`.
 {
   lib,
   types,
