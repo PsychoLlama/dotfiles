@@ -2,29 +2,18 @@
 {
   platform,
   root,
-  self,
   define,
   ...
 }:
 
 let
-  desktop = self;
   inherit (platform.programs) package;
   inherit (root) programs services system;
-  inherit (platform) home-manager;
 in
 
 {
-  main = define.component {
-    provides = [
-      (home-manager.module ({ pkgs, ... }: { home.packages = [ pkgs.signal-desktop ]; }))
-    ];
-  };
-
   unit = define.group {
     includes = [
-      desktop.main
-
       (map package [
         "acpi"
         "brightnessctl"
@@ -32,6 +21,7 @@ in
         "pamixer"
         "parted"
         "playerctl"
+        "signal-desktop"
         "slurp"
         "wireplumber"
         "wl-clipboard"

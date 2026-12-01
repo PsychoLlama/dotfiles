@@ -2,62 +2,41 @@
 {
   platform,
   root,
-  self,
   define,
   ...
 }:
 
 let
-  workstation = self;
   inherit (platform.programs) enable package;
   inherit (root) programs;
-  inherit (platform) home-manager;
 in
 
 {
-  main = define.component {
-    provides = [
-      (home-manager.module (
-        { pkgs, ... }:
-
-        {
-          home.packages = [
-            pkgs.binutils
-            pkgs.duf
-            pkgs.hexyl
-            pkgs.lsof
-            pkgs.onefetch
-            pkgs.rage
-            pkgs.tokei
-          ];
-
-          programs = {
-            nh.enable = true;
-            ripgrep.enable = true;
-          };
-        }
-      ))
-    ];
-  };
-
   unit = define.group {
     includes = [
-      workstation.main
-
       (map enable [
         "fzf"
         "jq"
+        "nh"
+        "ripgrep"
         "zoxide"
       ])
 
       (map package [
+        "binutils"
         "dive"
         "dix"
         "doggo"
+        "duf"
+        "hexyl"
+        "lsof"
         "miniserve"
         "nix-output-monitor"
+        "onefetch"
         "python3"
+        "rage"
         "termshark"
+        "tokei"
         "viddy"
         "whois"
       ])
