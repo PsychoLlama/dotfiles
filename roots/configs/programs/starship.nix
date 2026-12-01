@@ -1,14 +1,24 @@
-{ platform, define, ... }:
+{
+  platform,
+  self,
+  define,
+  ...
+}:
 
 let
   inherit (platform) home-manager programs;
 in
 
 {
-  unit = define.component {
-    provides = [
-      (programs.lib.enable "starship")
+  unit = define.group {
+    includes = [
+      (programs.enable "starship")
+      self.main
+    ];
+  };
 
+  main = define.component {
+    provides = [
       (home-manager.module (
         { lib, ... }:
 

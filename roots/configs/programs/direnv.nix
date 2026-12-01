@@ -2,6 +2,7 @@
   lib,
   nixpkgs,
   platform,
+  self,
   define,
   ...
 }:
@@ -12,22 +13,32 @@ let
 in
 
 {
-  unit = define.component {
+  unit = define.group {
+    includes = [
+      (programs.enable "direnv")
+      self.main
+    ];
+  };
+
+  main = define.component {
     uses = {
+      inherit (platform.pkgs) unstable;
       inherit (nixpkgs) pkgs;
       trusted-directories = user.trusted-directory;
     };
 
     provides =
-      { pkgs, trusted-directories }:
+      {
+        pkgs,
+        trusted-directories,
+        unstable,
+      }:
 
       let
-        direnv = lib.getExe pkgs.unstable.direnv;
+        direnv = lib.getExe unstable.direnv;
       in
 
       [
-        (programs.lib.enable "direnv")
-
         (home-manager.module (
           { config, ... }:
 

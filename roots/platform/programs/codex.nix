@@ -28,6 +28,7 @@ in
 
   unit = define.component {
     uses = {
+      inherit (root.pkgs) unstable;
       inherit (agents) context;
       skills = agents.rendered;
       settings = self.settings;
@@ -38,6 +39,7 @@ in
         context,
         skills,
         settings,
+        unstable,
       }:
       [
         (home-manager.module (
@@ -60,7 +62,7 @@ in
           in
 
           {
-            environment.systemPackages = [ pkgs.unstable.custom.codex-bin ];
+            environment.systemPackages = [ unstable.custom.codex-bin ];
 
             environment.etc."codex/config.toml".source = toml.generate "codex-config.toml" (
               programs.lib.merge (

@@ -6,26 +6,24 @@ in
 
 {
   unit = define.component {
-    provides = [
-      (home-manager.module (
-        { pkgs, ... }:
+    uses = { inherit (platform.pkgs) unstable; };
 
-        {
-          gtk = {
-            enable = true;
-            colorScheme = "dark";
-          };
+    provides = { unstable }: [
+      (home-manager.module ({
+        gtk = {
+          enable = true;
+          colorScheme = "dark";
+        };
 
-          home.pointerCursor = {
-            name = "Adwaita";
-            package = pkgs.unstable.adwaita-icon-theme;
-            size = 24;
-            gtk.enable = true;
-          };
+        home.pointerCursor = {
+          name = "Adwaita";
+          package = unstable.adwaita-icon-theme;
+          size = 24;
+          gtk.enable = true;
+        };
 
-          dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
-        }
-      ))
+        dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+      }))
     ];
   };
 }

@@ -1,6 +1,7 @@
 {
   platform,
   root,
+  self,
   define,
   ...
 }:
@@ -11,9 +12,15 @@ let
 in
 
 {
-  unit = define.component {
+  unit = define.group {
+    includes = [
+      (programs.enable "tmux")
+      self.main
+    ];
+  };
+
+  main = define.component {
     provides = [
-      (programs.lib.enable "tmux")
       (nushell.abbreviation { t = "tmux"; })
 
       (home-manager.module (

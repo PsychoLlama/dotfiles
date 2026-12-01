@@ -27,7 +27,14 @@ in
   # Part of the config, by section. Statements merge.
   settings = collection t.attrs;
 
-  unit = define.component {
+  unit = define.group {
+    includes = [
+      (programs.enable "git")
+      self.main
+    ];
+  };
+
+  main = define.component {
     uses = {
       inherit (user) identity;
       ignores = self.ignore;
@@ -41,8 +48,6 @@ in
         settings,
       }:
       [
-        (programs.lib.enable "git")
-
         (home-manager.module (
           { lib, ... }:
 

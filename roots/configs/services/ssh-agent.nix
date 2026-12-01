@@ -6,19 +6,20 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (home-manager.module (
         {
           config,
           lib,
-          pkgs,
           ...
         }:
 
         {
           services.ssh-agent = {
             enable = true;
-            package = pkgs.unstable.openssh;
+            package = unstable.openssh;
           };
         }
       ))

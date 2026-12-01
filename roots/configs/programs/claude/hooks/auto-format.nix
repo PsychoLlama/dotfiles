@@ -12,13 +12,16 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { pkgs }:
+      { pkgs, unstable }:
 
       let
-        jq = lib.getExe pkgs.unstable.jq;
+        jq = lib.getExe unstable.jq;
       in
 
       [

@@ -8,7 +8,7 @@
 }:
 
 let
-  inherit (platform.programs.lib) enable package;
+  inherit (platform.programs) enable package;
   inherit (root) programs;
   inherit (platform) home-manager;
 in
@@ -16,24 +16,6 @@ in
 {
   main = define.component {
     provides = [
-      (map enable [
-        "fzf"
-        "jq"
-        "zoxide"
-      ])
-
-      (map package [
-        "dive"
-        "dix"
-        "doggo"
-        "miniserve"
-        "nix-output-monitor"
-        "python3"
-        "termshark"
-        "viddy"
-        "whois"
-      ])
-
       (home-manager.module (
         { pkgs, ... }:
 
@@ -60,6 +42,25 @@ in
   unit = define.group {
     includes = [
       self.main
+
+      (map enable [
+        "fzf"
+        "jq"
+        "zoxide"
+      ])
+
+      (map package [
+        "dive"
+        "dix"
+        "doggo"
+        "miniserve"
+        "nix-output-monitor"
+        "python3"
+        "termshark"
+        "viddy"
+        "whois"
+      ])
+
       root.agents.unit
       root.neovim.unit
       programs.bat.unit

@@ -6,19 +6,20 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (home-manager.module (
         {
           config,
           lib,
-          pkgs,
           ...
         }:
 
         {
           programs.chromium = {
             enable = lib.mkDefault true;
-            package = lib.mkDefault pkgs.unstable.chromium;
+            package = lib.mkDefault unstable.chromium;
           };
         }
       ))

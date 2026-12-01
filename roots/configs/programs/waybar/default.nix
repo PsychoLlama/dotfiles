@@ -12,10 +12,11 @@ in
 {
   unit = define.component {
     uses = {
+      inherit (platform.pkgs) unstable;
       inherit (theme) palette;
     };
 
-    provides = { palette }: [
+    provides = { palette, unstable }: [
       (home-manager.module (
         {
           config,
@@ -99,7 +100,7 @@ in
         {
           programs.waybar = {
             enable = lib.mkDefault true;
-            package = lib.mkDefault pkgs.unstable.waybar;
+            package = lib.mkDefault unstable.waybar;
 
             style = ''
               ${gtk-css-color-defs}

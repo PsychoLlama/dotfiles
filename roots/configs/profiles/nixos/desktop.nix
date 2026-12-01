@@ -8,7 +8,7 @@
 }:
 
 let
-  inherit (platform.programs.lib) package;
+  inherit (platform.programs) package;
   inherit (root) programs services system;
   inherit (platform) home-manager;
 in
@@ -16,6 +16,14 @@ in
 {
   main = define.component {
     provides = [
+      (home-manager.module ({ pkgs, ... }: { home.packages = [ pkgs.signal-desktop ]; }))
+    ];
+  };
+
+  unit = define.group {
+    includes = [
+      self.main
+
       (map package [
         "acpi"
         "brightnessctl"
@@ -28,13 +36,6 @@ in
         "wl-clipboard"
       ])
 
-      (home-manager.module ({ pkgs, ... }: { home.packages = [ pkgs.signal-desktop ]; }))
-    ];
-  };
-
-  unit = define.group {
-    includes = [
-      self.main
       programs.bemoji.unit
       programs.chromium.unit
       programs.dictation.unit

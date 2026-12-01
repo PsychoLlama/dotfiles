@@ -1,5 +1,4 @@
 {
-  nixpkgs,
   platform,
   define,
   ...
@@ -11,13 +10,15 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { unstable }: [
       (neovim.server {
         name = "typescript";
         cmd = [
-          "${pkgs.unstable.typescript-language-server}/bin/typescript-language-server"
+          "${unstable.typescript-language-server}/bin/typescript-language-server"
           "--stdio"
         ];
         filetypes = [
@@ -33,8 +34,8 @@ in
         ];
       })
 
-      (neovim.tool pkgs.unstable.unzip)
-      (neovim.tool pkgs.unstable.yarn)
+      (neovim.tool unstable.unzip)
+      (neovim.tool unstable.yarn)
     ];
   };
 }

@@ -13,14 +13,14 @@ in
 {
   main = define.component {
     uses = {
+      inherit (platform.pkgs) unstable;
       inherit (user) identity;
     };
 
-    provides = { identity }: [
+    provides = { identity, unstable }: [
       (nixos.module (
         {
           config,
-          pkgs,
           ...
         }:
 
@@ -38,7 +38,7 @@ in
               repository = "rest:https://restic.selfhosted.city/workstation-${hostName}/";
               initialize = true;
               environmentFile = config.age.secrets.restic-env.path;
-              package = pkgs.unstable.restic;
+              package = unstable.restic;
 
               paths = [
                 homeDirectory

@@ -2,8 +2,10 @@
 # from other components has a file of its own here.
 {
   lib,
+  types,
   root,
   self,
+  define,
   ...
 }:
 
@@ -32,44 +34,43 @@ in
       else
         lib.last values
     );
-
-    /**
-      Installs a package from `pkgs.unstable`.
-
-      # Type
-
-      ```
-      package :: String -> Emission
-      ```
-    */
-    package =
-      name:
-      home-manager.module (
-        { pkgs, ... }:
-        {
-          home.packages = [ pkgs.unstable.${name} ];
-        }
-      );
-
-    /**
-      Installs a program from `pkgs.unstable` through its Home Manager module.
-
-      # Type
-
-      ```
-      enable :: String -> Emission
-      ```
-    */
-    enable =
-      name:
-      home-manager.module (
-        { lib, pkgs, ... }:
-        {
-          programs.${name} = {
-            enable = lib.mkDefault true;
-            package = lib.mkDefault pkgs.unstable.${name};
-          };
-        }
-      );
   };
+
+  /**
+    Installs a package from the unstable set.
+  */
+  package = define.component (name: {
+    type = types.str;
+    label = name;
+    uses = { inherit (root.pkgs) unstable; };
+
+    provides =
+      { unstable }:
+      [
+        (home-manager.module { home.packages = [ unstable.${name} ]; })
+      ];
+  });
+
+  /**
+    Installs a program from the unstable set through its Home Manager module.
+  */
+  enable = define.component (name: {
+    type = types.str;
+    label = name;
+    uses = { inherit (root.pkgs) unstable; };
+
+    provides =
+      { unstable }:
+      [
+        (home-manager.module (
+          { lib, ... }:
+          {
+            programs.${name} = {
+              enable = lib.mkDefault true;
+              package = lib.mkDefault unstable.${name};
+            };
+          }
+        ))
+      ];
+  });
 }

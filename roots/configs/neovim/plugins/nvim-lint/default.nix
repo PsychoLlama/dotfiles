@@ -1,5 +1,4 @@
 {
-  nixpkgs,
   platform,
   define,
   ...
@@ -11,20 +10,22 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { unstable }: [
       (neovim.plugin {
         name = "nvim-lint";
         config = ./config.lua;
         opts = {
           linters = {
-            eslint_d.cmd = "${pkgs.unstable.eslint_d}/bin/eslint_d";
-            shellcheck.cmd = "${pkgs.unstable.shellcheck}/bin/shellcheck";
+            eslint_d.cmd = "${unstable.eslint_d}/bin/eslint_d";
+            shellcheck.cmd = "${unstable.shellcheck}/bin/shellcheck";
 
             # Built-in vint config does not support stdin.
             vint = {
-              cmd = "${pkgs.unstable.vim-vint}/bin/vint";
+              cmd = "${unstable.vim-vint}/bin/vint";
               stdin = true;
               args = [
                 "--enable-neovim"

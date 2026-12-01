@@ -1,5 +1,4 @@
 {
-  nixpkgs,
   platform,
   define,
   ...
@@ -11,12 +10,14 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { unstable }: [
       (neovim.server {
         name = "clangd";
-        cmd = [ "${pkgs.unstable.clang-tools}/bin/clangd" ];
+        cmd = [ "${unstable.clang-tools}/bin/clangd" ];
         root_markers = [ "compile_commands.json" ];
         filetypes = [
           "c"

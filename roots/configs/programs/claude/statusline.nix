@@ -12,13 +12,16 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { pkgs }:
+      { pkgs, unstable }:
 
       let
-        nu = lib.getExe pkgs.unstable.nushell;
+        nu = lib.getExe unstable.nushell;
 
         # Own the shebang so we can pass `--stdin` (bind stdin to `$in`, required
         # because Claude Code's stdin is a socket) alongside `--no-config-file`.

@@ -6,12 +6,13 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (claude.plugin (
         {
           lib,
           config,
-          pkgs,
           ...
         }:
 
@@ -21,7 +22,7 @@ in
           description = "Nil (nix) Language Server for Claude Code.";
 
           lsp.nil = {
-            command = lib.getExe pkgs.unstable.nil;
+            command = lib.getExe unstable.nil;
             extensionToLanguage.".nix" = "nix";
           };
         }

@@ -6,19 +6,20 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (home-manager.module (
         {
           config,
           lib,
-          pkgs,
           ...
         }:
 
         {
           services.gammastep = {
             enable = true;
-            package = pkgs.unstable.gammastep;
+            package = unstable.gammastep;
             dawnTime = "6:30-7:00";
             duskTime = "21:30-22:00";
 

@@ -6,21 +6,19 @@ in
 
 {
   unit = define.component {
-    provides = [
-      (home-manager.module (
-        { pkgs, ... }:
+    uses = { inherit (platform.pkgs) unstable; };
 
-        {
-          home.packages = [
-            pkgs.unstable.bemoji
+    provides = { unstable }: [
+      (home-manager.module ({
+        home.packages = [
+          unstable.bemoji
 
-            # bemoji uses wtype to type the selected emoji into the focused window.
-            pkgs.unstable.wtype
-          ];
+          # bemoji uses wtype to type the selected emoji into the focused window.
+          unstable.wtype
+        ];
 
-          home.sessionVariables.BEMOJI_PICKER_CMD = "fuzzel -d";
-        }
-      ))
+        home.sessionVariables.BEMOJI_PICKER_CMD = "fuzzel -d";
+      }))
     ];
   };
 }

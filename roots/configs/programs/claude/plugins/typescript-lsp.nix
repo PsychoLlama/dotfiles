@@ -6,12 +6,13 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (claude.plugin (
         {
           lib,
           config,
-          pkgs,
           ...
         }:
 
@@ -21,7 +22,7 @@ in
           description = "TypeScript Language Server for Claude Code.";
 
           lsp.typescript = {
-            command = lib.getExe' pkgs.unstable.typescript-language-server "typescript-language-server";
+            command = lib.getExe' unstable.typescript-language-server "typescript-language-server";
             args = [ "--stdio" ];
             extensionToLanguage = {
               ".ts" = "typescript";

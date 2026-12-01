@@ -16,11 +16,14 @@ in
 
 {
   main = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { pkgs, unstable }: [
       (neovim.package (
-        if pkgs.stdenv.hostPlatform.isLinux then pkgs.unstable.custom.nvim-rs else pkgs.unstable.neovim
+        if pkgs.stdenv.hostPlatform.isLinux then unstable.custom.nvim-rs else unstable.neovim
       ))
 
       (neovim.config ''

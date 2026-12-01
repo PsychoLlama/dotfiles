@@ -7,14 +7,14 @@ in
 {
   unit = define.component {
     uses = {
+      inherit (platform.pkgs) unstable;
       inherit (theme) palette;
     };
 
-    provides = { palette }: [
+    provides = { palette, unstable }: [
       (home-manager.module (
         {
           lib,
-          pkgs,
           ...
         }:
 
@@ -25,7 +25,7 @@ in
         {
           programs.swaylock = {
             enable = lib.mkDefault true;
-            package = lib.mkDefault pkgs.unstable.swaylock;
+            package = lib.mkDefault unstable.swaylock;
 
             settings = {
               image = "attic/images/wallpapers/current";

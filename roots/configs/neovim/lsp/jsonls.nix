@@ -1,5 +1,4 @@
 {
-  nixpkgs,
   platform,
   define,
   ...
@@ -11,13 +10,15 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { unstable }: [
       (neovim.server {
         name = "jsonls";
         cmd = [
-          "${pkgs.unstable.vscode-langservers-extracted}/bin/vscode-json-language-server"
+          "${unstable.vscode-langservers-extracted}/bin/vscode-json-language-server"
           "--stdio"
         ];
         root_markers = [ ".git/" ];

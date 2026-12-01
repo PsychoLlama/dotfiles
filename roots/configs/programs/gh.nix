@@ -6,19 +6,20 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (home-manager.module (
         {
           config,
           lib,
-          pkgs,
           ...
         }:
 
         {
           programs.gh = {
             enable = lib.mkDefault true;
-            package = pkgs.unstable.gh;
+            package = unstable.gh;
 
             settings = {
               git_protocol = "ssh";

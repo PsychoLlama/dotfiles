@@ -2,7 +2,7 @@
 
 let
   inherit (platform) home-manager;
-  inherit (platform.nixpkgs) stable unstable;
+  inherit (platform.pkgs) stable unstable;
 in
 
 {

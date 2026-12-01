@@ -16,13 +16,16 @@ in
 
 {
   main = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { pkgs }:
+      { pkgs, unstable }:
 
       let
-        package = pkgs.unstable.git;
+        package = unstable.git;
 
         # Upstream git has no Linux fsmonitor daemon, so watching is
         # delegated to watchman (inotify/fanotify under the hood). Same

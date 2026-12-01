@@ -12,10 +12,13 @@ in
 
 {
   main = define.component {
-    uses = { inherit (root.system.sound-theme) player; };
+    uses = {
+      inherit (root.system.sound-theme) player;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { player }:
+      { player, unstable }:
       [
         (home-manager.module (
           { lib, pkgs, ... }:
@@ -37,11 +40,11 @@ in
           {
             services.dunst = {
               enable = true;
-              package = pkgs.unstable.dunst;
+              package = unstable.dunst;
 
               iconTheme = {
                 name = "AdwaitaLegacy";
-                package = pkgs.unstable.adwaita-icon-theme-legacy;
+                package = unstable.adwaita-icon-theme-legacy;
                 size = "32x32";
               };
 

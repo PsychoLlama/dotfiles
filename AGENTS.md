@@ -11,6 +11,7 @@ Nix configs for my workstations. Includes many custom features.
 - `roots/`: Config composed with `rhizome` (typed facts and collections shared between components). One `rhizome.load` root per directory, exported as `rhizome.roots.<name>`. A file reaches its own root as `root.<path>` and the earlier ones by name.
   - `platform/`: What makes configuration possible. Scopes, facts, collections and the components that render them. Holds no values I chose.
     - `host`, `user`, `nixos`, `home-manager`: The scopes, their instances and the module classes.
+    - `pkgs`: The stable and unstable package sets.
     - `programs/`: A program other components configure. `lib` installs the rest.
     - `agents/`: What every agent is told, and the skill renderer.
     - `neovim/`: Neovim, assembled from collections. An unopinionated nixvim alternative.

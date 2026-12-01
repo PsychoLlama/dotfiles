@@ -16,10 +16,13 @@ in
   */
   player = define.derived {
     scope = nixpkgs.scope;
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     value =
-      { pkgs }:
+      { pkgs, unstable }:
       pkgs.writeShellApplication {
         name = "play-sound";
         runtimeInputs = [
@@ -29,7 +32,7 @@ in
 
         text = ''
           pkill -x pw-play || true
-          pw-play "${pkgs.unstable.kdePackages.ocean-sound-theme}/share/sounds/ocean/stereo/$1.oga"
+          pw-play "${unstable.kdePackages.ocean-sound-theme}/share/sounds/ocean/stereo/$1.oga"
         '';
       };
   };

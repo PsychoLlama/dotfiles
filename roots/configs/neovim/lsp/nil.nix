@@ -1,5 +1,4 @@
 {
-  nixpkgs,
   platform,
   define,
   ...
@@ -11,12 +10,14 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { unstable }: [
       (neovim.server {
         name = "nil";
-        cmd = [ "${pkgs.unstable.nil}/bin/nil" ];
+        cmd = [ "${unstable.nil}/bin/nil" ];
         filetypes = [ "nix" ];
         root_markers = [ "flake.nix" ];
         settings.nil.nix.flake.autoArchive = true;

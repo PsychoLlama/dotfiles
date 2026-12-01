@@ -1,5 +1,4 @@
 {
-  nixpkgs,
   platform,
   define,
   ...
@@ -11,9 +10,11 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { unstable }: [
       (neovim.plugin {
         name = "conform-nvim";
         config = ./config.lua;
@@ -22,17 +23,17 @@ in
 
           formatters = {
             nixfmt = {
-              command = "${pkgs.unstable.nixfmt}/bin/nixfmt";
+              command = "${unstable.nixfmt}/bin/nixfmt";
               args = [ "--quiet" ];
             };
 
             prettier = {
-              command = "${pkgs.unstable.prettierd}/bin/prettierd";
+              command = "${unstable.prettierd}/bin/prettierd";
               args = [ "$FILENAME" ];
             };
 
             stylua = {
-              command = "${pkgs.unstable.stylua}/bin/stylua";
+              command = "${unstable.stylua}/bin/stylua";
               args = [
                 "--search-parent-directories"
                 "--allow-hidden"

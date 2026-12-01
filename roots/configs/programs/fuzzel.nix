@@ -7,14 +7,14 @@ in
 {
   unit = define.component {
     uses = {
+      inherit (platform.pkgs) unstable;
       inherit (theme) palette;
     };
 
-    provides = { palette }: [
+    provides = { palette, unstable }: [
       (home-manager.module (
         {
           lib,
-          pkgs,
           ...
         }:
 
@@ -30,7 +30,7 @@ in
         {
           programs.fuzzel = {
             enable = true;
-            package = pkgs.unstable.fuzzel;
+            package = unstable.fuzzel;
             settings = {
               main = {
                 horizontal-pad = 16;

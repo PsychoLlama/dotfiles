@@ -1,18 +1,28 @@
-{ platform, define, ... }:
+{
+  platform,
+  self,
+  define,
+  ...
+}:
 
 let
   inherit (platform) home-manager programs theme;
 in
 
 {
-  unit = define.component {
+  unit = define.group {
+    includes = [
+      (programs.enable "wezterm")
+      self.main
+    ];
+  };
+
+  main = define.component {
     uses = {
       inherit (theme) palette;
     };
 
     provides = { palette }: [
-      (programs.lib.enable "wezterm")
-
       (home-manager.module (
         {
           config,

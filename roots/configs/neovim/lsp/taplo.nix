@@ -1,5 +1,4 @@
 {
-  nixpkgs,
   platform,
   define,
   ...
@@ -11,13 +10,15 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { unstable }: [
       (neovim.server {
         name = "taplo";
         cmd = [
-          "${pkgs.unstable.taplo}/bin/taplo"
+          "${unstable.taplo}/bin/taplo"
           "lsp"
           "stdio"
         ];

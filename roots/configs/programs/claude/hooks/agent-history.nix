@@ -14,13 +14,16 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { pkgs }:
+      { pkgs, unstable }:
 
       let
-        nu = lib.getExe pkgs.unstable.nushell;
+        nu = lib.getExe unstable.nushell;
 
         # `--stdin` binds the hook payload to `$in`.
         command = pkgs.writeScript "agent-history" ''

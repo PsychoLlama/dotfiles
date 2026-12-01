@@ -12,10 +12,13 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { pkgs }:
+      { pkgs, unstable }:
       [
         (claude.hook {
           event = "PreToolUse";
@@ -24,7 +27,7 @@ in
           command = lib.getExe (
             pkgs.writeShellApplication {
               name = "block-env-files";
-              runtimeInputs = [ pkgs.unstable.jq ];
+              runtimeInputs = [ unstable.jq ];
               text = ''
                 file_path=$(jq -r '.tool_input.file_path // ""')
                 basename=$(basename "$file_path")

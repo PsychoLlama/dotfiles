@@ -5,26 +5,10 @@ let
   inherit (inputs.nixpkgs) lib;
 
   overlays = {
-    # Upgrade a number of packages to their bleeding edge versions.
-    unstable-packages = final: prev: {
-      # Provides `pkgs.unstable`.
-      unstable = import inputs.nixpkgs-unstable {
-        inherit (prev.stdenv.hostPlatform) system;
-        inherit (prev) config;
-
-        # Every overlay but this one, which would recurse forever.
-        overlays = [
-          overlays.custom-packages
-          overlays.custom-patches
-          overlays.vim-plugins
-        ];
-      };
-    };
-
     # Third-party packages built from source.
     custom-packages = final: prev: {
       # Custom packages live under their own namespace so they never shadow (or get
-      # shadowed by) upstream attributes on `pkgs.*`/`pkgs.unstable.*`.
+      # shadowed by) upstream attributes.
       custom = (prev.custom or { }) // {
         chrome-devtools-mcp = final.callPackage ./chrome-devtools-mcp { };
         claude-code-bin = final.callPackage ./claude-code { };

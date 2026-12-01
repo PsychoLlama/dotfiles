@@ -12,10 +12,13 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { pkgs }:
+      { pkgs, unstable }:
       [
         (claude.hook {
           event = "Notification";
@@ -25,7 +28,7 @@ in
             pkgs.writeShellApplication {
               name = "notify-permission-request";
               runtimeInputs = [
-                pkgs.unstable.jq
+                unstable.jq
                 pkgs.libnotify
               ];
               text = ''

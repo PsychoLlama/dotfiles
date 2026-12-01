@@ -11,10 +11,11 @@ in
 {
   unit = define.component {
     uses = {
+      inherit (platform.pkgs) unstable;
       inherit (theme) palette;
     };
 
-    provides = { palette }: [
+    provides = { palette, unstable }: [
       (nixos.module (
         { lib, ... }:
 
@@ -43,10 +44,10 @@ in
           swaylock = lib.getExe' config.programs.swaylock.package "swaylock";
           wezterm = lib.getExe' config.programs.wezterm.package "wezterm";
           fuzzel = lib.getExe' config.programs.fuzzel.package "fuzzel";
-          bemoji = lib.getExe' pkgs.unstable.bemoji "bemoji";
-          playerctl = lib.getExe' pkgs.unstable.playerctl "playerctl";
-          brightnessctl = lib.getExe' pkgs.unstable.brightnessctl "brightnessctl";
-          pamixer = lib.getExe' pkgs.unstable.pamixer "pamixer";
+          bemoji = lib.getExe' unstable.bemoji "bemoji";
+          playerctl = lib.getExe' unstable.playerctl "playerctl";
+          brightnessctl = lib.getExe' unstable.brightnessctl "brightnessctl";
+          pamixer = lib.getExe' unstable.pamixer "pamixer";
           waybar = lib.getExe' config.programs.waybar.package "waybar";
 
           # Aborting the region selection must not leave an empty file behind.
@@ -56,9 +57,9 @@ in
             runtimeInputs = [
               pkgs.coreutils
               pkgs.util-linux
-              pkgs.unstable.grim
-              pkgs.unstable.slurp
-              pkgs.unstable.wl-clipboard
+              unstable.grim
+              unstable.slurp
+              unstable.wl-clipboard
             ];
 
             text = ''

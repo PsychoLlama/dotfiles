@@ -15,7 +15,7 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 - `hosts` instantiate the scopes, state the facts, include profiles, and hold what only that machine wants.
 - Paths mirror: `configs.programs.git` configures `platform.programs.git`.
 - A config `unit` is a group of the platform `unit`, its own `main`, and any config it cannot work without. Including it is enough.
-- A program gets a platform module when other components configure it or it needs rendering. One that only needs installing is `programs.lib.enable "name"`, and its settings are a Home Manager module in `configs`.
+- A program gets a platform module when other components configure it or it needs rendering. One that only needs installing is `programs.enable "name"`, and its settings are a Home Manager module in `configs`.
 - Raw `home-manager.module` and `nixos.module` are fine in `configs` for a program's own options. Writing another program's options from one is the sign a collection is missing.
 
 ## House conventions
@@ -25,7 +25,7 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 - One value is a fact (`define.fact`, optionally with a `default`). Any number of values is a collection (`define.collection`, read as a list unless it has a `combine`). `allow-unread = true` lets either go unread.
 - A collection takes one value per statement. State it again for the next: `(git.ignore ".direnv")` then `(git.ignore ".envrc")`. What is keyed by name takes one attrset and merges in `combine`.
 - Text is given inline or as a file, typed `platform.text.vars.type`. The reader decides what a file means; callers never `readFile`.
-- A component that needs a package reads the set: `uses.pkgs = nixpkgs.pkgs`. Statements then hold packages directly and need not be functions of module arguments.
+- A component that needs a package reads a set: `uses = { inherit (platform.pkgs) stable unstable; }`. There is no `pkgs.unstable`. Statements then hold packages directly and need not be functions of module arguments.
 - A component that is a group names its own component `main`.
 - A file reaches its own definitions through `self`, never `rec`.
 - Bind what a file uses with `let inherit`: `(git.ignore …)`, not `(platform.programs.git.ignore …)`.
@@ -37,13 +37,14 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 ## Platform
 
 - `nixos.module`, `home-manager.module`: a module for that class. Components write to them; the host and user instances hand them over. A NixOS module stated where no NixOS host reads it fails as unread, on purpose.
-- `programs.lib.enable "name"` installs through a Home Manager module that exists upstream. `programs.lib.package "name"` installs a bare package. Both from `pkgs.unstable`. `programs.lib.merge` merges settings stated in parts.
+- `programs.enable "name"` installs through a Home Manager module that exists upstream. `programs.package "name"` installs a bare package. Both are components that read `pkgs.unstable`, so they go in `includes`, never `provides`. `programs.lib.merge` merges settings stated in parts.
 - `user.identity`, `theme.palette`: facts. `user.trusted-directory`: a collection. There is no `host` module argument.
 - `programs.git`: `ignore`, `settings`.
 - `programs.nushell`: `abbreviation`, `config`, `env`, `library`, `hooks.pre-prompt`.
 - `agents`: `context` (a section of memory), `rule` and `command` (by name), `skill`. For every agent. `agents.rendered "claude"` is the skills rendered for one.
 - `programs.claude`: `settings`, `hook`, `keybinding`, `plugin`. `plugin` may be a function of the Home Manager module's arguments. `programs.codex`: `settings`.
 - `secrets.unit` imports agenix. A component declares a secret through `age.secrets` in its own module.
+- `pkgs.stable` is `nixpkgs.pkgs`. `pkgs.unstable` is `nixpkgs-unstable` with the same config and overlays. Both derived, one per package set.
 - `package-set.unit` applies every `flake.overlay` to one set. It sits beside the hosts, never inside one.
 - `nixpkgs.config.allow-unfree-packages` is stated by the component that installs the package.
 - `flake.inputs` is the flake's inputs as a fact: the flake that built the machine. `inputs` as a file argument is this flake's, fixed at load.

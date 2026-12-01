@@ -13,19 +13,22 @@ in
 
 {
   main = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { pkgs }:
+      { pkgs, unstable }:
 
       let
         # `writers.writeNuBin` bakes in `pkgs.nushell`, but nushell is installed
-        # from `pkgs.unstable`, so the default writer drags a second nushell
+        # from the unstable set, so the default writer drags a second nushell
         # (~57MB) into the closure. Rebuild the writer over that interpreter.
         writeNuBin =
           name:
           pkgs.writers.makeScriptWriter {
-            interpreter = "${lib.getExe pkgs.unstable.nushell} --no-config-file";
+            interpreter = "${lib.getExe unstable.nushell} --no-config-file";
           } "/bin/${name}";
 
         localInstructionsHook = pkgs.callPackage ./hooks/_local-instructions.nix {
@@ -33,7 +36,7 @@ in
         };
 
         autoFormatHook = pkgs.callPackage ./hooks/_auto-format.nix {
-          nushell = pkgs.unstable.nushell;
+          nushell = unstable.nushell;
         };
 
         # A matcher group that runs one command hook.

@@ -13,13 +13,16 @@ in
 
 {
   main = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) unstable;
+    };
 
     provides =
-      { pkgs }:
+      { pkgs, unstable }:
 
       let
-        zoxide = pkgs.runCommand "zoxide-init" { buildInputs = [ pkgs.unstable.zoxide ]; } ''
+        zoxide = pkgs.runCommand "zoxide-init" { buildInputs = [ unstable.zoxide ]; } ''
           zoxide init nushell > "$out"
         '';
       in

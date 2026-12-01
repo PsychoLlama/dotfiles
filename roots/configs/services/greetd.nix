@@ -6,12 +6,13 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (nixos.module (
         {
           config,
           lib,
-          pkgs,
           ...
         }:
 
@@ -20,7 +21,7 @@ in
             enable = true;
             settings.default_session = {
               user = "greeter";
-              command = "${lib.makeBinPath [ pkgs.unstable.tuigreet ]}/tuigreet --asterisks -trc sway";
+              command = "${lib.makeBinPath [ unstable.tuigreet ]}/tuigreet --asterisks -trc sway";
             };
           };
 

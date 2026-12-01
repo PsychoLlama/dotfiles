@@ -78,6 +78,7 @@ in
 
   unit = define.component {
     uses = {
+      inherit (root.pkgs) unstable;
       inherit (agents) context;
       rules = agents.rule;
       commands = agents.command;
@@ -100,6 +101,7 @@ in
         hooks,
         keybindings,
         plugins,
+        unstable,
       }:
       [
         (home-manager.module (
@@ -192,7 +194,7 @@ in
 
           {
             # Deliberately unwrapped. Wrapping `claude` breaks its CLI flag parsing.
-            home.packages = [ pkgs.unstable.custom.claude-code-bin ];
+            home.packages = [ unstable.custom.claude-code-bin ];
 
             home.file = lib.mkMerge [
               {

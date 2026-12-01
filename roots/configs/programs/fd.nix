@@ -1,14 +1,24 @@
-{ platform, define, ... }:
+{
+  platform,
+  self,
+  define,
+  ...
+}:
 
 let
   inherit (platform) home-manager programs;
 in
 
 {
-  unit = define.component {
-    provides = [
-      (programs.lib.enable "fd")
+  unit = define.group {
+    includes = [
+      (programs.enable "fd")
+      self.main
+    ];
+  };
 
+  main = define.component {
+    provides = [
       (home-manager.module ({
         # `.git/` isn't covered by any .gitignore (git special-cases it), so
         # `fd --hidden` would otherwise descend the entire internal object tree.

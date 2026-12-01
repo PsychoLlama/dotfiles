@@ -27,6 +27,7 @@ let
   build =
     {
       pkgs,
+      unstable,
       neovim,
       plugins,
       servers,
@@ -50,8 +51,7 @@ let
         plugin:
         plugin
         // {
-          package =
-            if plugin.package == null then pkgs.unstable.vimPlugins.${plugin.name} else plugin.package;
+          package = if plugin.package == null then unstable.vimPlugins.${plugin.name} else plugin.package;
         }
       ) (lib.sortOn (plugin: plugin.name) plugins);
 
@@ -115,12 +115,12 @@ let
       };
 
       # This is the generated `&packpath` directory for all plugins.
-      packdir = pkgs.unstable.vimUtils.packDir {
+      packdir = unstable.vimUtils.packDir {
         managed-by-nix = {
           start = [
             # Core framework, automatically loaded. Provides package loading and
             # language server support.
-            (pkgs.unstable.vimUtils.buildVimPlugin {
+            (unstable.vimUtils.buildVimPlugin {
               pname = "neovim-core";
               version = "latest";
               src = runtime;
@@ -133,7 +133,7 @@ let
       };
     in
 
-    (if neovim == null then pkgs.unstable.neovim else neovim).override {
+    (if neovim == null then unstable.neovim else neovim).override {
       withNodeJs = lib.any (plugin: plugin.nodejs) plugins;
 
       extraMakeWrapperArgs = lib.concatStringsSep " " [
@@ -176,7 +176,7 @@ in
     ];
   };
 
-  # The editor itself. Defaults to `pkgs.unstable.neovim`.
+  # The editor itself. Defaults to the unstable `neovim`.
   package = define.fact {
     scope = self.scope;
     type = t.either t.path t.null;
@@ -240,6 +240,7 @@ in
 
     uses = {
       inherit (nixpkgs) pkgs;
+      inherit (root.pkgs) unstable;
       neovim = self.package;
       plugins = self.plugin;
       servers = self.server;

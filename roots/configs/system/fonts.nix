@@ -6,7 +6,9 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (nixos.module (
         { lib, pkgs, ... }:
 
@@ -21,17 +23,13 @@ in
         }
       ))
 
-      (home-manager.module (
-        { pkgs, ... }:
+      (home-manager.module ({
+        fonts.fontconfig.enable = true;
 
-        {
-          fonts.fontconfig.enable = true;
-
-          home.packages = [
-            pkgs.unstable.nerd-fonts.fira-code
-          ];
-        }
-      ))
+        home.packages = [
+          unstable.nerd-fonts.fira-code
+        ];
+      }))
     ];
   };
 }

@@ -6,12 +6,14 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (claude.plugin (
         { lib, pkgs, ... }:
 
         let
-          luals = pkgs.unstable.lua-language-server;
+          luals = unstable.lua-language-server;
 
           # Prints Neovim's runtime path to stdout, then exits (nvim's `-l` runs a script
           # and quits on its own). `io.write` keeps stdout clean; `print` would route

@@ -1,14 +1,24 @@
-{ platform, define, ... }:
+{
+  platform,
+  self,
+  define,
+  ...
+}:
 
 let
   inherit (platform) home-manager programs;
 in
 
 {
-  unit = define.component {
-    provides = [
-      (programs.lib.enable "firefox")
+  unit = define.group {
+    includes = [
+      (programs.enable "firefox")
+      self.main
+    ];
+  };
 
+  main = define.component {
+    provides = [
       (home-manager.module (
         { config, ... }:
 

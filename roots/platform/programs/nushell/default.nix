@@ -42,7 +42,14 @@ in
   # A directory of modules, importable by name: `use <module>`.
   library = collection t.path;
 
-  unit = define.component {
+  unit = define.group {
+    includes = [
+      (programs.enable "nushell")
+      self.main
+    ];
+  };
+
+  main = define.component {
     uses = {
       abbreviations = self.abbreviation;
       config = self.config;
@@ -60,8 +67,6 @@ in
         pre-prompt,
       }:
       [
-        (programs.lib.enable "nushell")
-
         (home-manager.module (
           args@{ lib, ... }:
 

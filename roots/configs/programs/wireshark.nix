@@ -6,17 +6,15 @@ in
 
 {
   unit = define.component {
-    provides = [
-      (nixos.module (
-        { pkgs, ... }:
+    uses = { inherit (platform.pkgs) unstable; };
 
-        {
-          programs.wireshark = {
-            enable = true;
-            package = pkgs.unstable.wireshark;
-          };
-        }
-      ))
+    provides = { unstable }: [
+      (nixos.module ({
+        programs.wireshark = {
+          enable = true;
+          package = unstable.wireshark;
+        };
+      }))
     ];
   };
 }

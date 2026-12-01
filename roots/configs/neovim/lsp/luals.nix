@@ -1,5 +1,4 @@
 {
-  nixpkgs,
   platform,
   define,
   ...
@@ -11,12 +10,14 @@ in
 
 {
   unit = define.component {
-    uses = { inherit (nixpkgs) pkgs; };
+    uses = {
+      inherit (platform.pkgs) unstable;
+    };
 
-    provides = { pkgs }: [
+    provides = { unstable }: [
       (neovim.server {
         name = "luals";
-        cmd = [ "${pkgs.unstable.lua-language-server}/bin/lua-language-server" ];
+        cmd = [ "${unstable.lua-language-server}/bin/lua-language-server" ];
         filetypes = [ "lua" ];
         root_markers = [
           ".git/"

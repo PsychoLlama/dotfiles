@@ -6,7 +6,9 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (platform.pkgs) unstable; };
+
+    provides = { unstable }: [
       (home-manager.module (
         { lib, pkgs, ... }:
 
@@ -35,7 +37,7 @@ in
         {
           programs.carapace = {
             enable = lib.mkDefault true;
-            package = lib.mkDefault (withBridgeBash pkgs.unstable.carapace);
+            package = lib.mkDefault (withBridgeBash unstable.carapace);
           };
 
           # Fall back to bash completions for commands carapace has no native spec for.
