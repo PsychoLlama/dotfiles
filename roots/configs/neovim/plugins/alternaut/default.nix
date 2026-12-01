@@ -1,10 +1,4 @@
-{
-  nixpkgs,
-  flake,
-  platform,
-  define,
-  ...
-}:
+{ platform, define, ... }:
 
 let
   inherit (platform) neovim;
@@ -12,15 +6,9 @@ in
 
 {
   unit = define.component {
-    uses = {
-      inherit (flake) inputs;
-      inherit (nixpkgs) system;
-    };
-
-    provides = { inputs, system }: [
+    provides = [
       (neovim.plugin {
         name = "alternaut-nvim";
-        package = inputs.alternaut-nvim.packages.${system}.default;
         config = ./config.lua;
         opts = {
           modes = {

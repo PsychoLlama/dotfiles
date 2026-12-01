@@ -47,7 +47,7 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 - `pkgs.stable` is `nixpkgs.pkgs`. `pkgs.unstable` is `nixpkgs-unstable` imported with `nixpkgs.options`, so it matches the stable set. Both derived, one per package set.
 - `pkgs.custom` is what `pkgs/` builds, against the unstable set: `custom.claude-code-bin`. Package building stays in `pkgs/`, never beside a module.
 - No overlays. A patch is an `overrideAttrs` where the package is used.
-- A plugin that is not in `vimPlugins` states its `package`: from its flake's `packages`, or from `custom`.
+- `pkgs.vim-plugins` is the unstable `vimPlugins` plus mine, each built with `callPackage` against that one set. Never a plugin flake's `packages`: that evaluates a nixpkgs of its own.
 - `package-set.unit` states what every set allows. It sits beside the hosts, never inside one.
 - `nixpkgs.config.allow-unfree-packages` is stated by the component that installs the package.
 - `flake.inputs` is the flake's inputs as a fact: the flake that built the machine. `inputs` as a file argument is this flake's, fixed at load.

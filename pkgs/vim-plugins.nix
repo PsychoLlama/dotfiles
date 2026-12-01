@@ -1,0 +1,22 @@
+# `vimPlugins`, with my own added. Each is built against the set given.
+inputs: pkgs:
+
+let
+  # A plugin with a flake of its own.
+  external =
+    input:
+    pkgs.callPackage "${input}/package.nix" {
+      version = input.shortRev or "latest";
+    };
+in
+
+pkgs.vimPlugins
+// {
+  alternaut-nvim = external inputs.alternaut-nvim;
+  deja-view-nvim = external inputs.deja-view-nvim;
+  dotfiles-nvim = pkgs.callPackage ./dotfiles.nvim { };
+  gutenberg-nvim = external inputs.gutenberg-nvim;
+  navitron-nvim = external inputs.navitron-nvim;
+  note-nvim = pkgs.callPackage ./note.nvim { };
+  teleport-vim = external inputs.teleport-vim;
+}

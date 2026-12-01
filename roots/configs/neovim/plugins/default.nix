@@ -1,7 +1,6 @@
 # Every plugin. One with settings of its own gets a directory beside this.
 {
   nixpkgs,
-  flake,
   platform,
   root,
   self,
@@ -19,43 +18,22 @@ in
 {
   main = define.component {
     uses = {
-      inherit (flake) inputs;
-      inherit (nixpkgs) pkgs system;
-      inherit (platform.pkgs) custom unstable;
+      inherit (nixpkgs) pkgs;
+      inherit (platform.pkgs) vim-plugins;
     };
 
     provides =
-      {
-        custom,
-        inputs,
-        pkgs,
-        system,
-        unstable,
-      }:
-
-      let
-        # A plugin of mine, from its own flake.
-        mine =
-          name: config:
-          neovim.plugin {
-            inherit name config;
-            package = inputs.${name}.packages.${system}.default;
-          };
-      in
-
+      { pkgs, vim-plugins }:
       [
         (plugin "cmp-buffer" null)
         (plugin "cmp-cmdline" null)
         (plugin "cmp-nvim-lsp" null)
         (plugin "cmp-path" null)
-        (mine "deja-view-nvim" null)
-        (neovim.plugin {
-          name = "dotfiles-nvim";
-          package = custom.dotfiles-nvim;
-        })
+        (plugin "deja-view-nvim" null)
+        (plugin "dotfiles-nvim" null)
         (plugin "fzf-vim" null)
         (plugin "gitlinker-nvim" ./gitlinker.lua)
-        (mine "gutenberg-nvim" ./gutenberg.lua)
+        (plugin "gutenberg-nvim" ./gutenberg.lua)
 
         # Defer gitsigns until a buffer is read (~18ms saved)
         (neovim.plugin {
@@ -75,13 +53,12 @@ in
           nodejs = true;
         })
 
-        (mine "navitron-nvim" ./navitron.lua)
+        (plugin "navitron-nvim" ./navitron.lua)
 
         # Configured through `opts`; its config forwards them to
         # `require('note').setup`.
         (neovim.plugin {
           name = "note-nvim";
-          package = custom.note-nvim;
           config = ./note.lua;
           opts.path = "~/attic/slip-box";
         })
@@ -94,7 +71,7 @@ in
         # grammar-less copy installed separately.
         (neovim.plugin {
           name = "nvim-treesitter";
-          package = unstable.vimPlugins.nvim-treesitter.withAllGrammars;
+          package = vim-plugins.nvim-treesitter.withAllGrammars;
         })
 
         # Nixpkgs tracks frozen master branch; main branch has nvim-treesitter compat fixes
@@ -102,7 +79,7 @@ in
           name = "nvim-treesitter-textobjects";
           config = ./nvim-treesitter-textobjects.lua;
 
-          package = unstable.vimPlugins.nvim-treesitter-textobjects.overrideAttrs {
+          package = vim-plugins.nvim-treesitter-textobjects.overrideAttrs {
             doCheck = false;
             version = "0-unstable-2026-01-02";
             src = pkgs.fetchFromGitHub {
@@ -115,7 +92,7 @@ in
         })
 
         (plugin "onedarkpro-nvim" ./onedarkpro.lua)
-        (mine "teleport-vim" ./teleport.lua)
+        (plugin "teleport-vim" ./teleport.lua)
         (plugin "telescope-fzf-native-nvim" ./telescope-fzf-native.lua)
         (plugin "telescope-nvim" ./telescope.lua)
 
