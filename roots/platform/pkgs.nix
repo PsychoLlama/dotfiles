@@ -28,8 +28,8 @@
   # What `pkgs/` builds, against the unstable set.
   custom = define.derived {
     scope = nixpkgs.scope;
-    uses = { inherit (self) unstable; };
-    value = { unstable }: import ../../pkgs { pkgs = unstable; };
+    uses.pkgs = self.unstable;
+    value = import ../../pkgs;
   };
 
   # The unstable `vimPlugins`, with my own added.
@@ -38,14 +38,9 @@
 
     uses = {
       inherit (flake) inputs;
-      inherit (self) unstable;
+      pkgs = self.unstable;
     };
 
-    value =
-      { inputs, unstable }:
-      import ../../pkgs/vim-plugins.nix {
-        inherit inputs;
-        pkgs = unstable;
-      };
+    value = import ../../pkgs/vim-plugins.nix;
   };
 }
