@@ -7,6 +7,7 @@
 }:
 
 let
+  sound-theme = self;
   inherit (platform) home-manager;
 in
 
@@ -38,7 +39,7 @@ in
   };
 
   unit = define.component {
-    uses = { inherit (self) player; };
+    uses = { inherit (sound-theme) player; };
 
     provides =
       { player }:

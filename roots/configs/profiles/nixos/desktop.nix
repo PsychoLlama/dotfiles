@@ -8,6 +8,7 @@
 }:
 
 let
+  desktop = self;
   inherit (platform.programs) package;
   inherit (root) programs services system;
   inherit (platform) home-manager;
@@ -22,7 +23,7 @@ in
 
   unit = define.group {
     includes = [
-      self.main
+      desktop.main
 
       (map package [
         "acpi"

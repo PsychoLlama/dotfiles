@@ -9,13 +9,14 @@
 }:
 
 let
+  host = self;
   t = types;
   inherit (root) nixos;
 
   fact =
     type:
     define.fact {
-      scope = self.scope;
+      scope = host.scope;
       inherit type;
       allow-unread = true;
     };
@@ -26,13 +27,13 @@ in
 
   name = fact t.str;
 
-  instance = self.scope.instance (input: {
+  instance = host.scope.instance (input: {
     label = input.name;
 
-    type.name = self.name.type;
+    type.name = host.name.type;
 
     includes = [
-      (self.name input.name)
+      (host.name input.name)
 
       (nixos.module { networking.hostName = input.name; })
       nixos.unit

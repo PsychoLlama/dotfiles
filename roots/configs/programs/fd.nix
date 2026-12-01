@@ -6,6 +6,7 @@
 }:
 
 let
+  fd = self;
   inherit (platform) home-manager programs;
 in
 
@@ -13,7 +14,7 @@ in
   unit = define.group {
     includes = [
       (programs.enable "fd")
-      self.main
+      fd.main
     ];
   };
 

@@ -9,6 +9,7 @@
 }:
 
 let
+  ava = self;
   inherit (platform)
     home-manager
     host
@@ -117,7 +118,7 @@ in
   vars.system = "x86_64-linux";
 
   unit = host.instance { name = "ava"; } [
-    self.hardware
+    ava.hardware
     (theme.palette configs.palettes.vars.one-dark)
 
     (user.instance
@@ -127,7 +128,7 @@ in
         email = "JesseTheGibson@gmail.com";
       }
       [
-        self.account
+        ava.account
 
         (map user.trusted-directory [
           "~/projects/psychollama"

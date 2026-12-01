@@ -8,6 +8,7 @@
 }:
 
 let
+  user = self;
   t = types;
   inherit (root) home-manager host;
 in
@@ -18,7 +19,7 @@ in
   # Who they are, for anything that addresses or attributes them: the login,
   # git, group membership.
   identity = define.fact {
-    scope = self.scope;
+    scope = user.scope;
     allow-unread = true;
 
     type = {
@@ -33,17 +34,17 @@ in
   # granted filesystem access, all without prompting. `~`-relative; readers
   # that need absolute paths expand it.
   trusted-directory = define.collection {
-    scope = self.scope;
+    scope = user.scope;
     type = t.str;
     allow-unread = true;
   };
 
-  instance = self.scope.instance (input: {
+  instance = user.scope.instance (input: {
     label = input.username;
-    type = self.identity.type;
+    type = user.identity.type;
 
     includes = [
-      (self.identity input)
+      (user.identity input)
       home-manager.unit
     ];
   });

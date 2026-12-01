@@ -8,6 +8,7 @@
 }:
 
 let
+  codex = self;
   t = types;
   inherit (root)
     agents
@@ -31,7 +32,7 @@ in
       inherit (root.pkgs) custom;
       inherit (agents) context;
       skills = agents.rendered;
-      settings = self.settings;
+      settings = codex.settings;
     };
 
     provides =

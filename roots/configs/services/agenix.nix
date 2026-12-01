@@ -6,6 +6,7 @@
 }:
 
 let
+  agenix = self;
   inherit (platform) nixos secrets;
 in
 
@@ -50,7 +51,7 @@ in
   unit = define.group {
     includes = [
       secrets.unit
-      self.main
+      agenix.main
     ];
   };
 }

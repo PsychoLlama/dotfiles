@@ -6,6 +6,7 @@
 }:
 
 let
+  swayidle = self;
   inherit (platform) home-manager;
 in
 
@@ -31,7 +32,7 @@ in
 
         {
           systemd.user.services.swayidle.Unit.ConditionPathExists =
-            "!${self.lib.disabled-flag config.home.username}";
+            "!${swayidle.lib.disabled-flag config.home.username}";
 
           services.swayidle = {
             enable = true;

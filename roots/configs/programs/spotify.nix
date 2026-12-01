@@ -7,6 +7,7 @@
 }:
 
 let
+  spotify = self;
   inherit (platform) programs;
 in
 
@@ -14,7 +15,7 @@ in
   unit = define.group {
     includes = [
       (programs.package "spotify")
-      self.main
+      spotify.main
     ];
   };
 

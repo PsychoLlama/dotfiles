@@ -7,6 +7,7 @@
 }:
 
 let
+  restic = self;
   inherit (platform) nixos user;
 in
 
@@ -90,7 +91,7 @@ in
     includes = [
       # Its credentials are a secret.
       root.services.agenix.unit
-      self.main
+      restic.main
     ];
   };
 }

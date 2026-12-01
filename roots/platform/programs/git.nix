@@ -8,6 +8,7 @@
 }:
 
 let
+  git = self;
   t = types;
   inherit (root) home-manager programs user;
 
@@ -30,15 +31,15 @@ in
   unit = define.group {
     includes = [
       (programs.enable "git")
-      self.main
+      git.main
     ];
   };
 
   main = define.component {
     uses = {
       inherit (user) identity;
-      ignores = self.ignore;
-      settings = self.settings;
+      ignores = git.ignore;
+      settings = git.settings;
     };
 
     provides =

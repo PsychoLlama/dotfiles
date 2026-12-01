@@ -7,6 +7,7 @@
 }:
 
 let
+  dunst = self;
   inherit (platform) home-manager;
 in
 
@@ -95,7 +96,7 @@ in
 
   unit = define.group {
     includes = [
-      self.main
+      dunst.main
       root.system.sound-theme.unit
     ];
   };

@@ -8,6 +8,7 @@
 }:
 
 let
+  workstation = self;
   inherit (platform.programs) enable package;
   inherit (root) programs;
   inherit (platform) home-manager;
@@ -41,7 +42,7 @@ in
 
   unit = define.group {
     includes = [
-      self.main
+      workstation.main
 
       (map enable [
         "fzf"

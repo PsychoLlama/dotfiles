@@ -8,6 +8,7 @@
 }:
 
 let
+  nushell = self;
   t = types;
   inherit (root)
     home-manager
@@ -45,16 +46,16 @@ in
   unit = define.group {
     includes = [
       (programs.enable "nushell")
-      self.main
+      nushell.main
     ];
   };
 
   main = define.component {
     uses = {
-      abbreviations = self.abbreviation;
-      config = self.config;
-      env = self.env;
-      libraries = self.library;
+      abbreviations = nushell.abbreviation;
+      config = nushell.config;
+      env = nushell.env;
+      libraries = nushell.library;
       pre-prompt = hooks.pre-prompt;
     };
 

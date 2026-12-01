@@ -10,6 +10,7 @@
 }:
 
 let
+  nixos = self;
   t = types;
   inherit (root) host;
 in
@@ -19,7 +20,7 @@ in
   module = define.collection {
     scope = host.scope;
     type = t.module;
-    combine = map self.lib.locate;
+    combine = map nixos.lib.locate;
   };
 
   lib = {
@@ -46,7 +47,7 @@ in
       inherit (host) name;
       inherit (nixpkgs) system;
       inherit (nixpkgs) pkgs;
-      modules = self.module;
+      modules = nixos.module;
     };
 
     provides =

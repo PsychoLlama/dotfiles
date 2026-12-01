@@ -11,6 +11,7 @@
 }:
 
 let
+  agents = self;
   t = types;
   inherit (root) text user;
 
@@ -95,7 +96,7 @@ in
 
     uses = {
       inherit (nixpkgs) pkgs;
-      skills = self.skill;
+      skills = agents.skill;
     };
 
     value =

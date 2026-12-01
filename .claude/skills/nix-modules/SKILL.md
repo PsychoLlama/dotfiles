@@ -27,7 +27,7 @@ description: Use when reading or writing Nix config in this repo — modules, pr
 - Text is given inline or as a file, typed `platform.text.vars.type`. The reader decides what a file means; callers never `readFile`.
 - A component that needs a package reads a set: `uses = { inherit (platform.pkgs) stable unstable; }`. There is no `pkgs.unstable`. Statements then hold packages directly and need not be functions of module arguments.
 - A component that is a group names its own component `main`.
-- A file reaches its own definitions through `self`, never `rec`.
+- A module reaches its own definitions through `self`, never `rec`, aliased to the name others see: `let git = self;`. It keeps plain `self` when that name is already bound, as in a config module that binds the platform module it configures.
 - Bind what a file uses with `let inherit`: `(git.ignore …)`, not `(platform.programs.git.ignore …)`.
 - Nest definitions when it says what they are: `nushell.hooks.pre-prompt`. A file is flat, so nesting is a directory.
 - No NixOS or Home Manager `options`. A component's settings are its input, a fact or a collection.

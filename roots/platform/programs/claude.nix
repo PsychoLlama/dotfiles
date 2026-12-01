@@ -15,6 +15,7 @@
 }:
 
 let
+  claude = self;
   t = types;
   inherit (root)
     agents
@@ -84,10 +85,10 @@ in
       commands = agents.command;
       skills = agents.rendered;
       trusted-directories = user.trusted-directory;
-      settings = self.settings;
-      hooks = self.hook;
-      keybindings = self.keybinding;
-      plugins = self.plugin;
+      settings = claude.settings;
+      hooks = claude.hook;
+      keybindings = claude.keybinding;
+      plugins = claude.plugin;
     };
 
     provides =
