@@ -10,6 +10,7 @@
 }:
 
 let
+  t = types;
   inherit (root) home-manager;
 in
 
@@ -40,7 +41,7 @@ in
     Installs a package from the unstable set.
   */
   package = define.component (name: {
-    type = types.str;
+    type = t.str;
     label = name;
     uses = { inherit (root.pkgs) unstable; };
 
@@ -55,7 +56,7 @@ in
     Installs a program from the unstable set through its Home Manager module.
   */
   enable = define.component (name: {
-    type = types.str;
+    type = t.str;
     label = name;
     uses = { inherit (root.pkgs) unstable; };
 

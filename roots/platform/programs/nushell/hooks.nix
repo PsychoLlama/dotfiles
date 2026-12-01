@@ -7,6 +7,7 @@
 }:
 
 let
+  t = types;
   inherit (root) user;
 in
 
@@ -14,7 +15,7 @@ in
   # Before each prompt is drawn.
   pre-prompt = define.collection {
     scope = user.scope;
-    type = types.str;
+    type = t.str;
     allow-unread = true;
   };
 }

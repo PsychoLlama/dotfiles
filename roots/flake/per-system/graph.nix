@@ -11,6 +11,8 @@
 }:
 
 let
+  t = types;
+
   # The name without what is the same everywhere. `hosts:ava.unit[ava]` is
   # `ava[ava]`, and `configs:services.ntfy.unit` is `services.ntfy`. What is
   # loaded from another root leads with its name: `platform:host[ava]`,
@@ -47,7 +49,7 @@ in
 {
   # The routes of the tree this is evaluated in. Whoever calls `eval`
   # states its own result.
-  routes = define.fact { type = types.list types.attrs; };
+  routes = define.fact { type = t.list t.attrs; };
 
   unit = define.component {
     uses = {

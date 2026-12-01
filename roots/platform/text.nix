@@ -2,8 +2,12 @@
 # file means to it: sourced, linked, or read.
 { lib, types, ... }:
 
+let
+  t = types;
+in
+
 {
-  vars.type = types.either types.path types.str;
+  vars.type = t.either t.path t.str;
 
   lib = {
     /**
