@@ -1,11 +1,20 @@
-- Use `nix eval` and `nix build` to experiment with your changes.
-- New files are not discoverable by Nix until you `git add` them.
-- Prefer `lib` functions over `builtins` when both exist (e.g. `lib.map` over `builtins.map`).
-- Don't guess hostnames or other configuration names. Use `nix flake show` or `nix repl` to discover them.
-- If you delegate Nix-related work to a subagent, always instruct it to invoke the `using-nix` skill so it has the same context you do.
-- NEVER run `find`, `fd`, `glob`, `grep`, or any broad search against `/nix/store`. It's huge. It will cripple the machine. Instead, resolve store paths first.
+# General
 
-## Inspecting
+- Use `nix eval` or `nix build` to experiment with your changes.
+- New files are not discoverable by Nix until you `git add` them.
+- NEVER run `find`, `fd`, `glob`, `grep`, or any broad search against `/nix/store`. It will cripple the machine. Learn the store path instead.
+
+# Conventions
+
+- Always prefer `lib` over `builtins`.
+- Clear and boring names over clever ones.
+- `foo.bar` over `fooBar`; `foo-bar` when nesting does not fit.
+- Use `/** ... */` docstrings, placed against the value they document. Inline rationale stays a `#` comment.
+- Give a docstring a `# Type` block when the value is a function.
+- Comments say what a reader cannot see in the code.
+- Newlines between multi-line statements or blocks when `nixfmt` allows it.
+
+# Inspecting
 
 - Use `echo ':doc lib.mkIf' | nix repl nixpkgs` to see function usage and type signatures.
 - Use `nix flake show --json` to see flake exports.
