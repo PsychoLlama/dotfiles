@@ -1,11 +1,15 @@
 {
+  host,
+  user,
   platform,
   define,
   ...
 }:
 
 let
-  inherit (platform) home-manager nixos theme;
+  inherit (platform) theme;
+  inherit (host) nixos;
+  inherit (user) home-manager;
 in
 
 {

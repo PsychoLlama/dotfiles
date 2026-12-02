@@ -1,4 +1,5 @@
 {
+  user,
   lib,
   nixpkgs,
   platform,
@@ -8,7 +9,9 @@
 }:
 
 let
-  inherit (platform) home-manager programs user;
+  inherit (platform.user) trusted-directory;
+  inherit (platform) programs;
+  inherit (user) home-manager;
   inherit (platform.programs) claude git nushell;
 in
 
@@ -24,7 +27,7 @@ in
     uses = {
       inherit (platform.pkgs) unstable;
       inherit (nixpkgs) pkgs;
-      trusted-directories = user.trusted-directory;
+      trusted-directories = trusted-directory;
     };
 
     provides =

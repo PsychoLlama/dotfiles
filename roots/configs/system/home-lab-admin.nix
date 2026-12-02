@@ -1,5 +1,7 @@
 # Makes the machine an admin of the home lab: its deploy key and its hosts.
 {
+  host,
+  user,
   platform,
   root,
   define,
@@ -7,21 +9,20 @@
 }:
 
 let
-  inherit (platform) nixos user;
+  inherit (host) nixos;
 in
 
 {
   unit = define.component {
     uses = {
-      inherit (user) identity;
+      username = user.name;
     };
 
-    provides = { identity }: [
+    provides = { username }: [
       (nixos.module (
         { lib, ... }:
 
         let
-          inherit (identity) username;
 
           hosts = {
             nas-001 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOx6MIH8pVfBi0dckuIgssJO5JzlnEKrJrhNSPs7giTR";

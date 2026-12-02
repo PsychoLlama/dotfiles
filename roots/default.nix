@@ -13,13 +13,23 @@ rec {
   # What a machine can be given, free of opinions.
   platform = rhizome.lib.load { name = "dotfiles/platform"; } ./platform {
     inherit inputs lib;
-    inherit (rhizome.roots) flake nixpkgs;
+    inherit (rhizome.roots)
+      flake
+      host
+      nixpkgs
+      user
+      ;
   };
 
   # My opinions, composed over the platform.
   configs = rhizome.lib.load { name = "dotfiles/configs"; } ./configs {
     inherit inputs lib platform;
-    inherit (rhizome.roots) flake nixpkgs;
+    inherit (rhizome.roots)
+      flake
+      host
+      nixpkgs
+      user
+      ;
   };
 
   # One tree per machine.
@@ -30,7 +40,12 @@ rec {
       platform
       configs
       ;
-    inherit (rhizome.roots) flake nixpkgs;
+    inherit (rhizome.roots)
+      flake
+      host
+      nixpkgs
+      user
+      ;
   };
 
   # What the flake returns, read from the rest.
@@ -42,7 +57,12 @@ rec {
       configs
       hosts
       ;
-    inherit (rhizome.roots) flake nixpkgs;
+    inherit (rhizome.roots)
+      flake
+      host
+      nixpkgs
+      user
+      ;
     rhizome = rhizome.lib;
   };
 }

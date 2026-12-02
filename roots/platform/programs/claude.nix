@@ -2,6 +2,7 @@
 # Written to `home.file` directly, not through home-manager's
 # `programs.claude-code`.
 {
+  user,
   lib,
   types,
   root,
@@ -11,14 +12,11 @@
 }:
 
 let
+  inherit (root.user) trusted-directory;
   claude = self;
   t = types;
-  inherit (root)
-    agents
-    home-manager
-    programs
-    user
-    ;
+  inherit (root) agents programs;
+  inherit (user) home-manager;
 
 in
 
@@ -77,7 +75,7 @@ in
       rules = agents.rule;
       commands = agents.command;
       skills = agents.rendered;
-      trusted-directories = user.trusted-directory;
+      trusted-directories = trusted-directory;
       settings = claude.settings;
       hooks = claude.hook;
       keybindings = claude.keybinding;

@@ -1,5 +1,6 @@
 # Everything I want in the editor.
 {
+  user,
   nixpkgs,
   platform,
   root,
@@ -9,7 +10,8 @@
 }:
 
 let
-  inherit (platform) agents home-manager neovim;
+  inherit (platform) agents neovim;
+  inherit (user) home-manager;
   inherit (root.neovim) lsp plugins;
   inherit (platform.programs) git;
 in

@@ -1,4 +1,5 @@
 {
+  user,
   platform,
   root,
   self,
@@ -7,7 +8,8 @@
 }:
 
 let
-  inherit (platform) home-manager programs;
+  inherit (platform) programs;
+  inherit (user) home-manager;
   inherit (platform.programs) nushell;
 in
 

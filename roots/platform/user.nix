@@ -1,34 +1,16 @@
-# A person on the machine, and facts about them.
+# A person on the machine, whose home is set up by Home Manager.
 {
   types,
-  root,
-  self,
+  user,
   define,
   ...
 }:
 
 let
-  user = self;
   t = types;
-  inherit (root) home-manager host;
 in
 
 {
-  scope = define.scope { };
-
-  # Who they are, for anything that addresses or attributes them: the login,
-  # git, group membership.
-  identity = define.fact {
-    scope = user.scope;
-    allow-unread = true;
-
-    type = {
-      username = t.str;
-      name = t.str;
-      email = t.str;
-    };
-  };
-
   # A directory prefix trusted across tools. At or beneath one, the editor
   # sources a project-local vimrc, direnv loads `.envrc`, and Claude Code is
   # granted filesystem access, all without prompting. `~`-relative; readers
@@ -40,12 +22,20 @@ in
   };
 
   instance = user.scope.instance (input: {
-    label = input.username;
-    type = user.identity.type;
+    label = input.name;
+
+    type = {
+      name = user.name.type;
+      full-name = user.full-name.type;
+      email = user.email.type;
+    };
 
     includes = [
-      (user.identity input)
-      home-manager.unit
+      (user.name input.name)
+      (user.full-name input.full-name)
+      (user.email input.email)
+
+      user.home-manager.mount.nixos
     ];
   });
 }

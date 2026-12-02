@@ -1,4 +1,6 @@
 {
+  host,
+  user,
   platform,
   root,
   self,
@@ -8,17 +10,17 @@
 
 let
   restic = self;
-  inherit (platform) nixos user;
+  inherit (host) nixos;
 in
 
 {
   main = define.component {
     uses = {
       inherit (platform.pkgs) unstable;
-      inherit (user) identity;
+      username = user.name;
     };
 
-    provides = { identity, unstable }: [
+    provides = { username, unstable }: [
       (nixos.module (
         {
           config,
@@ -26,7 +28,6 @@ in
         }:
 
         let
-          inherit (identity) username;
           inherit (config.home-manager.users.${username}.home) homeDirectory;
           inherit (config.networking) hostName;
         in

@@ -1,16 +1,22 @@
-{ platform, define, ... }:
+{
+  host,
+  user,
+  platform,
+  define,
+  ...
+}:
 
 let
-  inherit (platform) nixos user;
+  inherit (host) nixos;
 in
 
 {
   unit = define.component {
     uses = {
-      inherit (user) identity;
+      username = user.name;
     };
 
-    provides = { identity }: [
+    provides = { username }: [
       (nixos.module (
         {
           config,
@@ -19,7 +25,6 @@ in
         }:
 
         let
-          inherit (identity) username;
           inherit (config.home-manager.users.${username}.home) homeDirectory;
         in
 

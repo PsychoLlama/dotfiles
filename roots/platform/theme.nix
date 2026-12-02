@@ -1,5 +1,6 @@
 # One color palette for the machine, read by the programs that draw with it.
 {
+  host,
   types,
   root,
   self,
@@ -10,7 +11,6 @@
 let
   theme = self;
   t = types;
-  inherit (root) host;
 in
 
 {

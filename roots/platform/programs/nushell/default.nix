@@ -1,5 +1,6 @@
 # Nushell, extended by whoever has something to add to the shell.
 {
+  user,
   types,
   root,
   self,
@@ -10,12 +11,8 @@
 let
   nushell = self;
   t = types;
-  inherit (root)
-    home-manager
-    programs
-    text
-    user
-    ;
+  inherit (root) programs text;
+  inherit (user) home-manager;
 
   inherit (root.programs.nushell) hooks;
 

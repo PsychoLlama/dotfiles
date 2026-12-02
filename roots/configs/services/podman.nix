@@ -1,22 +1,24 @@
-{ platform, define, ... }:
+{
+  host,
+  user,
+  platform,
+  define,
+  ...
+}:
 
 let
-  inherit (platform) nixos user;
+  inherit (host) nixos;
 in
 
 {
   unit = define.component {
     uses = {
-      inherit (user) identity;
+      username = user.name;
     };
 
-    provides = { identity }: [
+    provides = { username }: [
       (nixos.module (
         { lib, ... }:
-
-        let
-          inherit (identity) username;
-        in
 
         {
           # Podman creates the group; joining it is what makes the socket usable.

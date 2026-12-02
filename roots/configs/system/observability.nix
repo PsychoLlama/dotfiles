@@ -1,6 +1,8 @@
 # A local sink for observability data. Alloy and OTLP are implementation
 # details; the shape of what lands in `sink` is expected to change.
 {
+  host,
+  user,
   platform,
   self,
   define,
@@ -9,7 +11,7 @@
 
 let
   observability = self;
-  inherit (platform) nixos user;
+  inherit (host) nixos;
   inherit (platform.programs) claude;
   inherit (observability.vars) address group sink;
 in
@@ -25,75 +27,69 @@ in
 
   unit = define.component {
     uses = {
-      inherit (user) identity;
+      username = user.name;
     };
 
-    provides = { identity }: [
-      (nixos.module (
-        let
-          inherit (identity) username;
-        in
+    provides = { username }: [
+      (nixos.module ({
+        services.alloy = {
+          enable = true;
 
-        {
-          services.alloy = {
-            enable = true;
+          extraFlags = [
+            # `otelcol.exporter.file` is public-preview.
+            "--stability.level=public-preview"
 
-            extraFlags = [
-              # `otelcol.exporter.file` is public-preview.
-              "--stability.level=public-preview"
+            # Alloy reports usage stats to Grafana by default.
+            "--disable-reporting"
+          ];
+        };
 
-              # Alloy reports usage stats to Grafana by default.
-              "--disable-reporting"
-            ];
-          };
+        environment.etc."alloy/config.alloy".text = ''
+          otelcol.receiver.otlp "claude_code" {
+            http {
+              endpoint = "${address}"
 
-          environment.etc."alloy/config.alloy".text = ''
-            otelcol.receiver.otlp "claude_code" {
-              http {
-                endpoint = "${address}"
-
-                // Raw API bodies push batches past the 20MiB default.
-                max_request_body_size = "128MiB"
-              }
-
-              output {
-                metrics = [otelcol.exporter.file.archive.input]
-                logs    = [otelcol.exporter.file.archive.input]
-                traces  = [otelcol.exporter.file.archive.input]
-              }
+              // Raw API bodies push batches past the 20MiB default.
+              max_request_body_size = "128MiB"
             }
 
-            otelcol.exporter.file "archive" {
-              path   = "${sink}/claude-code.jsonl"
-              format = "json"
-
-              rotation {
-                max_megabytes = 128
-                max_backups   = 8
-              }
+            output {
+              metrics = [otelcol.exporter.file.archive.input]
+              logs    = [otelcol.exporter.file.archive.input]
+              traces  = [otelcol.exporter.file.archive.input]
             }
-          '';
+          }
 
-          # Alloy runs under `DynamicUser`, so the directory is shared by group
-          # rather than owner. Setgid keeps rotated files readable.
-          systemd.tmpfiles.settings.observability-sink.${sink}.d = {
-            user = "root";
-            inherit group;
-            mode = "2770";
-          };
+          otelcol.exporter.file "archive" {
+            path   = "${sink}/claude-code.jsonl"
+            format = "json"
 
-          systemd.services.alloy.serviceConfig = {
-            SupplementaryGroups = [ group ];
+            rotation {
+              max_megabytes = 128
+              max_backups   = 8
+            }
+          }
+        '';
 
-            # `DynamicUser` implies `ProtectSystem=strict`, so the sink is
-            # read-only to the unit until it's punched out of the sandbox.
-            ReadWritePaths = [ sink ];
-          };
+        # Alloy runs under `DynamicUser`, so the directory is shared by group
+        # rather than owner. Setgid keeps rotated files readable.
+        systemd.tmpfiles.settings.observability-sink.${sink}.d = {
+          user = "root";
+          inherit group;
+          mode = "2770";
+        };
 
-          users.groups.${group} = { };
-          users.users.${username}.extraGroups = [ group ];
-        }
-      ))
+        systemd.services.alloy.serviceConfig = {
+          SupplementaryGroups = [ group ];
+
+          # `DynamicUser` implies `ProtectSystem=strict`, so the sink is
+          # read-only to the unit until it's punched out of the sandbox.
+          ReadWritePaths = [ sink ];
+        };
+
+        users.groups.${group} = { };
+        users.users.${username}.extraGroups = [ group ];
+      }))
 
       (claude.settings {
         env = {

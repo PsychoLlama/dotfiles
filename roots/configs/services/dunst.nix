@@ -1,4 +1,5 @@
 {
+  user,
   platform,
   root,
   self,
@@ -8,7 +9,7 @@
 
 let
   dunst = self;
-  inherit (platform) home-manager;
+  inherit (user) home-manager;
 in
 
 {

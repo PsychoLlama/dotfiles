@@ -1,6 +1,7 @@
 # Which commit of this config and of nixpkgs a generation was built from.
 # Read by `sys version`.
 {
+  host,
   flake,
   platform,
   define,
@@ -8,7 +9,7 @@
 }:
 
 let
-  inherit (platform) nixos;
+  inherit (host) nixos;
 in
 
 {

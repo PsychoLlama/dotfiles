@@ -1,5 +1,6 @@
 # Nu run when something happens in the shell.
 {
+  user,
   types,
   root,
   define,
@@ -8,7 +9,6 @@
 
 let
   t = types;
-  inherit (root) user;
 in
 
 {

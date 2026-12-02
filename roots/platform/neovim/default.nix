@@ -2,6 +2,7 @@
 # servers, and config. An unopinionated nixvim alternative. `runtime/` is the
 # Lua `core` library that reads what is generated here.
 {
+  user,
   lib,
   types,
   nixpkgs,
@@ -12,9 +13,11 @@
 }:
 
 let
+  inherit (root.user) trusted-directory;
   neovim = self;
   t = types;
-  inherit (root) home-manager text user;
+  inherit (root) text;
+  inherit (user) home-manager;
 
   # Assembles the editor from what was added to its collections.
   build =
@@ -244,7 +247,7 @@ in
   # without prompting. `~` is expanded at runtime by the env framework.
   trusted-directory = define.collection {
     scope = neovim.scope;
-    type = user.trusted-directory.type;
+    type = trusted-directory.type;
   };
 
   # The finished editor, built from what was collected.
@@ -272,7 +275,7 @@ in
 
   # Trusts what the user trusts.
   trust = define.component {
-    uses.directories = user.trusted-directory;
+    uses.directories = trusted-directory;
     provides = { directories }: [ (neovim.trusted-directory.each directories) ];
   };
 }

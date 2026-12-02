@@ -1,7 +1,14 @@
-{ platform, define, ... }:
+{
+  host,
+  user,
+  platform,
+  define,
+  ...
+}:
 
 let
-  inherit (platform) home-manager nixos;
+  inherit (host) nixos;
+  inherit (user) home-manager;
 in
 
 {

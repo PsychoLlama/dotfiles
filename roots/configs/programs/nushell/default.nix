@@ -1,4 +1,5 @@
 {
+  user,
   nixpkgs,
   platform,
   self,
@@ -7,7 +8,7 @@
 }:
 
 let
-  inherit (platform) home-manager;
+  inherit (user) home-manager;
   inherit (platform.programs) nushell;
 in
 

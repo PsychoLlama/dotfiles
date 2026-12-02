@@ -1,5 +1,7 @@
 # My personal laptop and primary development machine.
 {
+  host,
+  user,
   platform,
   configs,
   inputs,
@@ -10,13 +12,9 @@
 
 let
   ava = self;
-  inherit (platform)
-    home-manager
-    host
-    nixos
-    theme
-    user
-    ;
+  inherit (host) nixos;
+  inherit (user) home-manager;
+  inherit (platform) theme;
 
   inherit (configs) profiles;
 in
@@ -24,25 +22,25 @@ in
 {
   # The login, and what only this machine wants in it.
   account = define.component {
-    uses = { inherit (user) identity; };
+    uses = { inherit (user) full-name name; };
 
     provides =
-      { identity }:
+      { full-name, name }:
       [
         (nixos.module (
           { config, ... }:
 
           let
-            shell = config.home-manager.users.${identity.username}.programs.nushell.package;
+            shell = config.home-manager.users.${name}.programs.nushell.package;
           in
 
           {
             # Important! Keep this in sync with the HM user shell.
             environment.shells = [ shell ];
 
-            users.users.${identity.username} = {
+            users.users.${name} = {
               isNormalUser = true;
-              description = identity.name;
+              description = full-name;
               shell = shell;
 
               extraGroups = [
@@ -117,20 +115,20 @@ in
   # Decides which package set it is built from.
   vars.system = "x86_64-linux";
 
-  unit = host.instance { name = "ava"; } [
+  unit = platform.host.instance { name = "ava"; } [
     ava.hardware
     (theme.palette configs.palettes.vars.one-dark)
 
-    (user.instance
+    (platform.user.instance
       {
-        username = "overlord";
-        name = "Jesse Gibson";
+        name = "overlord";
+        full-name = "Jesse Gibson";
         email = "JesseTheGibson@gmail.com";
       }
       [
         ava.account
 
-        (map user.trusted-directory [
+        (map platform.user.trusted-directory [
           "~/projects/psychollama"
           "~/projects/@scratch"
           "~/projects/retreon"

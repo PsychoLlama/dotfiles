@@ -1,4 +1,5 @@
 {
+  host,
   platform,
   self,
   define,
@@ -7,7 +8,8 @@
 
 let
   agenix = self;
-  inherit (platform) nixos secrets;
+  inherit (platform) secrets;
+  inherit (host) nixos;
 in
 
 {

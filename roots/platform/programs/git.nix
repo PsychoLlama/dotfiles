@@ -1,5 +1,6 @@
 # Git, configured by whoever has something to say about it.
 {
+  user,
   types,
   root,
   self,
@@ -10,7 +11,8 @@
 let
   git = self;
   t = types;
-  inherit (root) home-manager programs user;
+  inherit (root) programs;
+  inherit (user) home-manager;
 in
 
 {
@@ -37,14 +39,15 @@ in
 
   main = define.component {
     uses = {
-      inherit (user) identity;
+      inherit (user) email full-name;
       ignores = git.ignore;
       settings = git.settings;
     };
 
     provides =
       {
-        identity,
+        email,
+        full-name,
         ignores,
         settings,
       }:
@@ -61,8 +64,8 @@ in
                 ++ [
                   {
                     user = {
-                      name = lib.mkDefault identity.name;
-                      email = lib.mkDefault identity.email;
+                      name = lib.mkDefault full-name;
+                      email = lib.mkDefault email;
                     };
                   }
                 ]

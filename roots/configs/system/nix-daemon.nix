@@ -1,4 +1,5 @@
 {
+  host,
   platform,
   inputs,
   self,
@@ -11,7 +12,7 @@ let
 in
 
 let
-  inherit (platform) nixos;
+  inherit (host) nixos;
 in
 
 {

@@ -1,7 +1,12 @@
-{ platform, define, ... }:
+{
+  user,
+  platform,
+  define,
+  ...
+}:
 
 let
-  inherit (platform) home-manager;
+  inherit (user) home-manager;
 in
 
 {

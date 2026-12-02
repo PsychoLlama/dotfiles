@@ -1,4 +1,5 @@
 {
+  user,
   platform,
   self,
   define,
@@ -6,7 +7,8 @@
 }:
 
 let
-  inherit (platform) home-manager programs theme;
+  inherit (platform) programs theme;
+  inherit (user) home-manager;
 in
 
 {

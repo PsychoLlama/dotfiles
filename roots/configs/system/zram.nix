@@ -1,7 +1,12 @@
-{ platform, define, ... }:
+{
+  host,
+  platform,
+  define,
+  ...
+}:
 
 let
-  inherit (platform) nixos;
+  inherit (host) nixos;
 in
 
 {

@@ -1,6 +1,8 @@
 # Encrypted files, decrypted on the machine with agenix. A component declares one
 # through `age.secrets` in its own module.
 {
+  host,
+  user,
   root,
   inputs,
   define,
@@ -9,7 +11,8 @@
 
 let
   inherit (inputs) agenix;
-  inherit (root) home-manager nixos;
+  inherit (host) nixos;
+  inherit (user) home-manager;
 in
 
 {

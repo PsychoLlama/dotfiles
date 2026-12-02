@@ -1,5 +1,7 @@
 # Codex, rendered from what components state for it and for every agent.
 {
+  host,
+  user,
   types,
   root,
   self,
@@ -10,13 +12,9 @@
 let
   codex = self;
   t = types;
-  inherit (root)
-    agents
-    home-manager
-    nixos
-    programs
-    user
-    ;
+  inherit (root) agents programs;
+  inherit (host) nixos;
+  inherit (user) home-manager;
 in
 
 {

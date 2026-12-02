@@ -1,6 +1,7 @@
 # Programs that need no more than installing. One that takes configuration
 # from other components has a file of its own here.
 {
+  user,
   lib,
   types,
   root,
@@ -11,7 +12,7 @@
 
 let
   t = types;
-  inherit (root) home-manager;
+  inherit (user) home-manager;
 in
 
 {

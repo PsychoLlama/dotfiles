@@ -1,4 +1,5 @@
 {
+  user,
   platform,
   nixpkgs,
   self,
@@ -8,7 +9,7 @@
 
 let
   sound-theme = self;
-  inherit (platform) home-manager;
+  inherit (user) home-manager;
 in
 
 {

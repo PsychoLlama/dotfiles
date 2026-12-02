@@ -1,4 +1,5 @@
 {
+  user,
   platform,
   self,
   define,
@@ -7,7 +8,8 @@
 
 let
   starship = self;
-  inherit (platform) home-manager programs;
+  inherit (platform) programs;
+  inherit (user) home-manager;
 in
 
 {

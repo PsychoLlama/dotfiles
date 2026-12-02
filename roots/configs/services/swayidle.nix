@@ -1,4 +1,5 @@
 {
+  user,
   platform,
   self,
   define,
@@ -7,7 +8,7 @@
 
 let
   swayidle = self;
-  inherit (platform) home-manager;
+  inherit (user) home-manager;
 in
 
 {

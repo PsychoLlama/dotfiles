@@ -1,28 +1,17 @@
-# A machine, and what is true of all of it.
+# A machine that runs NixOS, offered as one of the flake's.
 {
-  types,
-  nixpkgs,
-  root,
-  self,
+  host,
+  inputs,
   define,
   ...
 }:
 
 let
-  host = self;
-  t = types;
-  inherit (root) nixos;
+  inherit (host) nixos;
+  inherit (inputs) home-manager nixpkgs;
 in
 
 {
-  scope = define.scope { };
-
-  name = define.fact {
-    scope = host.scope;
-    type = t.str;
-    allow-unread = true;
-  };
-
   instance = host.scope.instance (input: {
     label = input.name;
 
@@ -31,8 +20,24 @@ in
     includes = [
       (host.name input.name)
 
+      (nixos.builder nixpkgs.lib.nixosSystem)
+      nixos.mount.flake
+
       (nixos.module { networking.hostName = input.name; })
-      nixos.unit
+
+      # Where each user's modules are mounted.
+      (nixos.module (
+        { lib, ... }:
+
+        {
+          imports = [ home-manager.nixosModules.home-manager ];
+
+          home-manager = {
+            useGlobalPkgs = lib.mkDefault true;
+            useUserPackages = lib.mkDefault true;
+          };
+        }
+      ))
     ];
   });
 }
