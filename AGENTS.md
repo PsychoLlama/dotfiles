@@ -48,7 +48,6 @@
 
 - Thin: owns flake outputs other than machines.
 - Builds on every other root.
-- `rhizome.nix` owns the `rhizome` output: `rhizome.roots`, and each `rhizome.eval` as `rhizome.evaluations`.
 
 ### `pkgs/`
 
