@@ -15,7 +15,7 @@ in
 {
   main = define.component {
     uses.neovim = neovim.product;
-    provides = { neovim }: [ (flake.per-system.package { inherit neovim; }) ];
+    provides = { neovim }: [ (flake.export.packages { inherit neovim; }) ];
   };
 
   unit = neovim.instance { } [

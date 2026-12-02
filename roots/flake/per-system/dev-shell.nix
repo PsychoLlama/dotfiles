@@ -22,7 +22,7 @@
         unstable,
       }:
       [
-        (flake.per-system.dev-shell {
+        (flake.export.dev-shells {
           default = pkgs.mkShell {
             packages = [
               custom.agenix

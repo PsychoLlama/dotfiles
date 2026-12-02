@@ -4,7 +4,7 @@
 {
   unit = define.component {
     provides = [
-      (flake.template {
+      (flake.export.templates {
         project = {
           description = "Flake environment with no assumptions";
           path = ./_project;

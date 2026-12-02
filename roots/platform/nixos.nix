@@ -26,7 +26,7 @@ in
   unit = define.component {
     uses = {
       inherit (host) name;
-      inherit (nixpkgs) system;
+      system = nixpkgs.host-platform;
       inherit (nixpkgs) pkgs;
       modules = nixos.module;
     };
@@ -39,7 +39,7 @@ in
         modules,
       }:
       [
-        (flake.nixos-configuration {
+        (flake.export.nixos-configurations {
           ${name} = lib.nixosSystem {
             modules = modules ++ [
               {

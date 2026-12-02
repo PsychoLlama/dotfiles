@@ -12,7 +12,7 @@
     provides =
       { custom }:
       [
-        (flake.per-system.package {
+        (flake.export.packages {
           inherit (custom) chrome-devtools-mcp claude-code-bin codex-bin;
         })
       ];

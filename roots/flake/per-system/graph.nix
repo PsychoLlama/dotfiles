@@ -61,7 +61,7 @@ in
         inputs,
       }:
       [
-        (flake.per-system.package {
+        (flake.export.packages {
           graph = pkgs.callPackage inputs.rhizome.lib.render.dot {
             inherit (root.rhizome.vars.evaluations.flake) routes;
             inherit (graph.lib) display;
