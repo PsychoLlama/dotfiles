@@ -1,10 +1,52 @@
 # What this flake offers that no system owns.
-{ root, define, ... }:
+{
+  inputs,
+  lib,
+  flake,
+  platform,
+  hosts,
+  root,
+  define,
+  ...
+}:
+
+let
+  inherit (root)
+    per-system
+    rhizome
+    templates
+    ;
+in
 
 {
+  # What the flake returns: `outputs = inputs: roots.flake.vars.outputs`.
+  vars.outputs = rhizome.vars.evaluations.flake.collect flake.output;
+
+  # Everything stated to get there.
   unit = define.group {
     includes = [
-      root.templates.unit
+      (flake.inputs inputs)
+
+      flake.unit
+
+      rhizome.unit
+      templates.unit
+
+      (map (
+        system:
+        flake.per-system.instance
+          {
+            source = inputs.nixpkgs;
+            inherit system;
+          }
+          [
+            platform.package-set.unit
+            per-system.unit
+
+            # Machines on one system share its package set.
+            (map (host: host.unit) (lib.filter (host: host.vars.system == system) (lib.attrValues hosts)))
+          ]
+      ) (import inputs.systems))
     ];
   };
 }

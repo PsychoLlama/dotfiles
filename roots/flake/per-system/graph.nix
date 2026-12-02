@@ -2,16 +2,15 @@
 # member. See `just graph`.
 {
   lib,
-  types,
   nixpkgs,
   flake,
+  root,
   self,
   define,
   ...
 }:
 
 let
-  t = types;
   graph = self;
 in
 
@@ -50,27 +49,21 @@ in
       if label == null then name else "${name}[${label}]";
   };
 
-  # The routes of the tree this is evaluated in. Whoever calls `eval`
-  # states its own result.
-  routes = define.fact { type = t.list t.attrs; };
-
   unit = define.component {
     uses = {
       inherit (nixpkgs) pkgs;
       inherit (flake) inputs;
-      inherit (graph) routes;
     };
 
     provides =
       {
         pkgs,
         inputs,
-        routes,
       }:
       [
         (flake.per-system.package {
           graph = pkgs.callPackage inputs.rhizome.lib.render.dot {
-            inherit routes;
+            inherit (root.rhizome.vars.evaluations.flake) routes;
             inherit (graph.lib) display;
             format = "svg";
           };
