@@ -22,7 +22,7 @@ in
   main = define.component {
     provides = [
       # To be replaced with a libre alternative.
-      (nixpkgs.config.allow-unfree-packages "spotify")
+      (nixpkgs.config { allowUnfreePackages = [ "spotify" ]; })
     ];
   };
 }

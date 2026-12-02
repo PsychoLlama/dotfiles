@@ -11,7 +11,7 @@
     provides = [
       # Installed by `programs.claude`. Stated here because the flake offers
       # the package too, with no machine around it.
-      (nixpkgs.config.allow-unfree-packages "claude-code-bin")
+      (nixpkgs.config { allowUnfreePackages = [ "claude-code-bin" ]; })
     ];
   };
 }
