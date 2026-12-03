@@ -12,4 +12,5 @@ in
 
 {
   "roots/configs/services/restic/env.age".publicKeys = allUsers ++ allHosts;
+  "roots/configs/services/tailscale/key.age".publicKeys = allUsers ++ allHosts;
 }
