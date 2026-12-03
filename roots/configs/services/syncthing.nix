@@ -8,6 +8,7 @@
 
 let
   inherit (host) nixos;
+  inherit (platform.system.observability) scrape;
 in
 
 {
@@ -17,6 +18,12 @@ in
     };
 
     provides = { username }: [
+      # The web UI serves them, where it listens by default.
+      (scrape {
+        job = "syncthing";
+        port = 8384;
+      })
+
       (nixos.module (
         {
           config,
