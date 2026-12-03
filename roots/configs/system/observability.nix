@@ -97,6 +97,12 @@ in
           # `vcs.*`, from the `origin` remote.
           OTEL_METRICS_INCLUDE_REPOSITORY = "1";
 
+          OTEL_METRICS_INCLUDE_VERSION = "1";
+          OTEL_METRICS_INCLUDE_ENTRYPOINT = "1";
+
+          # `host.name` and `host.id`.
+          OTEL_RESOURCE_INCLUDE_HOST = "1";
+
           OTEL_LOG_USER_PROMPTS = "1";
           OTEL_LOG_ASSISTANT_RESPONSES = "1";
           OTEL_LOG_TOOL_CONTENT = "1";
