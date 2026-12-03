@@ -144,6 +144,9 @@ in
           services.alloy = {
             enable = true;
 
+            # The check has no way to allow public-preview components.
+            checkConfig = false;
+
             extraFlags = [
               "--server.http.listen-addr=127.0.0.1:${toString ports.collector}"
 

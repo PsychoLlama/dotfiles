@@ -24,9 +24,9 @@ in
             name = "chrome-devtools-mcp";
             text = ''
               if [ "''${CHROME_MCP_AUTOCONNECT:-}" = "true" ]; then
-                args=(--autoConnect ${lib.optionalString pkgs.stdenv.isLinux "--userDataDir ${config.home.homeDirectory}/.config/chromium"})
+                args=(--autoConnect ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "--userDataDir ${config.home.homeDirectory}/.config/chromium"})
               else
-                args=(${lib.optionalString pkgs.stdenv.isLinux "--executablePath ${chromiumExe}"})
+                args=(${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "--executablePath ${chromiumExe}"})
               fi
 
               exec ${lib.getExe custom.chrome-devtools-mcp} "''${args[@]}" "$@"

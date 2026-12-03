@@ -92,6 +92,9 @@ in
 
           {
             programs.nushell = {
+              # Loaded below, minus what Nushell cannot parse.
+              loadSessionVariables = false;
+
               extraConfig = lib.mkMerge [
                 ''
                   ${render config}
