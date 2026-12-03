@@ -43,6 +43,36 @@
         "type": "github"
       }
     },
+    "colmena": {
+      "inputs": {
+        "nix-github-actions": "nix-github-actions",
+        "nixpkgs": [
+          "home-lab",
+          "nixpkgs"
+        ],
+        "stable": [
+          "home-lab",
+          "nixpkgs"
+        ],
+        "systems": [
+          "home-lab",
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794164954,
+        "narHash": "sha256-Byhpn44E7Gl6qg5+JlnvQVsCDHyaj27CTf/ug/7/DFs=",
+        "owner": "zhaofengli",
+        "repo": "colmena",
+        "rev": "bed5d9a5187a927f38a1307cd98557db87f60c36",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zhaofengli",
+        "repo": "colmena",
+        "type": "github"
+      }
+    },
     "deja-view-nvim": {
       "inputs": {
         "nixpkgs": [
@@ -89,6 +119,40 @@
         "type": "github"
       }
     },
+    "home-lab": {
+      "inputs": {
+        "agenix": [
+          "agenix"
+        ],
+        "colmena": "colmena",
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "nixpkgs-unstable": [
+          "nixpkgs-unstable"
+        ],
+        "rhizome": [
+          "rhizome"
+        ],
+        "systems": [
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796260023,
+        "narHash": "sha256-gbI+eDFzA9GowL5AARJhgBkWeZcF14DNACug97WFPVE=",
+        "ref": "wip/otlp-ingest",
+        "rev": "e27bba6595bf86bc9d10347621efd77a81adaeeb",
+        "revCount": 671,
+        "type": "git",
+        "url": "file:///home/overlord/projects/psychollama/home-lab"
+      },
+      "original": {
+        "owner": "PsychoLlama",
+        "repo": "home-lab",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -130,6 +194,28 @@
       "original": {
         "owner": "PsychoLlama",
         "repo": "navitron.nvim",
+        "type": "github"
+      }
+    },
+    "nix-github-actions": {
+      "inputs": {
+        "nixpkgs": [
+          "home-lab",
+          "colmena",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1737420293,
+        "narHash": "sha256-F1G5ifvqTpJq7fdkT34e/Jy9VCyzd5XfJ9TO8fHhJWE=",
+        "owner": "nix-community",
+        "repo": "nix-github-actions",
+        "rev": "f4158fa080ef4503c8f4c820967d946c2af31ec9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nix-github-actions",
         "type": "github"
       }
     },
@@ -214,6 +300,7 @@
         "alternaut-nvim": "alternaut-nvim",
         "deja-view-nvim": "deja-view-nvim",
         "gutenberg-nvim": "gutenberg-nvim",
+        "home-lab": "home-lab",
         "home-manager": "home-manager",
         "navitron-nvim": "navitron-nvim",
         "nixos-hardware": "nixos-hardware",

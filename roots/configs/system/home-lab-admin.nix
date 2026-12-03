@@ -10,27 +10,19 @@
 
 let
   inherit (host) nixos;
+  inherit (root.profiles.home-lab) lab;
 in
 
 {
   unit = define.component {
     uses = {
+      inherit lab;
       username = user.name;
     };
 
-    provides = { username }: [
+    provides = { lab, username }: [
       (nixos.module (
         { lib, ... }:
-
-        let
-
-          hosts = {
-            nas-001 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOx6MIH8pVfBi0dckuIgssJO5JzlnEKrJrhNSPs7giTR";
-            rpi4-001 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAyb4vh9xDEEV+30G0UPMTSdtVq3Tyfgl9I9VRwf226v";
-            rpi4-002 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJLMZ6+HaPahE4gGIAWW/uGIl/y40p/rSfIhb5t4G+g9";
-            rpi4-003 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFsNbo3bbm0G11GAbRwnr944AitRyqoQMN4LG7rMsvpK";
-          };
-        in
 
         {
           nix.settings = {
@@ -52,19 +44,30 @@ in
           programs.ssh = {
             extraConfig = ''
               # Tailscale
-              Host ${lib.concatStringsSep " " (lib.attrNames hosts)}
+              Host ${lib.concatStringsSep " " (lib.attrNames lab.hosts)}
                 User root
 
               # UniFi U6-Lite
-              Host access-point.host.nova.selfhosted.city
+              Host access-point.${lab.host-domain}
                 User admin
 
               # LAN lookup
-              Host *.host.nova.selfhosted.city
+              Host *.${lab.host-domain}
                 User root
             '';
 
-            knownHosts = lib.mapAttrs (hostName: publicKey: { inherit publicKey; }) hosts;
+            knownHosts = lib.concatMapAttrs (
+              name: keys:
+              lib.listToAttrs (
+                lib.imap1 (
+                  index: publicKey:
+                  lib.nameValuePair "${name}-${toString index}" {
+                    hostNames = [ name ];
+                    inherit publicKey;
+                  }
+                ) keys
+              )
+            ) lab.hosts;
           };
         }
       ))

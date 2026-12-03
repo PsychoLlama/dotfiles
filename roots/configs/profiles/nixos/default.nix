@@ -28,7 +28,6 @@ in
       services.printing.unit
       services.zfs.unit
       system.nix-daemon.unit
-      system.observability.unit
       system.revision.unit
       system.zram.unit
     ];

@@ -68,6 +68,17 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    home-lab = {
+      url = "github:PsychoLlama/home-lab";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-unstable.follows = "nixpkgs-unstable";
+        systems.follows = "systems";
+        rhizome.follows = "rhizome";
+        agenix.follows = "agenix";
+      };
+    };
   };
 
   outputs = inputs: (import ./roots inputs).flake.vars.outputs;
