@@ -24,7 +24,6 @@ in
       services.agenix.unit
       services.automatic-timezoned.unit
       services.avahi.unit
-      services.podman.unit
       services.printing.unit
       services.zfs.unit
       system.nix-daemon.unit
