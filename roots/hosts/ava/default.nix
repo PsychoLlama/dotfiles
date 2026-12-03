@@ -124,8 +124,8 @@ in
     # Get with: cat /etc/ssh/ssh_host_agenix_key.pub
     (secrets.identity.public-key "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFlUATv/+bsebVVXQG+/ZQdXCJyRrrPUmZyOGM05HPss")
 
-    # My SSH key here, which edits every secret.
-    (secrets.editor "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHAMADENOb8Pe0kysfLc6BxK2VUiPMt57IOaDYa7J/M5")
+    # My SSH key here, which can read and edit every secret.
+    (secrets.admin "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHAMADENOb8Pe0kysfLc6BxK2VUiPMt57IOaDYa7J/M5")
 
     (platform.user.instance
       {

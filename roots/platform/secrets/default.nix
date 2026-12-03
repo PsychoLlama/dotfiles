@@ -1,5 +1,5 @@
 # Encrypted files, decrypted on the machine with agenix. Each is encrypted to
-# the editors and to every machine that states it.
+# the admins and to every machine that states it.
 {
   lib,
   types,
@@ -37,8 +37,9 @@ in
     };
   };
 
-  # A public key that can edit and rekey every secret.
-  editor = define.collection {
+  # A person's public key, which every secret is encrypted to. Its private
+  # half can read, edit and rekey them all.
+  admin = define.collection {
     type = t.str;
     allow-unread = true;
   };
@@ -51,18 +52,18 @@ in
     };
   };
 
-  # Who each file is encrypted to: the editors, then the machines using it.
+  # Who each file is encrypted to: the admins, then the machines using it.
   recipients = define.derived {
     uses = {
-      editors = secrets.editor;
+      admins = secrets.admin;
       entries = secrets.recipient;
     };
 
     value =
-      { editors, entries }:
+      { admins, entries }:
       lib.mapAttrsToList (_: group: {
         file = (lib.head group).file;
-        publicKeys = lib.unique (editors ++ map (entry: entry.public-key) group);
+        publicKeys = lib.unique (admins ++ map (entry: entry.public-key) group);
       }) (lib.groupBy (entry: toString entry.file) entries);
   };
 
