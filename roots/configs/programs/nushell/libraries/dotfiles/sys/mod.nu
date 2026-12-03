@@ -7,7 +7,7 @@ const BOOTED = "/run/booted-system"
 
 # The revisions a system was built from, or nulls if it recorded none.
 def revisions [system: path]: nothing -> record {
-  let file = $system | path join revisions.json
+  let file = $system | path join etc revisions.json
 
   if ($file | path exists) {
     open $file

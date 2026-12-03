@@ -18,21 +18,15 @@ in
 
     provides = { inputs }: [
       (nixos.module (
-        { config, lib, ... }:
+        { config, ... }:
 
         {
           # Not `configurationRevision`: that is in the system path, so each
           # commit rebuilds what depends on it.
-          system.systemBuilderCommands = ''
-            echo ${
-              lib.escapeShellArg (
-                builtins.toJSON {
-                  config = inputs.self.rev or inputs.self.dirtyRev or null;
-                  nixpkgs = config.system.nixos.revision;
-                }
-              )
-            } > $out/revisions.json
-          '';
+          environment.etc."revisions.json".text = builtins.toJSON {
+            config = inputs.self.rev or inputs.self.dirtyRev or null;
+            nixpkgs = config.system.nixos.revision;
+          };
         }
       ))
     ];
