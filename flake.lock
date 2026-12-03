@@ -141,11 +141,10 @@
       "locked": {
         "lastModified": 1796260023,
         "narHash": "sha256-gbI+eDFzA9GowL5AARJhgBkWeZcF14DNACug97WFPVE=",
-        "ref": "wip/otlp-ingest",
+        "owner": "PsychoLlama",
+        "repo": "home-lab",
         "rev": "e27bba6595bf86bc9d10347621efd77a81adaeeb",
-        "revCount": 671,
-        "type": "git",
-        "url": "file:///home/overlord/projects/psychollama/home-lab"
+        "type": "github"
       },
       "original": {
         "owner": "PsychoLlama",
