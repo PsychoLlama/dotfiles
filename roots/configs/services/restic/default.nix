@@ -11,16 +11,18 @@
 let
   restic = self;
   inherit (host) nixos;
+  inherit (root.profiles.home-lab) lab;
 in
 
 {
   main = define.component {
     uses = {
       inherit (platform.pkgs) unstable;
+      inherit lab;
       username = user.name;
     };
 
-    provides = { username, unstable }: [
+    provides = { username, unstable, lab }: [
       (nixos.module (
         {
           config,
@@ -37,7 +39,7 @@ in
             age.secrets.restic-env.file = ./env.age;
 
             services.restic.backups.${username} = {
-              repository = "rest:https://restic.selfhosted.city/workstation-${hostName}/";
+              repository = "rest:${lab.backups}/workstation-${hostName}/";
               initialize = true;
               environmentFile = config.age.secrets.restic-env.path;
               package = unstable.restic;

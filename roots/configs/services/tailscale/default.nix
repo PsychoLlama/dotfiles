@@ -11,14 +11,14 @@
 let
   tailscale = self;
   inherit (host) nixos;
+  inherit (root.profiles.home-lab) lab;
 in
 
 {
-  # Where the tailnet's server is reached.
-  vars.server = "https://vpn.selfhosted.city";
-
   main = define.component {
-    provides = [
+    uses = { inherit lab; };
+
+    provides = { lab }: [
       (nixos.module (
         { config, ... }:
 
@@ -31,7 +31,7 @@ in
           services.tailscale = {
             enable = true;
             authKeyFile = config.age.secrets.vpn-key.path;
-            extraUpFlags = [ "--login-server=${tailscale.vars.server}" ];
+            extraUpFlags = [ "--login-server=${lab.vpn}" ];
           };
 
           # Use systemd-resolved for DNS. Tailscale integrates with it to provide
