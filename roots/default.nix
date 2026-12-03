@@ -12,7 +12,7 @@ in
 rec {
   # What a machine can be given, free of opinions.
   platform = rhizome.lib.load { name = "dotfiles/platform"; } ./platform {
-    inherit inputs lib;
+    inherit lib;
     inherit (rhizome.roots)
       flake
       host
@@ -23,7 +23,7 @@ rec {
 
   # My opinions, composed over the platform.
   configs = rhizome.lib.load { name = "dotfiles/configs"; } ./configs {
-    inherit inputs lib platform;
+    inherit lib platform;
     inherit (rhizome.roots)
       flake
       host
@@ -34,12 +34,7 @@ rec {
 
   # One tree per machine.
   hosts = rhizome.lib.load { name = "dotfiles/hosts"; } ./hosts {
-    inherit
-      inputs
-      lib
-      platform
-      configs
-      ;
+    inherit lib platform configs;
     inherit (rhizome.roots)
       flake
       host

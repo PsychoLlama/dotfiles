@@ -4,7 +4,7 @@
   lib,
   types,
   host,
-  inputs,
+  flake,
   root,
   self,
   define,
@@ -68,6 +68,7 @@ in
 
   unit = define.component {
     uses = {
+      inherit (flake) inputs;
       files = secrets.file;
       paths = identity.path;
       public-keys = identity.public-key;
@@ -75,6 +76,7 @@ in
 
     provides =
       {
+        inputs,
         files,
         paths,
         public-keys,

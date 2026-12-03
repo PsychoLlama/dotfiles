@@ -1,15 +1,9 @@
 {
   host,
-  platform,
-  inputs,
-  self,
+  flake,
   define,
   ...
 }:
-
-let
-  inherit (inputs) nixpkgs-unstable self;
-in
 
 let
   inherit (host) nixos;
@@ -17,7 +11,9 @@ in
 
 {
   unit = define.component {
-    provides = [
+    uses = { inherit (flake) inputs; };
+
+    provides = { inputs }: [
       (nixos.module (
         { lib, pkgs, ... }:
 
@@ -26,8 +22,8 @@ in
             package = pkgs.nixVersions.latest;
 
             registry = {
-              dotfiles.flake = self;
-              unstable.flake = nixpkgs-unstable;
+              dotfiles.flake = inputs.self;
+              unstable.flake = inputs.nixpkgs-unstable;
             };
 
             settings = {
@@ -55,7 +51,7 @@ in
 
           # Pin `<nixpkgs>` and `flake:nixpkgs` to match system packages.
           nixpkgs.flake = {
-            source = lib.mkForce nixpkgs-unstable; # Stable is dumb. Live a little.
+            source = lib.mkForce inputs.nixpkgs-unstable; # Stable is dumb. Live a little.
             setNixPath = lib.mkForce true;
             setFlakeRegistry = true;
           };

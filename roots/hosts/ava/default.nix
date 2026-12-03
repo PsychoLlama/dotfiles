@@ -4,7 +4,7 @@
   user,
   platform,
   configs,
-  inputs,
+  flake,
   self,
   define,
   ...
@@ -79,7 +79,9 @@ in
   };
 
   hardware = define.component {
-    provides = [
+    uses = { inherit (flake) inputs; };
+
+    provides = { inputs }: [
       (nixos.module (
         { lib, ... }:
 
