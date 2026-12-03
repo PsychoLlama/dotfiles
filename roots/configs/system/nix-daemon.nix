@@ -36,7 +36,21 @@ in
                 "flakes"
               ];
               flake-registry = null; # Disable default listings.
+
+              # Defaults to every thread for both, so up to 12 x 12.
+              max-jobs = 4;
+              cores = 6;
+
+              # Unpacking is CPU and disk work the scheduler cannot throttle.
+              max-substitution-jobs = 6;
             };
+          };
+
+          # Builds get a slice of their own so the desktop outweighs them.
+          # Priorities set on the daemon only rank it against itself.
+          systemd = {
+            slices.builds.sliceConfig.CPUWeight = 20;
+            services.nix-daemon.serviceConfig.Slice = "builds.slice";
           };
 
           # Pin `<nixpkgs>` and `flake:nixpkgs` to match system packages.
