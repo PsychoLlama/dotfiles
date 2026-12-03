@@ -1,9 +1,10 @@
-# A local sink for observability data. Alloy and OTLP are implementation
-# details; the shape of what lands in `sink` is expected to change.
+# Sends what programs report as OpenTelemetry to the home lab. A local
+# collector takes it in, keeps it on disk until the lab has it, and sends
+# it on: Alloy.
 {
   host,
-  user,
   platform,
+  root,
   self,
   define,
   ...
@@ -13,30 +14,24 @@ let
   observability = self;
   inherit (host) nixos;
   inherit (platform.programs) claude;
-  inherit (observability.vars) address group sink;
+  inherit (root.profiles.home-lab) lab;
+  inherit (observability.vars) address;
 in
 
 {
-  vars = {
-    # The collector's only listener. Loopback: nothing is exposed off-box.
-    address = "127.0.0.1:4318";
-
-    group = "observability";
-    sink = "/var/log/observability";
-  };
+  # The collector's only listener. Loopback: nothing is exposed off-box.
+  vars.address = "127.0.0.1:4318";
 
   unit = define.component {
-    uses = {
-      username = user.name;
-    };
+    uses = { inherit lab; };
 
-    provides = { username }: [
-      (nixos.module ({
+    provides = { lab }: [
+      (nixos.module {
         services.alloy = {
           enable = true;
 
           extraFlags = [
-            # `otelcol.exporter.file` is public-preview.
+            # `otelcol.storage.file` is public-preview.
             "--stability.level=public-preview"
 
             # Alloy reports usage stats to Grafana by default.
@@ -45,7 +40,7 @@ in
         };
 
         environment.etc."alloy/config.alloy".text = ''
-          otelcol.receiver.otlp "claude_code" {
+          otelcol.receiver.otlp "local" {
             http {
               endpoint = "${address}"
 
@@ -54,42 +49,45 @@ in
             }
 
             output {
-              metrics = [otelcol.exporter.file.archive.input]
-              logs    = [otelcol.exporter.file.archive.input]
-              traces  = [otelcol.exporter.file.archive.input]
+              metrics = [otelcol.processor.batch.lab.input]
+              logs    = [otelcol.processor.batch.lab.input]
             }
           }
 
-          otelcol.exporter.file "archive" {
-            path   = "${sink}/claude-code.jsonl"
-            format = "json"
+          // The lab refuses requests over 64MiB. A record is 1MiB at most.
+          otelcol.processor.batch "lab" {
+            send_batch_size     = 32
+            send_batch_max_size = 32
 
-            rotation {
-              max_megabytes = 128
-              max_backups   = 8
+            output {
+              metrics = [otelcol.exporter.otlphttp.lab.input]
+              logs    = [otelcol.exporter.otlphttp.lab.input]
+            }
+          }
+
+          otelcol.storage.file "queue" { }
+
+          otelcol.exporter.otlphttp "lab" {
+            metrics_endpoint = "${lab.otlp.metrics}"
+            logs_endpoint    = "${lab.otlp.logs}"
+
+            // Required, and unused: each signal has its own.
+            client {
+              endpoint = "${lab.otlp.metrics}"
+            }
+
+            // On disk, and removed once the lab has it.
+            sending_queue {
+              storage = otelcol.storage.file.queue.handler
+            }
+
+            // Never gives up: the machine is often offline for days.
+            retry_on_failure {
+              max_elapsed_time = "0s"
             }
           }
         '';
-
-        # Alloy runs under `DynamicUser`, so the directory is shared by group
-        # rather than owner. Setgid keeps rotated files readable.
-        systemd.tmpfiles.settings.observability-sink.${sink}.d = {
-          user = "root";
-          inherit group;
-          mode = "2770";
-        };
-
-        systemd.services.alloy.serviceConfig = {
-          SupplementaryGroups = [ group ];
-
-          # `DynamicUser` implies `ProtectSystem=strict`, so the sink is
-          # read-only to the unit until it's punched out of the sandbox.
-          ReadWritePaths = [ sink ];
-        };
-
-        users.groups.${group} = { };
-        users.users.${username}.extraGroups = [ group ];
-      }))
+      })
 
       (claude.settings {
         env = {
@@ -99,7 +97,7 @@ in
           OTEL_EXPORTER_OTLP_PROTOCOL = "http/protobuf";
           OTEL_EXPORTER_OTLP_ENDPOINT = "http://${address}";
 
-          # Defaults are 60s/5s. Shorter keeps the file current enough to poke at.
+          # Defaults are 60s/5s.
           OTEL_METRIC_EXPORT_INTERVAL = "10000";
           OTEL_LOGS_EXPORT_INTERVAL = "5000";
 
