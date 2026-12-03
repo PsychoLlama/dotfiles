@@ -1,8 +1,6 @@
-# Sends what programs report as OpenTelemetry to the home lab. A local
-# collector takes it in, keeps it on disk until the lab has it, and sends
-# it on: Alloy.
+# What this machine reports to the home lab: its metrics, its journal, the
+# health of its disks, and what Claude Code says as OpenTelemetry.
 {
-  host,
   platform,
   root,
   self,
@@ -12,35 +10,31 @@
 
 let
   observability = self;
-  inherit (host) nixos;
   inherit (platform.programs) claude;
+  inherit (platform.system.observability) destination pipeline;
+  inherit (platform.system.observability.vars) queue;
   inherit (root.profiles.home-lab) lab;
   inherit (observability.vars) address;
 in
 
 {
-  # The collector's only listener. Loopback: nothing is exposed off-box.
+  # Where programs send OpenTelemetry. Loopback: nothing is exposed
+  # off-box.
   vars.address = "127.0.0.1:4318";
 
-  unit = define.component {
+  main = define.component {
     uses = { inherit lab; };
 
     provides = { lab }: [
-      (nixos.module {
-        services.alloy = {
-          enable = true;
+      (destination lab.otlp)
 
-          extraFlags = [
-            # `otelcol.storage.file` is public-preview.
-            "--stability.level=public-preview"
+      # Apart from the machine's own: a day of metrics couldn't then crowd
+      # a session out of the queue, and nothing here is ever dropped.
+      (pipeline {
+        name = "claude";
 
-            # Alloy reports usage stats to Grafana by default.
-            "--disable-reporting"
-          ];
-        };
-
-        environment.etc."alloy/config.alloy".text = ''
-          otelcol.receiver.otlp "local" {
+        config = ''
+          otelcol.receiver.otlp "claude" {
             http {
               endpoint = "${address}"
 
@@ -49,13 +43,13 @@ in
             }
 
             output {
-              metrics = [otelcol.processor.batch.lab.input]
-              logs    = [otelcol.processor.batch.lab.input]
+              metrics = [otelcol.processor.batch.claude.input]
+              logs    = [otelcol.processor.batch.claude.input]
             }
           }
 
           // The lab refuses requests over 64MiB. A record is 1MiB at most.
-          otelcol.processor.batch "lab" {
+          otelcol.processor.batch "claude" {
             send_batch_size     = 32
             send_batch_max_size = 32
 
@@ -65,8 +59,7 @@ in
             }
           }
 
-          otelcol.storage.file "queue" { }
-
+          // What already waits in the queue is kept under this name.
           otelcol.exporter.otlphttp "lab" {
             metrics_endpoint = "${lab.otlp.metrics}"
             logs_endpoint    = "${lab.otlp.logs}"
@@ -78,7 +71,7 @@ in
 
             // On disk, and removed once the lab has it.
             sending_queue {
-              storage = otelcol.storage.file.queue.handler
+              storage = ${queue}
             }
 
             // Never gives up: the machine is often offline for days.
@@ -112,6 +105,16 @@ in
           CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH = "1048576";
         };
       })
+    ];
+  };
+
+  unit = define.group {
+    includes = [
+      platform.system.observability.collector
+      platform.system.observability.journal
+      platform.system.observability.machine
+      platform.system.observability.disks
+      observability.main
     ];
   };
 }
