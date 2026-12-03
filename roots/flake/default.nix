@@ -12,6 +12,7 @@
 
 let
   inherit (root)
+    agenix
     per-system
     rhizome
     templates
@@ -26,6 +27,7 @@ in
   unit = define.group {
     includes = [
       (flake.inputs inputs)
+      agenix.unit
       rhizome.unit
       templates.unit
 

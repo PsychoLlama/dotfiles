@@ -9,92 +9,88 @@
 }:
 
 let
-  restic = self;
-  inherit (host) nixos;
+  inherit (platform.services) restic;
   inherit (root.profiles.home-lab) lab;
 in
 
 {
   main = define.component {
     uses = {
-      inherit (platform.pkgs) unstable;
       inherit lab;
       username = user.name;
+      hostname = host.name;
     };
 
-    provides = { username, unstable, lab }: [
-      (nixos.module (
-        {
-          config,
-          ...
-        }:
+    provides =
+      {
+        username,
+        hostname,
+        lab,
+      }:
 
-        let
-          inherit (config.home-manager.users.${username}.home) homeDirectory;
-          inherit (config.networking) hostName;
-        in
+      let
+        homeDirectory = "/home/${username}";
+      in
 
-        {
-          config = {
-            age.secrets.restic-env.file = ./env.age;
+      [
+        (restic.environment ./env.age)
 
-            services.restic.backups.${username} = {
-              repository = "rest:${lab.backups}/workstation-${hostName}/";
-              initialize = true;
-              environmentFile = config.age.secrets.restic-env.path;
-              package = unstable.restic;
+        (restic.backup {
+          name = username;
 
-              paths = [
-                homeDirectory
-                "/root"
-                "/var/log"
-              ];
+          settings = {
+            repository = "rest:${lab.backups}/workstation-${hostname}/";
+            initialize = true;
 
-              exclude = [
-                # Exclude all projects except these. Must match children, not the
-                # parent, or the negations never apply.
-                "${homeDirectory}/projects/*"
-                "!${homeDirectory}/projects/psychollama"
-                "!${homeDirectory}/projects/taylor1791"
-                "!${homeDirectory}/projects/@scratch"
+            paths = [
+              homeDirectory
+              "/root"
+              "/var/log"
+            ];
 
-                # Caches and temp
-                "${homeDirectory}/.cache"
-                "${homeDirectory}/.local/share/Trash"
-                "${homeDirectory}/.npm"
-                "${homeDirectory}/.cargo/registry"
-                "${homeDirectory}/.cargo/git"
+            exclude = [
+              # Exclude all projects except these. Must match children, not the
+              # parent, or the negations never apply.
+              "${homeDirectory}/projects/*"
+              "!${homeDirectory}/projects/psychollama"
+              "!${homeDirectory}/projects/taylor1791"
+              "!${homeDirectory}/projects/@scratch"
 
-                # Build artifacts
-                "**/node_modules"
-                "**/target/debug"
-                "**/target/release"
-                "**/dist/"
-                "**/.direnv"
-                "**/result"
+              # Caches and temp
+              "${homeDirectory}/.cache"
+              "${homeDirectory}/.local/share/Trash"
+              "${homeDirectory}/.npm"
+              "${homeDirectory}/.cargo/registry"
+              "${homeDirectory}/.cargo/git"
 
-                # Git object store (working tree still backed up)
-                "**/.git/objects"
-                "**/.git/lfs"
-              ];
+              # Build artifacts
+              "**/node_modules"
+              "**/target/debug"
+              "**/target/release"
+              "**/dist/"
+              "**/.direnv"
+              "**/result"
 
-              timerConfig = {
-                OnCalendar = "daily";
-                Persistent = true;
-                RandomizedDelaySec = "1h";
-              };
+              # Git object store (working tree still backed up)
+              "**/.git/objects"
+              "**/.git/lfs"
+            ];
+
+            timerConfig = {
+              OnCalendar = "daily";
+              Persistent = true;
+              RandomizedDelaySec = "1h";
             };
           };
-        }
-      ))
-    ];
+        })
+      ];
   };
 
   unit = define.group {
     includes = [
-      # Its credentials are a secret.
-      root.services.agenix.unit
-      restic.main
+      root.secrets.unit
+      restic.unit
+      self.main
     ];
   };
 }

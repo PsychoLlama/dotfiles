@@ -8,7 +8,12 @@
 
 let
   inherit (platform.programs) package;
-  inherit (root) programs services system;
+  inherit (root)
+    programs
+    secrets
+    services
+    system
+    ;
 in
 
 {
@@ -21,7 +26,7 @@ in
       programs.codex.unit
 
       programs.wireshark.unit
-      services.agenix.unit
+      secrets.unit
       services.automatic-timezoned.unit
       services.avahi.unit
       services.printing.unit

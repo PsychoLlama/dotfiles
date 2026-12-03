@@ -14,7 +14,7 @@ let
   ava = self;
   inherit (host) nixos;
   inherit (user) home-manager;
-  inherit (platform) theme;
+  inherit (platform) secrets theme;
 
   inherit (configs) profiles;
 in
@@ -118,6 +118,12 @@ in
   unit = platform.host.instance { name = "ava"; } [
     ava.hardware
     (theme.palette configs.palettes.vars.one-dark)
+
+    # Get with: cat /etc/ssh/ssh_host_agenix_key.pub
+    (secrets.identity.public-key "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFlUATv/+bsebVVXQG+/ZQdXCJyRrrPUmZyOGM05HPss")
+
+    # My SSH key here, which edits every secret.
+    (secrets.editor "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHAMADENOb8Pe0kysfLc6BxK2VUiPMt57IOaDYa7J/M5")
 
     (platform.user.instance
       {
