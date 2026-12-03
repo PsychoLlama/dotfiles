@@ -94,6 +94,9 @@ in
           OTEL_METRIC_EXPORT_INTERVAL = "10000";
           OTEL_LOGS_EXPORT_INTERVAL = "5000";
 
+          # `vcs.*`, from the `origin` remote.
+          OTEL_METRICS_INCLUDE_REPOSITORY = "1";
+
           OTEL_LOG_USER_PROMPTS = "1";
           OTEL_LOG_ASSISTANT_RESPONSES = "1";
           OTEL_LOG_TOOL_CONTENT = "1";
