@@ -25,6 +25,12 @@ in
           enable = true;
           openFirewall = false;
 
+          # Tailscale accepts tailnet traffic ahead of the firewall.
+          listenAddresses = [
+            { addr = "127.0.0.1"; }
+            { addr = "[::1]"; }
+          ];
+
           settings = {
             PasswordAuthentication = false;
             KbdInteractiveAuthentication = false;
