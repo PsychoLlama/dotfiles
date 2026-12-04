@@ -25,6 +25,11 @@ in
           enable = true;
           openFirewall = false;
 
+          settings = {
+            PasswordAuthentication = false;
+            KbdInteractiveAuthentication = false;
+          };
+
           hostKeys = [
             {
               type = "ed25519";
