@@ -1,5 +1,6 @@
 # What this machine reports to the home lab: its metrics, its journal, the
-# health of its disks, and what Claude Code says as OpenTelemetry.
+# health of its disks, and what programs on it say as OpenTelemetry:
+# Claude Code, and whatever else is pointed at `vars.address`.
 {
   platform,
   root,
@@ -26,7 +27,7 @@ in
     uses = { inherit lab; };
 
     provides = { lab }: [
-      (destination lab.otlp)
+      (destination { inherit (lab.otlp) metrics logs; })
 
       # Apart from the machine's own: a day of metrics couldn't then crowd
       # a session out of the queue, and nothing here is ever dropped.
@@ -45,6 +46,7 @@ in
             output {
               metrics = [otelcol.processor.batch.claude.input]
               logs    = [otelcol.processor.batch.claude.input]
+              traces  = [otelcol.processor.batch.traces.input]
             }
           }
 
@@ -59,10 +61,18 @@ in
             }
           }
 
+          // Spans are small, and batched as they usually are.
+          otelcol.processor.batch "traces" {
+            output {
+              traces = [otelcol.exporter.otlphttp.lab.input]
+            }
+          }
+
           // What already waits in the queue is kept under this name.
           otelcol.exporter.otlphttp "lab" {
             metrics_endpoint = "${lab.otlp.metrics}"
             logs_endpoint    = "${lab.otlp.logs}"
+            traces_endpoint  = "${lab.otlp.traces}"
 
             // Required, and unused: each signal has its own.
             client {
