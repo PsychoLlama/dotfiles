@@ -77,6 +77,9 @@ in
         # What could go wrong.
         remoteControlAtStartup = true;
 
+        # Long contexts get expensive and lose the plot.
+        autoCompactWindow = 400000;
+
         # I never want these by default.
         disableClaudeAiConnectors = true;
 
