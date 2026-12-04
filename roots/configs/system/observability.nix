@@ -11,7 +11,7 @@
 
 let
   observability = self;
-  inherit (platform.programs) claude;
+  inherit (platform.programs) claude codex;
   inherit (platform.system.observability) destination pipeline;
   inherit (platform.system.observability.vars) queue;
   inherit (root.profiles.home-lab) lab;
@@ -97,6 +97,11 @@ in
           CLAUDE_CODE_ENABLE_TELEMETRY = "1";
           OTEL_METRICS_EXPORTER = "otlp";
           OTEL_LOGS_EXPORTER = "otlp";
+
+          # Spans are in beta, and need both.
+          CLAUDE_CODE_ENHANCED_TELEMETRY_BETA = "1";
+          OTEL_TRACES_EXPORTER = "otlp";
+
           OTEL_EXPORTER_OTLP_PROTOCOL = "http/protobuf";
           OTEL_EXPORTER_OTLP_ENDPOINT = "http://${address}";
 
@@ -122,6 +127,17 @@ in
           # Default (61440) truncates mid-system-prompt, which makes the raw
           # bodies useless. Note this is the dominant cost of raw body capture.
           CLAUDE_CODE_OTEL_CONTENT_MAX_LENGTH = "1048576";
+        };
+      })
+
+      (codex.settings {
+        otel = {
+          trace_exporter.otlp-http = {
+            endpoint = "http://${address}/v1/traces";
+            protocol = "binary";
+          };
+
+          log_user_prompt = true;
         };
       })
     ];
