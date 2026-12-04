@@ -51,7 +51,14 @@ in
     scope = user.scope;
     allow-unread = true;
 
-    type = t.attrs-of (t.attrs-of (t.either t.str t.null));
+    type = t.attrs-of (
+      t.attrs-of (
+        t.one-of [
+          t.str
+          t.null
+        ]
+      )
+    );
     combine = entries: lib.foldl' lib.recursiveUpdate { } (map (entry: entry.value) entries);
   };
 
@@ -64,7 +71,10 @@ in
   # project settings.
   plugin = define.collection {
     scope = user.scope;
-    type = t.either claude.vars.plugin t.function;
+    type = t.one-of [
+      claude.vars.plugin
+      t.function
+    ];
     allow-unread = true;
   };
 

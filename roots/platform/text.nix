@@ -7,7 +7,10 @@ let
 in
 
 {
-  vars.type = t.either t.path t.str;
+  vars.type = t.one-of [
+    t.path
+    t.str
+  ];
 
   lib = {
     /**

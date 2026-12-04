@@ -178,7 +178,10 @@ in
     scope = neovim.scope;
     allow-unread = true;
 
-    type = t.either t.path t.null;
+    type = t.one-of [
+      t.path
+      t.null
+    ];
     default = null;
   };
 
@@ -195,7 +198,12 @@ in
       package = t.optional t.path;
 
       # A Lua file, or inline Lua. Runs after the plugin loads.
-      config = t.optional (t.either t.path t.str);
+      config = t.optional (
+        t.one-of [
+          t.path
+          t.str
+        ]
+      );
 
       # Passed to the config if it returns a function.
       opts = t.default t.any { };
