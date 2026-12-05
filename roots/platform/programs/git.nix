@@ -59,6 +59,10 @@ in
             programs.git = {
               inherit ignores;
 
+              # Nothing is signed. Home Manager would name GnuPG as the
+              # signer all the same.
+              signing.format = null;
+
               settings = lib.mkMerge (
                 settings
                 ++ [
