@@ -17,6 +17,10 @@ activate mode="test":
 build:
   nh os build .
 
+# Edit a secret with `-e <file>`, or re-encrypt them all with `-r`. Run `unlock` first.
+secrets *args:
+  agenix --identity "$XDG_RUNTIME_DIR/age/admin" {{ args }}
+
 # Format all files.
 fmt:
   treefmt

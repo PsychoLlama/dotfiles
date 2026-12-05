@@ -57,6 +57,7 @@ in
       programs.nushell.swizzle.unit
       programs.starship.unit
       programs.tmux.unit
+      programs.unlock.unit
       programs.viu.unit
       programs.wezterm.unit
       root.services.ssh-agent.unit
