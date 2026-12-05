@@ -1,5 +1,5 @@
-# Makes the machine an admin of the home lab: its deploy key, its hosts, and
-# the identity its secrets are encrypted to.
+# Makes the machine an admin of the home lab: how its hosts are reached and
+# known, and the identity its secrets are encrypted to.
 {
   host,
   user,
@@ -30,60 +30,46 @@ in
       (nixos.module (
         { lib, ... }:
 
+        let
+          # The algorithm each pinned key is of: the first word of it.
+          host-key-types = lib.unique (
+            map (key: lib.head (lib.splitString " " key)) (lib.concatLists (lib.attrValues lab.hosts))
+          );
+        in
+
         {
           nix.settings = {
             trusted-users = [ username ]; # Needed by `colmena`.
             builders-use-substitutes = true;
           };
 
-          # sshd runs only to make and hold the deploy key. Nothing
-          # connects to it.
-          services.openssh = {
-            enable = true;
-            openFirewall = false;
-
-            # Tailscale accepts tailnet traffic ahead of the firewall.
-            listenAddresses = [
-              { addr = "127.0.0.1"; }
-              { addr = "[::1]"; }
-            ];
-
-            settings = {
-              PasswordAuthentication = false;
-              KbdInteractiveAuthentication = false;
-            };
-
-            hostKeys = [
-              {
-                type = "ed25519";
-                path = "/root/.ssh/home_lab";
-                comment = "Home Lab deploy key";
-              }
-            ];
-          };
-
           programs.ssh = {
             extraConfig = ''
-              # Tailscale
-              Host ${lib.concatStringsSep " " (lib.attrNames lab.hosts)}
-                User root
-
-              # UniFi U6-Lite
+              # UniFi U6-Lite. It runs Dropbear, which has only an RSA host
+              # key and knows no post-quantum signature.
               Host access-point.${lab.host-domain}
                 User admin
 
-              # LAN lookup
-              Host *.${lab.host-domain}
+              # The lab's machines, by tailnet or LAN name. Each proves
+              # itself with a key of a type pinned below, and no other.
+              Host ${lib.concatStringsSep " " (lib.attrNames lab.hosts)} *.${lab.host-domain} !access-point.${lab.host-domain}
                 User root
+                HostKeyAlgorithms ${lib.concatStringsSep "," host-key-types}
             '';
 
+            # Under the LAN name too: it is the way in when the tailnet is
+            # down, which is no time to be asked about an unknown key.
             knownHosts = lib.concatMapAttrs (
               name: keys:
               lib.listToAttrs (
                 lib.imap1 (
                   index: publicKey:
                   lib.nameValuePair "${name}-${toString index}" {
-                    hostNames = [ name ];
+                    hostNames = [
+                      name
+                      "${name}.${lab.host-domain}"
+                    ];
+
                     inherit publicKey;
                   }
                 ) keys
