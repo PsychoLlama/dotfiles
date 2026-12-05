@@ -34,6 +34,9 @@ in
     type = {
       name = t.str;
       file = t.path;
+
+      # Who may read it once decrypted. Root, unless given.
+      owner = t.optional t.str;
     };
   };
 
@@ -93,7 +96,12 @@ in
 
           age.identityPaths = paths;
           age.secrets = lib.listToAttrs (
-            map (secret: lib.nameValuePair secret.name { inherit (secret) file; }) checked
+            map (
+              secret:
+              lib.nameValuePair secret.name (
+                lib.filterAttrs (_: value: value != null) { inherit (secret) file owner; }
+              )
+            ) checked
           );
         })
 
