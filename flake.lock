@@ -108,11 +108,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796407302,
-        "narHash": "sha256-FXp33wFdZdPuZ2TP7XfF6doxXjBgylZwb708jMUrv/k=",
+        "lastModified": 1796433570,
+        "narHash": "sha256-zGF+TeoW3Co30ExSdpfjZsUrXOYhfRS3dbcEll+FAPs=",
         "owner": "PsychoLlama",
         "repo": "home-lab",
-        "rev": "a12f520b9b191614af9282afff05f97effeb62e3",
+        "rev": "41fb3c70230be90a349c8eb2fc7b17df0beb3a64",
         "type": "github"
       },
       "original": {

@@ -125,9 +125,6 @@ in
     # The `# public key:` line of `/var/lib/age/identity`.
     (secrets.identity.public-key (lib.fileContents ./identity.pub))
 
-    # Mine, which can read and edit every secret. Made by `unlock`.
-    (secrets.admin (lib.fileContents ./admin.pub))
-
     (platform.user.instance
       {
         name = "overlord";

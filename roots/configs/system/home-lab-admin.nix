@@ -1,4 +1,5 @@
-# Makes the machine an admin of the home lab: its deploy key and its hosts.
+# Makes the machine an admin of the home lab: its deploy key, its hosts, and
+# the identity its secrets are encrypted to.
 {
   host,
   user,
@@ -10,6 +11,7 @@
 
 let
   inherit (host) nixos;
+  inherit (platform) secrets;
   inherit (root.profiles.home-lab) lab;
 in
 
@@ -21,6 +23,10 @@ in
     };
 
     provides = { lab, username }: [
+      # My identity, made by `unlock`. It reads and edits every secret,
+      # here as in the lab.
+      (secrets.admin lab.admin)
+
       (nixos.module (
         { lib, ... }:
 
