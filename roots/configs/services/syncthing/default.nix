@@ -2,22 +2,36 @@
   host,
   user,
   platform,
+  root,
+  self,
   define,
   ...
 }:
 
 let
+  inherit (platform) secrets;
   inherit (host) nixos;
   inherit (platform.system.observability) scrape;
+  inherit (self.vars) password;
 in
 
 {
-  unit = define.component {
+  # The name the web UI's password is decrypted under.
+  vars.password = "syncthing-gui-password";
+
+  main = define.component {
     uses = {
       username = user.name;
     };
 
     provides = { username }: [
+      # In plain text. `syncthing-init` hashes it, running as the user.
+      (secrets.file {
+        name = password;
+        file = ./gui-password.age;
+        owner = username;
+      })
+
       # The web UI serves them, where it listens by default.
       (scrape {
         job = "syncthing";
@@ -45,6 +59,7 @@ in
             user = username;
             group = "users";
             dataDir = homeDirectory;
+            guiPasswordFile = config.age.secrets.${password}.path;
 
             settings = {
               options = {
@@ -58,7 +73,13 @@ in
                 natEnabled = false;
               };
 
-              gui.theme = "dark";
+              gui = {
+                theme = "dark";
+                user = "admin";
+
+                # The collector scrapes without signing in.
+                metricsWithoutAuth = true;
+              };
 
               # A general-purpose box for reliable storage.
               folders."${homeDirectory}/attic" = {
@@ -85,6 +106,13 @@ in
           };
         }
       ))
+    ];
+  };
+
+  unit = define.group {
+    includes = [
+      root.secrets.unit
+      self.main
     ];
   };
 }
