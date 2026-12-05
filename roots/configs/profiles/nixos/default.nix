@@ -25,6 +25,7 @@ in
       # Configured system-wide, so it needs the machine.
       programs.codex.unit
 
+      programs.ssh.unit
       programs.wireshark.unit
       secrets.unit
       services.automatic-timezoned.unit
