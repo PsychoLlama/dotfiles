@@ -47,7 +47,17 @@ in
             dataDir = homeDirectory;
 
             settings = {
-              options.urAccepted = 3;
+              options = {
+                urAccepted = 3;
+
+                # Peers are pinned to tailnet names. Nothing is announced,
+                # and nothing outside carries a connection.
+                globalAnnounceEnabled = false;
+                localAnnounceEnabled = false;
+                relaysEnabled = false;
+                natEnabled = false;
+              };
+
               gui.theme = "dark";
 
               # A general-purpose box for reliable storage.
