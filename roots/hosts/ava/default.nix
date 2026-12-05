@@ -1,5 +1,6 @@
 # My personal laptop and primary development machine.
 {
+  lib,
   host,
   user,
   platform,
@@ -121,11 +122,11 @@ in
     ava.hardware
     (theme.palette configs.palettes.vars.one-dark)
 
-    # Get with: cat /etc/ssh/ssh_host_agenix_key.pub
-    (secrets.identity.public-key "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFlUATv/+bsebVVXQG+/ZQdXCJyRrrPUmZyOGM05HPss")
+    # The `# public key:` line of `/var/lib/age/identity`.
+    (secrets.identity.public-key (lib.fileContents ./identity.pub))
 
-    # My SSH key here, which can read and edit every secret.
-    (secrets.admin "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHAMADENOb8Pe0kysfLc6BxK2VUiPMt57IOaDYa7J/M5")
+    # Mine, which can read and edit every secret. Made by `unlock`.
+    (secrets.admin (lib.fileContents ./admin.pub))
 
     (platform.user.instance
       {

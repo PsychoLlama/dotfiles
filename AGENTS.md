@@ -88,6 +88,7 @@
 
 - Format: `just fmt`. Always run before committing.
 - Check: `just check`. Formatting, Lua lint, types and tests, then a build.
+- Secrets: `just secrets -e <file>` edits one, `just secrets -r` re-encrypts all. Run `unlock` first.
 - Lua: `just lua <lint|typecheck|test>`
 - Build: `just build`
 - Activate: `just activate <test|switch>` (User only.)

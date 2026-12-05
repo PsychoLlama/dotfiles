@@ -30,16 +30,31 @@ in
             builders-use-substitutes = true;
           };
 
-          # sshd serves the first host key of each type, and the agenix preset
-          # registers an ed25519 key too. Ordering by file layout would silently
-          # swap which key clients see.
-          services.openssh.hostKeys = lib.mkBefore [
-            {
-              type = "ed25519";
-              path = "/root/.ssh/home_lab";
-              comment = "Home Lab deploy key";
-            }
-          ];
+          # sshd runs only to make and hold the deploy key. Nothing
+          # connects to it.
+          services.openssh = {
+            enable = true;
+            openFirewall = false;
+
+            # Tailscale accepts tailnet traffic ahead of the firewall.
+            listenAddresses = [
+              { addr = "127.0.0.1"; }
+              { addr = "[::1]"; }
+            ];
+
+            settings = {
+              PasswordAuthentication = false;
+              KbdInteractiveAuthentication = false;
+            };
+
+            hostKeys = [
+              {
+                type = "ed25519";
+                path = "/root/.ssh/home_lab";
+                comment = "Home Lab deploy key";
+              }
+            ];
+          };
 
           programs.ssh = {
             extraConfig = ''
