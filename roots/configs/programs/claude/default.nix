@@ -114,6 +114,7 @@ in
       hooks.block-env-files.unit
       hooks.notify-permission-request.unit
       plugins.chrome-devtools.unit
+      plugins.grafana.unit
       plugins.lua-lsp.unit
       plugins.nil-lsp.unit
       plugins.nushell-lsp.unit
