@@ -34,6 +34,7 @@
               unstable.nix-update
               unstable.nixfmt
               unstable.prettier
+              unstable.ruff
               unstable.stylua
               unstable.treefmt
             ];

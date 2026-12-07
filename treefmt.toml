@@ -8,6 +8,11 @@ includes = ["*.nix"]
 command = "stylua"
 includes = ["*.lua"]
 
+[formatter.python]
+command = "ruff"
+options = ["format"]
+includes = ["*.py"]
+
 [formatter.prettier]
 command = "prettier"
 options = ["--write"]
