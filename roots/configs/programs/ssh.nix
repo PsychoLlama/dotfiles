@@ -20,6 +20,18 @@ in
           "mlkem768x25519-sha256"
           "sntrup761x25519-sha512"
         ];
+
+        # Encryption under 256-bit keys alone: a quantum search halves a
+        # key's strength. Each authenticates what it encrypts, so no MAC
+        # is negotiated beside it.
+        programs.ssh.ciphers = [
+          "chacha20-poly1305@openssh.com"
+          "aes256-gcm@openssh.com"
+        ];
+
+        # Never negotiated with those ciphers. Stated so that nothing
+        # offered falls below them.
+        programs.ssh.macs = [ "hmac-sha2-512-etm@openssh.com" ];
       })
     ];
   };
