@@ -1,0 +1,6 @@
+[tool.mypy]
+strict = true
+
+[[tool.mypy.overrides]]
+module = "sherpa_onnx"
+ignore_missing_imports = true

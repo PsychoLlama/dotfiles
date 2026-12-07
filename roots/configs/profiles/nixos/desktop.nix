@@ -29,7 +29,7 @@ in
 
       programs.bemoji.unit
       programs.chromium.unit
-      programs.dictation.unit
+      platform.programs.dictation.unit
       programs.firefox.unit
       programs.fuzzel.unit
       programs.spotify.unit

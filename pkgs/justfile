@@ -9,6 +9,10 @@ update-chrome-devtools-mcp:
 update-codex:
   ./codex/update.sh
 
+# Update the dictation package's model.
+update-dictation:
+  ./dictation/update.sh
+
 # Update the claude-code package.
 update-claude-code:
   ./claude-code/update.sh
@@ -18,4 +22,4 @@ update-nvim:
   ./nvim-rs/update.sh
 
 # Update all custom packages.
-update: update-chrome-devtools-mcp update-codex update-claude-code update-nvim
+update: update-chrome-devtools-mcp update-codex update-dictation update-claude-code update-nvim

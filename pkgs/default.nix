@@ -8,5 +8,6 @@
   chrome-devtools-mcp = pkgs.callPackage ./chrome-devtools-mcp { };
   claude-code-bin = pkgs.callPackage ./claude-code { };
   codex-bin = pkgs.callPackage ./codex { };
+  dictation = pkgs.callPackage ./dictation { };
   nvim-rs = pkgs.wrapNeovim (pkgs.callPackage ./nvim-rs { }) { };
 }
