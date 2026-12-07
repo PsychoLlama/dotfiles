@@ -112,7 +112,7 @@ in
       hooks.agent-history.unit
       hooks.auto-format.unit
       hooks.block-env-files.unit
-      hooks.notify-permission-request.unit
+      hooks.notify.unit
       plugins.chrome-devtools.unit
       plugins.grafana.unit
       plugins.lua-lsp.unit

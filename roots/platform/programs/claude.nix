@@ -32,6 +32,8 @@ in
     mcp = t.default t.attrs { };
   };
 
+  vars.hook = t.from agents.vars.hook;
+
   # Part of `settings.json`. Attrsets merge and lists join.
   settings = define.collection {
     scope = user.scope;
@@ -39,10 +41,14 @@ in
     allow-unread = true;
   };
 
-  # A command run when something happens in a session.
+  # A command run when something happens in a session. It may hold
+  # packages, so it may be a function of the Home Manager module's arguments.
   hook = define.collection {
     scope = user.scope;
-    type = agents.vars.hook;
+    type = t.one-of [
+      claude.vars.hook
+      t.function
+    ];
     allow-unread = true;
   };
 
@@ -188,7 +194,9 @@ in
                 "${home}/settings.json".source = json.generate "claude-settings.json" (
                   programs.lib.merge (
                     settings
-                    ++ agents.lib.hook-settings hooks
+                    ++ agents.lib.hook-settings (
+                      map (value: t.validate "claude.hook" claude.vars.hook (resolve value)) hooks
+                    )
                     ++ lib.optional (trusted-directories != [ ]) {
                       permissions.additionalDirectories = map toAbsolute trusted-directories;
                     }
