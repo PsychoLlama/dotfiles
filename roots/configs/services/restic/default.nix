@@ -10,6 +10,7 @@
 
 let
   inherit (platform.services) restic;
+  inherit (platform.system) maintenance;
   inherit (root.profiles.home-lab) lab;
 in
 
@@ -76,19 +77,19 @@ in
               "**/.git/lfs"
             ];
 
-            timerConfig = {
-              OnCalendar = "daily";
-              Persistent = true;
-              RandomizedDelaySec = "1h";
-            };
+            # Started by the maintenance window instead.
+            timerConfig = null;
           };
         })
+
+        (maintenance.task "restic-backups-${username}")
       ];
   };
 
   unit = define.group {
     includes = [
       root.secrets.unit
+      root.system.maintenance.unit
       restic.unit
       self.main
     ];

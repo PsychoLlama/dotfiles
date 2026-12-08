@@ -33,6 +33,7 @@ in
       services.printing.unit
       services.zfs.unit
       system.nix-daemon.unit
+      system.nix-gc.unit
       system.revision.unit
       system.zram.unit
     ];
