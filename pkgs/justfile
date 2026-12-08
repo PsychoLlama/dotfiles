@@ -21,5 +21,9 @@ update-claude-code:
 update-nvim:
   ./nvim-rs/update.sh
 
+# Update the speak package's model.
+update-speak:
+  ./speak/update.sh
+
 # Update all custom packages.
-update: update-chrome-devtools-mcp update-codex update-dictation update-claude-code update-nvim
+update: update-chrome-devtools-mcp update-codex update-dictation update-claude-code update-nvim update-speak

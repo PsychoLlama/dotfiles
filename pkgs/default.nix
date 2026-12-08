@@ -10,4 +10,5 @@
   codex-bin = pkgs.callPackage ./codex { };
   dictation = pkgs.callPackage ./dictation { };
   nvim-rs = pkgs.wrapNeovim (pkgs.callPackage ./nvim-rs { }) { };
+  speak = pkgs.callPackage ./speak { };
 }

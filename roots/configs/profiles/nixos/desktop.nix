@@ -32,6 +32,7 @@ in
       platform.programs.dictation.unit
       programs.firefox.unit
       programs.fuzzel.unit
+      programs.speak.unit
       programs.spotify.unit
       programs.sway.unit
       programs.swaylock.unit
