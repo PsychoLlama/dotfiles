@@ -12,9 +12,8 @@ in
 
 {
   # A directory prefix trusted across tools. At or beneath one, the editor
-  # sources a project-local vimrc, direnv loads `.envrc`, and Claude Code is
-  # granted filesystem access, all without prompting. `~`-relative; readers
-  # that need absolute paths expand it.
+  # sources a project-local vimrc and direnv loads `.envrc`, both without
+  # prompting. `~`-relative; readers that need absolute paths expand it.
   trusted-directory = define.collection {
     scope = user.scope;
     type = t.str;

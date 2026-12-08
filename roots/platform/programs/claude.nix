@@ -12,7 +12,6 @@
 }:
 
 let
-  inherit (root.user) trusted-directory;
   claude = self;
   t = types;
   inherit (root) agents programs;
@@ -49,6 +48,13 @@ in
       claude.vars.hook
       t.function
     ];
+    allow-unread = true;
+  };
+
+  # A directory sessions may reach beyond the one they start in. `~`-relative.
+  trusted-directory = define.collection {
+    scope = user.scope;
+    type = t.str;
     allow-unread = true;
   };
 
@@ -91,7 +97,7 @@ in
       rules = agents.rule;
       commands = agents.command;
       skills = agents.rendered;
-      trusted-directories = trusted-directory;
+      trusted-directories = claude.trusted-directory;
       settings = claude.settings;
       hooks = claude.hook;
       keybindings = claude.keybinding;

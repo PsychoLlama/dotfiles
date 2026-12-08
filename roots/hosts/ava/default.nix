@@ -141,6 +141,12 @@ in
           "~/projects/ambient-computer"
         ])
 
+        (map platform.programs.claude.trusted-directory [
+          "~/projects/psychollama"
+          "~/projects/retreon"
+          "~/projects/ambient-computer"
+        ])
+
         profiles.workstation.unit
         profiles.nixos.unit
         profiles.nixos.desktop.unit
