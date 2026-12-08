@@ -1,26 +1,26 @@
 {
   "repo": "openai/codex",
-  "version": "0.172.0",
+  "version": "0.174.0",
   "platforms": {
     "aarch64-linux": {
       "target": "aarch64-unknown-linux-musl",
-      "hash": "sha256-C5lSbBhaRCX+lqIhT7e2pqf3wUcYg7evvr6X4V6D554=",
-      "codeModeHostHash": "sha256-tmN+uqNT6jqTTUDjdRKJqaOe2Bz5b+P6Ov6hHjhA3Gg="
+      "hash": "sha256-Dp0Wctq6vn/wrNt4Em1E+u+rp0gYBefxra1vluNxJ18=",
+      "codeModeHostHash": "sha256-OqA271cEvWm2qHmizWYCafs0QZQjdz+74P5JEQmyUZg="
     },
     "x86_64-linux": {
       "target": "x86_64-unknown-linux-musl",
-      "hash": "sha256-ojQqj39o8Ii+MGIMz+nLhBYsk6a1YXeFWWHNo+1r45I=",
-      "codeModeHostHash": "sha256-ILCkvPMyQVpZl5FMlD0Er2w2J68MN5/b9lQAVQ41K7Q="
+      "hash": "sha256-9yRAMgTpxCzk1PfUo94Vsdeq2yZ80N2G4fjW5tpUrKE=",
+      "codeModeHostHash": "sha256-nN0xDzb3LnyrYYVqniGCBRIjW9QZI+qx+Gz3NiPRHnQ="
     },
     "x86_64-darwin": {
       "target": "x86_64-apple-darwin",
-      "hash": "sha256-EKCXKhU1IGMF57DOKwlt20JTVCtKwVmSZbLQwImNJ4o=",
-      "codeModeHostHash": "sha256-j5N/5fwDLCpcvkAdRLvb4W9kLvihduI7MZ92+Cst31M="
+      "hash": "sha256-qlKRLFnXHmv9YeyK8rXaGTo2ozP7VLuBzCpR2kXVlXw=",
+      "codeModeHostHash": "sha256-eCF0Bl38wPmVNUIHo8LxZAcXVNlVDy/4Mne9mgHJ19Y="
     },
     "aarch64-darwin": {
       "target": "aarch64-apple-darwin",
-      "hash": "sha256-vRIfir1rKLP8R22gSjSOJag+ie2hnTkQf2j46WYFMJI=",
-      "codeModeHostHash": "sha256-6rJPiObiDIgdjBG39w7iIP0ZqUxYbsa86tEqIOAstuQ="
+      "hash": "sha256-EprsIRovyv/HKS/KS32aQT2qh7HLViuDsx7TBYuyItA=",
+      "codeModeHostHash": "sha256-1NCcdPJ5MlFp+Iav9NDgZAohMc4j1tRzvo/J6lQJ8Fg="
     }
   }
 }
