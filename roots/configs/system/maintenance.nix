@@ -1,4 +1,4 @@
-# Overnight, when the machine is usually idle.
+# Overnight, when the machine is usually idle. A missed window is skipped.
 {
   platform,
   self,
@@ -15,7 +15,6 @@ in
     provides = [
       (maintenance.schedule {
         OnCalendar = "daily";
-        Persistent = true;
         RandomizedDelaySec = "1h";
       })
     ];
