@@ -34,7 +34,6 @@ in
         "nix-output-monitor"
         "onefetch"
         "python3"
-        "rage"
         "termshark"
         "tokei"
         "viddy"
