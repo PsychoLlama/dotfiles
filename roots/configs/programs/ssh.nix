@@ -32,6 +32,17 @@ in
         # Never negotiated with those ciphers. Stated so that nothing
         # offered falls below them.
         programs.ssh.macs = [ "hmac-sha2-512-etm@openssh.com" ];
+
+        # A host is shown the key named for it and no other. One with no
+        # key named is shown none, whatever the agent holds.
+        programs.ssh.extraConfig = ''
+          Host github.com
+            IdentityFile ~/.ssh/id_ecdsa
+
+          Host *
+            IdentitiesOnly yes
+            IdentityFile none
+        '';
       })
     ];
   };

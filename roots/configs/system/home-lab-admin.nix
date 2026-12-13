@@ -72,9 +72,11 @@ in
           programs.ssh = {
             extraConfig = ''
               # UniFi U6-Lite. It runs Dropbear, which has only an RSA host
-              # key and knows no post-quantum signature.
+              # key and knows no post-quantum signature, nor ECDSA.
               Host access-point.${lab.host-domain}
                 User admin
+                IdentityFile ~/.ssh/id_ed25519
+                IdentitiesOnly yes
 
               # The lab's machines, by tailnet or LAN name. Each proves
               # itself with a key of a type pinned below, and no other. They
