@@ -4,12 +4,14 @@ mod lua 'lua.just'
 # Manage custom package derivations.
 mod packages 'pkgs/justfile'
 
-set indentation := "  "
 set default-list
+set indentation := "  "
+set script-interpreter := ["bash", "-euo", "pipefail"]
 
 # Activate the current NixOS configuration.
+[arg("mode", pattern="boot|switch|test")]
+[script]
 activate mode="test":
-  #!/usr/bin/env -S bash -eu
   sudo true # Prompt for sudo up front.
   nh os {{ mode }} .
 
@@ -38,8 +40,8 @@ update: && packages::update
   nix flake update
 
 # Run all checks, reporting all failures.
+[script]
 check:
-  #!/usr/bin/env bash
   failed=0
   echo "--- Checking formatting ---"
   just fmt-check || failed=1
