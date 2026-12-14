@@ -34,9 +34,8 @@ graph:
   nix build .#graph --out-link graph.svg
 
 # Update all flake inputs and custom packages.
-update:
+update: && packages::update
   nix flake update
-  @just packages update
 
 # Run all checks, reporting all failures.
 check:

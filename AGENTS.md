@@ -92,4 +92,4 @@
 - Lua: `just lua <lint|typecheck|test>`
 - Build: `just build`
 - Activate: `just activate <test|switch>` (User only.)
-- Packages: `just packages update[-<name>]`
+- Packages: `just packages update [pkg]`

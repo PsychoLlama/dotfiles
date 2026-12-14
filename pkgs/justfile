@@ -1,29 +1,14 @@
 set default-list
 set indentation := "  "
+set lists
+set unstable
 
-# Update the chrome-devtools-mcp package.
-update-chrome-devtools-mcp:
-  ./chrome-devtools-mcp/update.sh
+packages := ["chrome-devtools-mcp", "claude-code", "codex", "dictation", "nvim-rs", "speak"]
 
-# Update the codex package.
-update-codex:
-  ./codex/update.sh
+# Update one package, or all of them.
+[arg("pkg", pattern=packages)]
+update pkg=packages: *(update-one *pkg)
 
-# Update the dictation package's model.
-update-dictation:
-  ./dictation/update.sh
-
-# Update the claude-code package.
-update-claude-code:
-  ./claude-code/update.sh
-
-# Update the nvim-rs package.
-update-nvim:
-  ./nvim-rs/update.sh
-
-# Update the speak package's model.
-update-speak:
-  ./speak/update.sh
-
-# Update all custom packages.
-update: update-chrome-devtools-mcp update-codex update-dictation update-claude-code update-nvim update-speak
+[private]
+update-one pkg:
+  ./{{ pkg }}/update.sh
