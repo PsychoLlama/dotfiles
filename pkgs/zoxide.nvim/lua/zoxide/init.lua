@@ -24,7 +24,7 @@ end
 --- @param arglead string The argument being completed.
 --- @param cmdline string The whole command line.
 --- @param cursorpos integer Byte offset of the cursor in `cmdline`.
---- @return string[] paths Best match first.
+--- @return zoxide.Completion[] items Best match first.
 function M.complete(arglead, cmdline, cursorpos)
   return require('zoxide.complete').run(arglead, cmdline, cursorpos)
 end
