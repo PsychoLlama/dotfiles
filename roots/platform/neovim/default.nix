@@ -145,6 +145,9 @@ let
 
       configure.customRC = ''
         lua << CORE_FRAMEWORK
+        -- Cache compiled Lua. Must precede every other `require`.
+        vim.loader.enable()
+
         require('core.pkg._loader').set_manifest(${lua manifest})
         require('core.lsp').setup(${lua clients})
         require('core.env').setup(${lua { trusted_prefixes = trusted; }})
