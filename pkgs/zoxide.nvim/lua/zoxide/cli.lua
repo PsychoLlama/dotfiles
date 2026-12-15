@@ -22,6 +22,10 @@ local function exec(args)
   end)
 
   if not ran then
+    if vim.fn.executable(exe) ~= 1 then
+      return nil, ('`%s` is not executable'):format(exe)
+    end
+
     return nil, ('could not run `%s`: %s'):format(exe, result)
   end
 

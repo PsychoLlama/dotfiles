@@ -11,20 +11,13 @@ local defaults = { exe = 'zoxide' }
 
 local state = defaults
 
---- Resolve and store the configuration. Warns when the executable can't be
---- found, so a broken install surfaces here and not on every lookup.
+--- Resolve and store the configuration. Cheap enough for startup: whether
+--- the executable exists is only found out by running it.
 --- @param opts? zoxide.Opts
 function M.set(opts)
   --- @type zoxide.Config
   local conf = vim.tbl_extend('force', defaults, opts or {})
   vim.validate('exe', conf.exe, 'string')
-
-  if vim.fn.executable(conf.exe) ~= 1 then
-    vim.notify(
-      ('zoxide.nvim: `%s` is not executable'):format(conf.exe),
-      vim.log.levels.WARN
-    )
-  end
 
   state = conf
 end

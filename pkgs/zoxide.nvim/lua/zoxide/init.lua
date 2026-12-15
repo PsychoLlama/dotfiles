@@ -5,6 +5,7 @@
 local M = {}
 
 --- Configure the plugin. Optional: without it, `zoxide` is found on `$PATH`.
+--- Does no I/O, so it is safe to call at startup.
 --- @param opts? zoxide.Opts
 function M.setup(opts)
   require('zoxide.config').set(opts)

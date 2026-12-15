@@ -50,15 +50,29 @@ describe('zoxide.cli', function()
       assert.equal('zoxide: bad database', err)
     end)
 
-    it('reports an executable that cannot be spawned', function()
+    it('reports a missing executable', function()
       stub(vim, 'system', function()
         error('ENOENT: no such file or directory')
+      end)
+      stub(vim.fn, 'executable', function()
+        return 0
       end)
 
       local paths, err = cli.query({ 'dot' })
 
       assert.is_nil(paths)
-      assert.matches('could not run `zoxide`: .*ENOENT', err or '')
+      assert.equal('`zoxide` is not executable', err)
+    end)
+
+    it('reports any other failure to run', function()
+      stub(vim, 'system', function()
+        error('interrupted')
+      end)
+
+      local paths, err = cli.query({ 'dot' })
+
+      assert.is_nil(paths)
+      assert.matches('could not run `zoxide`: .*interrupted', err or '')
     end)
   end)
 end)
