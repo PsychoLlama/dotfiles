@@ -132,7 +132,10 @@ A plugin entry in the manifest. Fields:
 - `source` (required)  Path to the plugin's source.
 - `name`               Unique name. Filled in by |core.pkg.add()|.
 - `config`             A function `fun(opts)`, or a path to a Lua file that
-                       returns one. Run after the plugin loads.
+                       returns one. Run once the plugin is on the runtime
+                       path. At startup that is before its `plugin/` files
+                       are sourced, so a config can set the globals they
+                       read but cannot use what they define.
 - `opts`               Table passed to `config`.
 - `defer`              Lazy-load triggers. When set, the plugin loads only
                        once a trigger fires:

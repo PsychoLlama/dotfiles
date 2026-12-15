@@ -21,6 +21,27 @@ function M.get_manifest()
   return plugin_manifest
 end
 
+--- Put a plugin on the runtime path.
+---
+--- During startup this only registers the plugin: Neovim sources `plugin/`
+--- files for everything on the runtime path once `init.lua` finishes, and
+--- sourcing them here as well would run each one twice. Afterwards nothing
+--- else will, so `:packadd` sources them itself.
+--- @param plugin core.pkg.Plugin
+function M.add_to_runtime(plugin)
+  if plugin.type == 'pack' then
+    vim.cmd.packadd({ plugin.name, bang = vim.v.vim_did_init == 0 })
+    return
+  end
+
+  vim.opt.runtimepath:prepend(plugin.source)
+  local after = vim.fs.joinpath(plugin.source, 'after')
+
+  if vim.fn.isdirectory(after) == 1 then
+    vim.opt.runtimepath:append(after)
+  end
+end
+
 --- @alias core.pkg.ConfigHook fun(opts: table): unknown
 --- Load config files for all active plugins (non-deferred only).
 function M.eval_configs()

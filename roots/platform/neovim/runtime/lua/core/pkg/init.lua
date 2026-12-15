@@ -17,20 +17,6 @@ local stdlib = {
   opts = {},
 }
 
---- @param plugin core.pkg.Plugin
-local function load_plugin(plugin)
-  if plugin.type == 'pack' then
-    vim.cmd.packadd(plugin.name)
-  else
-    vim.opt.runtimepath:prepend(plugin.source)
-    local after = vim.fs.joinpath(plugin.source, 'after')
-
-    if vim.fn.isdirectory(after) == 1 then
-      vim.opt.runtimepath:append(after)
-    end
-  end
-end
-
 --- @type core.pkg.Plugin[]
 local loaded_plugins = {}
 
@@ -60,13 +46,13 @@ function M.load()
       defer = defer or require('core.pkg.defer')
       defer.register(plugin, plugin.defer)
     else
-      load_plugin(plugin)
+      loader.add_to_runtime(plugin)
       table.insert(loaded_plugins, plugin)
     end
   end
 
   -- Idempotent operation. This ensures the standard libary evaluates first.
-  load_plugin(stdlib)
+  loader.add_to_runtime(stdlib)
 
   return loaded_plugins
 end

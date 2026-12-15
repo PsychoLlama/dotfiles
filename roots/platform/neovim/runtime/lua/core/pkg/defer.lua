@@ -42,17 +42,8 @@ local function load_deferred(name)
     cleanups[name] = nil
   end
 
-  -- Load the plugin
   local plugin = entry.plugin
-  if plugin.type == 'pack' then
-    vim.cmd.packadd(plugin.name)
-  else
-    vim.opt.runtimepath:prepend(plugin.source)
-    local after = vim.fs.joinpath(plugin.source, 'after')
-    if vim.fn.isdirectory(after) == 1 then
-      vim.opt.runtimepath:append(after)
-    end
-  end
+  require('core.pkg._loader').add_to_runtime(plugin)
 
   -- Run the config
   if plugin.config then
