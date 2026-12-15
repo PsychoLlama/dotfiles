@@ -7,12 +7,12 @@ describe('zoxide.jump', function()
   local origin
   local notify
 
-  --- @param paths string[]?
+  --- @param matches zoxide.Match[]?
   --- @param err string?
-  local function use_driver(paths, err)
+  local function use_driver(matches, err)
     driver.set({
       query = function()
-        return paths, err
+        return matches, err
       end,
     })
   end
@@ -33,7 +33,10 @@ describe('zoxide.jump', function()
     local best = vim.fn.tempname()
     vim.fn.mkdir(best)
     best = assert(vim.uv.fs_realpath(best))
-    use_driver({ best, '/somewhere/else' })
+    use_driver({
+      { path = best, score = 2 },
+      { path = '/somewhere/else', score = 1 },
+    })
 
     jump.run({ 'dot' })
 

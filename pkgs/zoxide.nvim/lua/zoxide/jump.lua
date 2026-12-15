@@ -1,4 +1,4 @@
-local driver = require('zoxide.driver')
+local query = require('zoxide.query')
 
 local M = {}
 
@@ -10,19 +10,19 @@ end
 --- Open the best match and make it the window's working directory.
 --- @param patterns string[]
 function M.run(patterns)
-  local paths, err = driver.get().query(patterns)
-  if not paths then
+  local matches, err = query.run(patterns)
+  if not matches then
     warn(err or 'lookup failed')
     return
   end
 
-  local path = paths[1]
-  if not path then
+  local best = matches[1]
+  if not best then
     warn('no match for ' .. table.concat(patterns, ' '))
     return
   end
 
-  local target = vim.fn.fnameescape(path)
+  local target = vim.fn.fnameescape(best.path)
   vim.cmd.edit(target)
   vim.cmd.lcd(target)
 end

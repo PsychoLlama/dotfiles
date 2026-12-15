@@ -4,10 +4,15 @@
 
 local M = {}
 
+--- @class zoxide.Match
+--- @field path string Absolute path of the directory.
+--- @field score number Frecency. Higher is a better match.
+
 --- @class zoxide.Driver
---- Find directories matching every pattern, best match first. An empty list
+--- Find directories matching every pattern, best match first. Always given at
+--- least one. An empty list
 --- means nothing matched; `nil` plus an error means the lookup failed.
---- @field query fun(patterns: string[]): string[]?, string?
+--- @field query fun(patterns: string[]): zoxide.Match[]?, string?
 
 --- @type zoxide.Driver?
 local active

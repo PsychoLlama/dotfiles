@@ -26,17 +26,19 @@ describe('zoxide.cli', function()
 
   describe('query', function()
     it('returns the ranked matches', function()
-      local system = stub_system({ code = 0, stdout = '/a/dot\n/b/dot\n' })
+      local system =
+        stub_system({ code = 0, stdout = '12.5 /a/dot\n   0.4 /b/my dot\n' })
 
-      local paths = cli.query({ 'dot', 'nvim' })
+      local matches = cli.query({ 'dot', 'nvim' })
 
-      assert.same({ '/a/dot', '/b/dot' }, paths)
-      assert
-        .stub(system).was
-        .called_with(
-          { 'zoxide', 'query', '--list', '--', 'dot', 'nvim' },
-          { text = true }
-        )
+      assert.same({
+        { path = '/a/dot', score = 12.5 },
+        { path = '/b/my dot', score = 0.4 },
+      }, matches)
+      assert.stub(system).was.called_with(
+        { 'zoxide', 'query', '--list', '--score', '--', 'dot', 'nvim' },
+        { text = true }
+      )
     end)
 
     it('reports why a lookup failed', function()

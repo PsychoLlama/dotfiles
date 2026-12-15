@@ -30,17 +30,33 @@ local function exec(args)
   return result.stdout or ''
 end
 
+--- Parse `zoxide query --list --score`: a right-aligned score, a space, then
+--- the path.
+--- @param stdout string
+--- @return zoxide.Match[]
+local function parse_matches(stdout)
+  local matches = {}
+  for line in vim.gsplit(stdout, '\n', { trimempty = true }) do
+    local score, path = line:match('^%s*([%d.]+) (.+)$')
+    if score then
+      table.insert(matches, { path = path, score = tonumber(score) })
+    end
+  end
+
+  return matches
+end
+
 --- @type zoxide.Driver
 local M = {
   query = function(patterns)
     local stdout, err =
-      exec(vim.list_extend({ 'query', '--list', '--' }, patterns))
+      exec(vim.list_extend({ 'query', '--list', '--score', '--' }, patterns))
 
     if not stdout then
       return nil, err
     end
 
-    return vim.split(stdout, '\n', { trimempty = true })
+    return parse_matches(stdout)
   end,
 }
 
