@@ -31,6 +31,7 @@ in
                 "nix-command"
                 "flakes"
               ];
+              allow-import-from-derivation = false; # Evaluation never waits on a build.
               flake-registry = null; # Disable default listings.
 
               # Defaults to every thread for both, so up to 12 x 12.
