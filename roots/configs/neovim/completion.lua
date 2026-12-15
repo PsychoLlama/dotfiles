@@ -2,6 +2,16 @@
 vim.opt.autocomplete = true
 vim.opt.completeopt = { 'menuone', 'noselect', 'fuzzy', 'popup' }
 
+-- Prompts own their input. Example: telescope.
+vim.api.nvim_create_autocmd('InsertEnter', {
+  group = vim.api.nvim_create_augroup('prompt-completion', {}),
+  callback = function(args)
+    if vim.bo[args.buf].buftype == 'prompt' then
+      vim.bo[args.buf].autocomplete = false
+    end
+  end,
+})
+
 -- Language servers (through `omnifunc`), paths, then words on screen.
 vim.opt.complete = {
   'o',
