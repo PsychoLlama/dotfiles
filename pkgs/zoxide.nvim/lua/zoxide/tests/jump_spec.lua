@@ -29,10 +29,16 @@ describe('zoxide.jump', function()
     vim.cmd.cd(vim.fn.fnameescape(origin))
   end)
 
+  --- @return string path A directory that exists.
+  local function make_dir()
+    local dir = vim.fn.tempname()
+    vim.fn.mkdir(dir)
+
+    return assert(vim.uv.fs_realpath(dir))
+  end
+
   it('opens the best match and makes it the working directory', function()
-    local best = vim.fn.tempname()
-    vim.fn.mkdir(best)
-    best = assert(vim.uv.fs_realpath(best))
+    local best = make_dir()
     use_driver({
       { path = best, score = 2 },
       { path = '/somewhere/else', score = 1 },
@@ -42,6 +48,16 @@ describe('zoxide.jump', function()
 
     assert.equal(best, vim.fn.getcwd())
     assert.equal(best, vim.fs.normalize(vim.api.nvim_buf_get_name(0)))
+  end)
+
+  it('takes a lone existing directory literally', function()
+    local dir = make_dir()
+    use_driver(nil, 'the driver should not be consulted')
+
+    jump.run({ dir })
+
+    assert.equal(dir, vim.fn.getcwd())
+    assert.stub(notify).was.not_called()
   end)
 
   it('warns and stays put when nothing matches', function()

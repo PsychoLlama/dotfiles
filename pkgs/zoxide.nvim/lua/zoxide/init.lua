@@ -19,8 +19,19 @@ function M.query(patterns)
   return require('zoxide.query').run(patterns)
 end
 
+--- Suggest directories for a `:Z` command line. Has the signature of a
+--- `:command-completion-customlist` function, so another command can reuse it.
+--- @param arglead string The argument being completed.
+--- @param cmdline string The whole command line.
+--- @param cursorpos integer Byte offset of the cursor in `cmdline`.
+--- @return string[] paths Best match first.
+function M.complete(arglead, cmdline, cursorpos)
+  return require('zoxide.complete').run(arglead, cmdline, cursorpos)
+end
+
 --- Open the directory best matching `patterns` and make it the window's
---- working directory. Backs `:Z`.
+--- working directory. A lone pattern naming a real directory is taken
+--- literally. Backs `:Z`.
 --- @param patterns string[] Search terms. Passing none is an error.
 function M.jump(patterns)
   require('zoxide.jump').run(patterns)
