@@ -6,6 +6,9 @@ local config = require('zoxide.config')
 --- Lookups block the editor, so give up rather than hang.
 local TIMEOUT_MS = 2000
 
+--- Exit code `SystemObj:wait()` reports for a process it timed out.
+local TIMED_OUT = 124
+
 --- Run `zoxide` to completion.
 --- @param args string[]
 --- @return string? stdout
@@ -13,16 +16,19 @@ local TIMEOUT_MS = 2000
 local function exec(args)
   local exe = config.get().exe
 
-  local spawned, process = pcall(
-    vim.system,
-    { exe, unpack(args) },
-    { text = true }
-  )
-  if not spawned then
-    return nil, ('could not run `%s`: %s'):format(exe, process)
+  -- Spawning throws when the executable is missing. Waiting throws on CTRL-C.
+  local ran, result = pcall(function()
+    return vim.system({ exe, unpack(args) }, { text = true }):wait(TIMEOUT_MS)
+  end)
+
+  if not ran then
+    return nil, ('could not run `%s`: %s'):format(exe, result)
   end
 
-  local result = process:wait(TIMEOUT_MS)
+  if result.code == TIMED_OUT then
+    return nil, ('`%s` timed out'):format(exe)
+  end
+
   if result.code ~= 0 then
     return nil, vim.trim(result.stderr or '')
   end
