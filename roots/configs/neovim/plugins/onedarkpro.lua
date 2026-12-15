@@ -29,7 +29,7 @@ odp.setup({
   },
 })
 
-odp.load()
+odp.load({ theme = 'onedark' })
 
 -- Clear the cursor line. I only use it for the cursor line number.
 vim.api.nvim_set_hl(0, 'CursorLine', {})
@@ -52,7 +52,7 @@ vim.api.nvim_set_hl(0, 'NormalFloat', {
 })
 
 -- Popup menus. Matches floating windows.
-local selected_bg = odp_helpers.lighten('bg', 10, 'onedark')
+local selected_bg = '#3e4451'
 
 vim.api.nvim_set_hl(0, 'Pmenu', { link = 'NormalFloat' })
 vim.api.nvim_set_hl(0, 'PmenuKind', { fg = colors.blue })
