@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795905585,
-        "narHash": "sha256-p5DrGS22TdpZm08shAZFa4f5BfLH8KkoeqOxemHko70=",
+        "lastModified": 1797291718,
+        "narHash": "sha256-a59bhX2CwY1+bFBNb3ulbMK16fJwfmr2yeHA7Q3gvI4=",
         "owner": "PsychoLlama",
         "repo": "deja-view.nvim",
-        "rev": "b4d4057342ccd5d0e83d3995c484dd94b44176b7",
+        "rev": "657fa029af98ddaa126e5b1a26678fe496c190b9",
         "type": "github"
       },
       "original": {
