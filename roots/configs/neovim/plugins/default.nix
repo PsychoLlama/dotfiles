@@ -1,5 +1,6 @@
 # Every plugin. One with settings of its own gets a directory beside this.
 {
+  lib,
   platform,
   root,
   self,
@@ -19,11 +20,11 @@ in
 
   main = define.component {
     uses = {
-      inherit (platform.pkgs) vim-plugins;
+      inherit (platform.pkgs) unstable vim-plugins;
     };
 
     provides =
-      { vim-plugins }:
+      { unstable, vim-plugins }:
       [
         (plugin "cmp-buffer" null)
         (plugin "cmp-cmdline" null)
@@ -91,7 +92,12 @@ in
         (plugin "vim-fugitive" null)
         (plugin "vim-repeat" null)
         (plugin "vim-surround" null)
-        (plugin "zoxide-nvim" null)
+
+        (neovim.plugin {
+          name = "zoxide-nvim";
+          config = ./zoxide-nvim.lua;
+          opts.exe = lib.getExe unstable.zoxide;
+        })
       ];
   };
 
