@@ -51,8 +51,12 @@ vim.api.nvim_set_hl(0, 'NormalFloat', {
   blend = 20,
 })
 
--- Selected completion.
-vim.api.nvim_set_hl(0, 'PmenuSel', {
-  bg = odp_helpers.lighten('bg', 10, 'onedark'),
-  fg = 'NONE',
-})
+-- Popup menus. Matches floating windows.
+local selected_bg = odp_helpers.lighten('bg', 10, 'onedark')
+
+vim.api.nvim_set_hl(0, 'Pmenu', { link = 'NormalFloat' })
+vim.api.nvim_set_hl(0, 'PmenuKind', { fg = colors.blue })
+vim.api.nvim_set_hl(0, 'PmenuMatch', { fg = colors.blue })
+vim.api.nvim_set_hl(0, 'PmenuSel', { bg = selected_bg, fg = 'NONE' })
+vim.api.nvim_set_hl(0, 'PmenuKindSel', { bg = selected_bg, fg = colors.blue })
+vim.api.nvim_set_hl(0, 'PmenuMatchSel', { fg = colors.blue })

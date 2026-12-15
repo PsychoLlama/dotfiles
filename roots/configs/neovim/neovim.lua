@@ -16,7 +16,6 @@ vim.opt.inccommand = 'nosplit'
 vim.opt.wrapscan = false
 vim.opt.pumheight = 10
 vim.opt.pumblend = 20
-vim.opt.pumborder = 'rounded'
 vim.opt.winborder = 'rounded'
 vim.opt.winblend = 0
 vim.opt.ignorecase = true
