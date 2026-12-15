@@ -29,10 +29,11 @@ describe('zoxide.jump', function()
     vim.cmd.cd(vim.fn.fnameescape(origin))
   end)
 
+  --- @param name? string Appended to the directory's name.
   --- @return string path A directory that exists.
-  local function make_dir()
-    local dir = vim.fn.tempname()
-    vim.fn.mkdir(dir)
+  local function make_dir(name)
+    local dir = vim.fn.tempname() .. (name or '')
+    vim.fs.mkdir(dir)
 
     return assert(vim.uv.fs_realpath(dir))
   end
@@ -45,6 +46,16 @@ describe('zoxide.jump', function()
     })
 
     jump.run({ 'dot' })
+
+    assert.equal(best, vim.fn.getcwd())
+    assert.equal(best, vim.fs.normalize(vim.api.nvim_buf_get_name(0)))
+  end)
+
+  it('does not expand special characters in the path', function()
+    local best = make_dir(' %odd #dir')
+    use_driver({ { path = best, score = 1 } })
+
+    jump.run({ 'odd' })
 
     assert.equal(best, vim.fn.getcwd())
     assert.equal(best, vim.fs.normalize(vim.api.nvim_buf_get_name(0)))

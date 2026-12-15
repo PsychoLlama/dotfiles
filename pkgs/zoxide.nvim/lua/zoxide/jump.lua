@@ -9,9 +9,19 @@ end
 
 --- @param path string
 local function go(path)
-  local target = vim.fn.fnameescape(path)
-  vim.cmd.edit(target)
-  vim.cmd.lcd(target)
+  -- Not `:edit` and `:lcd`: they expand `%`, `#` and wildcards in the path.
+  local buf = vim.fn.bufadd(path)
+  vim.bo[buf].buflisted = true
+  vim.api.nvim_win_set_buf(0, buf)
+  vim.fn.chdir(path, 'window')
+end
+
+--- @param path string
+--- @return boolean
+local function is_directory(path)
+  local stat = vim.uv.fs_stat(path)
+
+  return stat ~= nil and stat.type == 'directory'
 end
 
 --- Open the best match and make it the window's working directory. A lone
@@ -20,7 +30,7 @@ end
 function M.run(patterns)
   if #patterns == 1 then
     local literal = vim.fs.normalize(patterns[1])
-    if vim.fn.isdirectory(literal) == 1 then
+    if is_directory(literal) then
       go(literal)
       return
     end
