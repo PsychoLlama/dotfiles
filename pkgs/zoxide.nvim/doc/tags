@@ -1,0 +1,16 @@
+:Z	zoxide.txt	/*:Z*
+zoxide	zoxide.txt	/*zoxide*
+zoxide-api	zoxide.txt	/*zoxide-api*
+zoxide-commands	zoxide.txt	/*zoxide-commands*
+zoxide-examples	zoxide.txt	/*zoxide-examples*
+zoxide-examples-command	zoxide.txt	/*zoxide-examples-command*
+zoxide-examples-picker	zoxide.txt	/*zoxide-examples-picker*
+zoxide-overview	zoxide.txt	/*zoxide-overview*
+zoxide.Completion	zoxide.txt	/*zoxide.Completion*
+zoxide.Match	zoxide.txt	/*zoxide.Match*
+zoxide.Opts	zoxide.txt	/*zoxide.Opts*
+zoxide.complete()	zoxide.txt	/*zoxide.complete()*
+zoxide.jump()	zoxide.txt	/*zoxide.jump()*
+zoxide.nvim	zoxide.txt	/*zoxide.nvim*
+zoxide.query()	zoxide.txt	/*zoxide.query()*
+zoxide.setup()	zoxide.txt	/*zoxide.setup()*

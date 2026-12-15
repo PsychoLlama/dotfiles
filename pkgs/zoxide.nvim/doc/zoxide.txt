@@ -1,0 +1,170 @@
+*zoxide.nvim* jumps between directories using `zoxide`              *zoxide*
+
+Author:   Jesse Gibson <JesseTheGibson@gmail.com>
+Homepage: https://github.com/PsychoLlama/dotfiles
+License:  MIT
+
+  Press `gO` to show the table of contents.
+
+==============================================================================
+OVERVIEW                                                     *zoxide-overview*
+
+`zoxide` ranks the directories you visit by frecency. This plugin searches
+that ranking from Neovim, through the |:Z| command or the Lua |zoxide-api|.
+>vim
+  :Z dot nvim
+<
+The plugin only reads the database. Jumping does not raise a directory's
+score.
+
+==============================================================================
+COMMANDS                                                     *zoxide-commands*
+
+                                                                          *:Z*
+:Z {pattern}...         Jump to the best match for every {pattern}. Calls
+                        |zoxide.jump()|. Completes a lone pattern with
+                        |zoxide.complete()|.
+
+==============================================================================
+API                                                               *zoxide-api*
+
+Every function lives on the `zoxide` module. Lookups are synchronous and give
+up after 2 seconds.
+
+------------------------------------------------------------------------------
+SETUP                                                         *zoxide.setup()*
+
+`zoxide.setup({opts})`
+
+Configure the plugin. Optional: the defaults apply without it. Does not check
+that the executable exists; a missing one is reported by the first lookup.
+
+Parameters: ~
+  - {opts} (`zoxide.Opts?`)                                      *zoxide.Opts*
+    - {exe} (`string?`) The `zoxide` executable: a name on `$PATH` or a path.
+      Default: `'zoxide'`.
+>lua
+  require('zoxide').setup({ exe = '/opt/bin/zoxide' })
+<
+------------------------------------------------------------------------------
+QUERY                                                         *zoxide.query()*
+
+`zoxide.query({patterns})`
+
+Find directories matching every pattern.
+
+Parameters: ~
+  - {patterns} (`string[]`) Search terms. Passing none is an error.
+
+Returns (multiple): ~
+  - (`zoxide.Match[]?`) Best match first. Empty when nothing matched, `nil`
+    when the lookup failed.
+  - (`string?`) Why the lookup failed.
+
+                                                                *zoxide.Match*
+Fields of `zoxide.Match`: ~
+  - {path} (`string`) Absolute path of the directory.
+  - {score} (`number`) Frecency. Higher is a better match.
+>lua
+  local matches, err = require('zoxide').query({ 'dot', 'nvim' })
+
+  if not matches then
+    vim.notify(err, vim.log.levels.ERROR)
+  elseif matches[1] then
+    print(matches[1].path, matches[1].score)
+  end
+<
+------------------------------------------------------------------------------
+JUMP                                                           *zoxide.jump()*
+
+`zoxide.jump({patterns})`
+
+Open the best match in the current window and make it the window's working
+directory, like |:lcd|. A lone pattern naming a real directory is opened
+as is, without a lookup. Warns and stays put when nothing matches or the
+lookup fails.
+
+Parameters: ~
+  - {patterns} (`string[]`) Search terms. Passing none is an error.
+>lua
+  require('zoxide').jump({ 'dot', 'nvim' })
+  require('zoxide').jump({ '~/projects' })
+<
+------------------------------------------------------------------------------
+COMPLETE                                                   *zoxide.complete()*
+
+`zoxide.complete({arglead}, {cmdline}, {cursorpos})`
+
+Suggest directories for the pattern under the cursor. This is a
+|:command-completion-customlist| function, so other commands can use it.
+Suggests nothing unless the command line holds exactly one pattern.
+
+Parameters: ~
+  - {arglead} (`string`) The argument being completed.
+  - {cmdline} (`string`) The whole command line.
+  - {cursorpos} (`integer`) Byte offset of the cursor in {cmdline}.
+
+Return: ~
+  - (`zoxide.Completion[]`) Best match first. Empty when the lookup fails.
+
+                                                           *zoxide.Completion*
+Fields of `zoxide.Completion`: ~
+  - {word} (`string`) The path, escaped to stay one argument.
+  - {abbr} (`string`) The path as displayed, with `~` for home.
+  - {menu} (`string`) The match's score.
+
+See |zoxide-examples-command| for usage.
+
+==============================================================================
+EXAMPLES                                                     *zoxide-examples*
+
+------------------------------------------------------------------------------
+PICK A MATCH                                          *zoxide-examples-picker*
+
+Choose from every match instead of taking the best one:
+>lua
+  vim.keymap.set('n', '<leader>z', function()
+    local zoxide = require('zoxide')
+
+    vim.ui.input({ prompt = 'Directory: ' }, function(input)
+      local patterns = vim.split(input or '', '%s+', { trimempty = true })
+      if #patterns == 0 then
+        return
+      end
+
+      local matches, err = zoxide.query(patterns)
+      if not matches then
+        vim.notify(err, vim.log.levels.ERROR)
+        return
+      end
+
+      vim.ui.select(matches, {
+        prompt = 'Jump to',
+        format_item = function(match)
+          return vim.fn.fnamemodify(match.path, ':~')
+        end,
+      }, function(match)
+        if match then
+          zoxide.jump({ match.path })
+        end
+      end)
+    end)
+  end, { desc = 'Pick a zoxide directory' })
+<
+------------------------------------------------------------------------------
+CUSTOM COMMAND                                       *zoxide-examples-command*
+
+Jump in a new tab, with the same completion as |:Z|:
+>lua
+  vim.api.nvim_create_user_command('Tz', function(opts)
+    vim.cmd.tabnew()
+    require('zoxide').jump(opts.fargs)
+  end, {
+    desc = 'Jump to a directory in a new tab',
+    nargs = '+',
+    complete = function(...)
+      return require('zoxide').complete(...)
+    end,
+  })
+<
+vim: ft=help tw=78:
