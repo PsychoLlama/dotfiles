@@ -4,7 +4,8 @@
 
 local M = {}
 
---- Jump to the directory best matching `patterns`. Backs `:Z`.
+--- Open the directory best matching `patterns` and make it the window's
+--- working directory. Backs `:Z`.
 --- @param patterns string[] Search terms, e.g. `{ 'dot', 'nvim' }`.
 function M.jump(patterns)
   require('zoxide.jump').run(patterns)
