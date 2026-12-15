@@ -6,12 +6,7 @@ describe('zoxide.cli', function()
 
   --- Fake the process `vim.system` would spawn.
   --- @param result { code: integer, stdout?: string, stderr?: string }
-  --- @param installed? boolean Whether `zoxide` is on the path. Default: true.
-  local function stub_system(result, installed)
-    stub(vim.fn, 'executable', function()
-      return installed == false and 0 or 1
-    end)
-
+  local function stub_system(result)
     return stub(vim, 'system', function()
       return {
         wait = function()
@@ -53,14 +48,15 @@ describe('zoxide.cli', function()
       assert.equal('zoxide: bad database', err)
     end)
 
-    it('reports a missing executable instead of spawning', function()
-      local system = stub_system({ code = 0 }, false)
+    it('reports an executable that cannot be spawned', function()
+      stub(vim, 'system', function()
+        error('ENOENT: no such file or directory')
+      end)
 
       local paths, err = cli.query({ 'dot' })
 
       assert.is_nil(paths)
-      assert.equal('`zoxide` is not installed', err)
-      assert.stub(system).was.not_called()
+      assert.matches('could not run `zoxide`: .*ENOENT', err or '')
     end)
   end)
 end)

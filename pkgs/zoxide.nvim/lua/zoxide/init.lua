@@ -4,6 +4,12 @@
 
 local M = {}
 
+--- Configure the plugin. Optional: without it, `zoxide` is found on `$PATH`.
+--- @param opts? zoxide.Opts
+function M.setup(opts)
+  require('zoxide.config').set(opts)
+end
+
 --- Open the directory best matching `patterns` and make it the window's
 --- working directory. Backs `:Z`.
 --- @param patterns string[] Search terms, e.g. `{ 'dot', 'nvim' }`.

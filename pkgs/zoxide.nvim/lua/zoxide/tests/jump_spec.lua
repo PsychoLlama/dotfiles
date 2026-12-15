@@ -52,11 +52,11 @@ describe('zoxide.jump', function()
   end)
 
   it('warns with the driver error when the lookup fails', function()
-    use_driver(nil, '`zoxide` is not installed')
+    use_driver(nil, 'could not run `zoxide`')
 
     jump.run({ 'dot' })
 
-    assert.matches('not installed', notify.calls[1].refs[1])
+    assert.matches('could not run', notify.calls[1].refs[1])
     assert.equal(origin, vim.fn.getcwd())
   end)
 end)

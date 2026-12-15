@@ -1,7 +1,7 @@
 --- @brief
 --- Driver backed by the `zoxide` executable. Nothing else invokes it.
 
-local EXECUTABLE = 'zoxide'
+local config = require('zoxide.config')
 
 --- Lookups block the editor, so give up rather than hang.
 local TIMEOUT_MS = 2000
@@ -11,14 +11,18 @@ local TIMEOUT_MS = 2000
 --- @return string? stdout
 --- @return string? err
 local function exec(args)
-  if vim.fn.executable(EXECUTABLE) ~= 1 then
-    return nil, '`zoxide` is not installed'
+  local exe = config.get().exe
+
+  local spawned, process = pcall(
+    vim.system,
+    { exe, unpack(args) },
+    { text = true }
+  )
+  if not spawned then
+    return nil, ('could not run `%s`: %s'):format(exe, process)
   end
 
-  local result = vim
-    .system({ EXECUTABLE, unpack(args) }, { text = true })
-    :wait(TIMEOUT_MS)
-
+  local result = process:wait(TIMEOUT_MS)
   if result.code ~= 0 then
     return nil, vim.trim(result.stderr or '')
   end
