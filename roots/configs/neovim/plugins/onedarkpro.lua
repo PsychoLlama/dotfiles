@@ -4,7 +4,37 @@ local odp_helpers = require('onedarkpro.helpers')
 local colors = odp_helpers.get_colors('onedark')
 local bg_color = '#1e1e1e'
 
+--- Every plugin is styled by default, installed or not.
+local function get_installed_plugins()
+  local supported = require('onedarkpro.config').config.plugins
+
+  -- These style more than the plugin they're named after.
+  local enabled = {
+    all = false,
+    diffview = true, -- Patches
+    lsp_semantic_tokens = true,
+    nvim_lsp = true, -- Diagnostics
+    render_markdown = true, -- Headings
+    treesitter = true,
+  }
+
+  for _, plugin in ipairs(require('core.pkg').list_bundled()) do
+    -- The suffix is inconsistent: `telescope`, but `flash_nvim`.
+    local name = plugin.name:gsub('%W', '_')
+    local short_name = name:gsub('_nvim$', '')
+
+    for _, key in ipairs({ name, short_name }) do
+      if supported[key] ~= nil then
+        enabled[key] = true
+      end
+    end
+  end
+
+  return enabled
+end
+
 odp.setup({
+  plugins = get_installed_plugins(),
   options = {
     transparency = true,
   },
