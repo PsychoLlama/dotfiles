@@ -253,8 +253,7 @@
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "rhizome": "rhizome",
-        "systems": "systems",
-        "teleport-vim": "teleport-vim"
+        "systems": "systems"
       }
     },
     "systems": {
@@ -269,29 +268,6 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
-        "type": "github"
-      }
-    },
-    "teleport-vim": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-unstable"
-        ],
-        "systems": [
-          "systems"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795905593,
-        "narHash": "sha256-ikUCFLn69OctJ1n3uKltChxmM41HB4gzEGp9Awiz78s=",
-        "owner": "PsychoLlama",
-        "repo": "teleport.vim",
-        "rev": "59ece17efb57d548a2bb20c13f5498da471dd13f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "PsychoLlama",
-        "repo": "teleport.vim",
         "type": "github"
       }
     }

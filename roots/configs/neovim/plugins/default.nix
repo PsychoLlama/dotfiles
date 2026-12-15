@@ -77,7 +77,6 @@ in
         (plugin "nvim-treesitter-textobjects" ./nvim-treesitter-textobjects.lua)
 
         (plugin "onedarkpro-nvim" ./onedarkpro.lua)
-        (plugin "teleport-vim" ./teleport.lua)
         (plugin "telescope-fzf-native-nvim" ./telescope-fzf-native.lua)
         (plugin "telescope-nvim" ./telescope.lua)
 

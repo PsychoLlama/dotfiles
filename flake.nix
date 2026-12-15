@@ -48,14 +48,6 @@
       };
     };
 
-    teleport-vim = {
-      url = "github:PsychoLlama/teleport.vim";
-      inputs = {
-        nixpkgs.follows = "nixpkgs-unstable";
-        systems.follows = "systems";
-      };
-    };
-
     rhizome = {
       url = "github:PsychoLlama/rhizome.nix";
       inputs = {
