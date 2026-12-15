@@ -1,11 +1,6 @@
-local gitlinker = require('gitlinker')
-
-gitlinker.setup({
-  -- mappings = nil,
-})
-
+-- `setup()` is optional and always adds a `<leader>gy` mapping. Skip it.
 vim.keymap.set('n', '<leader>l', function()
-  gitlinker.get_buf_range_url(vim.fn.mode())
+  require('gitlinker').get_buf_range_url(vim.fn.mode())
 end)
 
 -- TODO: Figure out why this doesn't work with `keymap.set(...)`.
