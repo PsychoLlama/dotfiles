@@ -19,4 +19,5 @@ pkgs.vimPlugins
   navitron-nvim = external inputs.navitron-nvim;
   note-nvim = pkgs.callPackage ./note.nvim { };
   teleport-vim = external inputs.teleport-vim;
+  zoxide-nvim = pkgs.callPackage ./zoxide.nvim { };
 }

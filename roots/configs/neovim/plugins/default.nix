@@ -92,6 +92,7 @@ in
         (plugin "vim-fugitive" null)
         (plugin "vim-repeat" null)
         (plugin "vim-surround" null)
+        (plugin "zoxide-nvim" null)
       ];
   };
 

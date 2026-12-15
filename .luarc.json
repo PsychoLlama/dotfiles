@@ -11,7 +11,8 @@
       "${3rd}/luassert/library",
       "roots/platform/neovim/runtime",
       "pkgs/dotfiles.nvim",
-      "pkgs/note.nvim"
+      "pkgs/note.nvim",
+      "pkgs/zoxide.nvim"
     ],
     "ignoreDir": [".direnv", ".claude"]
   }
