@@ -1,6 +1,5 @@
 # Every plugin. One with settings of its own gets a directory beside this.
 {
-  nixpkgs,
   platform,
   root,
   self,
@@ -20,12 +19,11 @@ in
 
   main = define.component {
     uses = {
-      inherit (nixpkgs) pkgs;
       inherit (platform.pkgs) vim-plugins;
     };
 
     provides =
-      { pkgs, vim-plugins }:
+      { vim-plugins }:
       [
         (plugin "cmp-buffer" null)
         (plugin "cmp-cmdline" null)
@@ -76,22 +74,7 @@ in
           package = vim-plugins.nvim-treesitter.withAllGrammars;
         })
 
-        # Nixpkgs tracks frozen master branch; main branch has nvim-treesitter compat fixes
-        (neovim.plugin {
-          name = "nvim-treesitter-textobjects";
-          config = ./nvim-treesitter-textobjects.lua;
-
-          package = vim-plugins.nvim-treesitter-textobjects.overrideAttrs {
-            doCheck = false;
-            version = "0-unstable-2026-01-02";
-            src = pkgs.fetchFromGitHub {
-              owner = "nvim-treesitter";
-              repo = "nvim-treesitter-textobjects";
-              rev = "28a3494c075ef0f353314f627546537e43c09592";
-              hash = "sha256-5VeIAW09my+4fqXbzVG7RnLXrjpXAk/g2vd7RbhNws8=";
-            };
-          };
-        })
+        (plugin "nvim-treesitter-textobjects" ./nvim-treesitter-textobjects.lua)
 
         (plugin "onedarkpro-nvim" ./onedarkpro.lua)
         (plugin "teleport-vim" ./teleport.lua)
