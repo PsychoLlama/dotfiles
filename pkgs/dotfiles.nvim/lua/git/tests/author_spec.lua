@@ -24,14 +24,17 @@ describe('git.author', function()
 
   describe('command', function()
     local snapshot
+    local bo
 
     before_each(function()
       snapshot = assert:snapshot()
+      bo = vim.bo
       author = require('git.author')
     end)
 
     after_each(function()
       snapshot:revert()
+      vim.bo = bo
     end)
 
     it('returns early if buffer is modified', function()
