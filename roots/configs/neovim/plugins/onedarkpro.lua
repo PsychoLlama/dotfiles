@@ -51,7 +51,7 @@ vim.api.nvim_set_hl(0, 'NormalFloat', {
   blend = 20,
 })
 
--- nvim-cmp selected option.
+-- Selected completion.
 vim.api.nvim_set_hl(0, 'PmenuSel', {
   bg = odp_helpers.lighten('bg', 10, 'onedark'),
   fg = 'NONE',

@@ -40,6 +40,7 @@ in
         '')
 
         (neovim.config ./neovim.lua)
+        (neovim.config ./completion.lua)
       ];
   };
 

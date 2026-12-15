@@ -26,10 +26,6 @@ in
     provides =
       { unstable, vim-plugins }:
       [
-        (plugin "cmp-buffer" null)
-        (plugin "cmp-cmdline" null)
-        (plugin "cmp-nvim-lsp" null)
-        (plugin "cmp-path" null)
         (plugin "deja-view-nvim" null)
         (plugin "dotfiles-nvim" null)
         (plugin "fzf-vim" null)
@@ -65,7 +61,6 @@ in
         })
 
         (plugin "nvim-autopairs" ./autopairs.lua)
-        (plugin "nvim-cmp" ./nvim-cmp.lua)
 
         # Bundle every grammar. `withAllGrammars` keeps the `nvim-treesitter`
         # pname, so this stays a single manifest entry rather than shadowing a
