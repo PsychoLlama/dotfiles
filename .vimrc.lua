@@ -14,9 +14,9 @@ require('core.pkg').override('note.nvim', function(plugin)
   })
 end)
 
-require('core.pkg').override('pick.nvim', function(plugin)
+require('core.pkg').override('picker.nvim', function(plugin)
   return vim.tbl_extend('force', plugin or {}, {
-    source = vim.fs.joinpath(repo, 'pkgs/pick.nvim'),
+    source = vim.fs.joinpath(repo, 'pkgs/picker.nvim'),
     type = 'path',
   })
 end)
