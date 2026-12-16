@@ -76,10 +76,9 @@ describe('pick.ui', function()
     assert.equal('abc', session.query)
   end)
 
-  it('maps the keys a picker asks for', function()
+  it('runs actions by key', function()
     local ran
     open({
-      keys = { ['<cr>'] = 'open' },
       actions = {
         open = function(item)
           ran = { item, vim.api.nvim_get_current_win() }

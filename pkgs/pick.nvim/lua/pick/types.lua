@@ -28,7 +28,7 @@
 --- @field format? fun(text: string): pick.Segment[] Style a row. Defaults to
 ---   the candidate as is.
 --- @field actions table<string, pick.Action<T>> Actions by name.
---- @field keys? table<string, string> Keymaps to action names.
+--- @field keys? pick.Keys Added to the keys every picker has.
 
 --- @class pick.Opts
 --- @field cwd? string Directory to search. Defaults to the working directory.

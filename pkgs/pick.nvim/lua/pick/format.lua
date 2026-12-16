@@ -1,6 +1,7 @@
 --- @brief
 --- Ready-made `format` functions for pickers.
 
+--- @class pick.Format
 local M = {}
 
 --- Put the file name first and dim the directory.

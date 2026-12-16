@@ -1,6 +1,3 @@
---- @class pick.File
---- @field path string Absolute path.
-
 --- @type pick.Picker<pick.File>
 return {
   name = 'files',
@@ -24,13 +21,5 @@ return {
 
   format = require('pick.format').path,
 
-  actions = {
-    open = function(file)
-      vim.cmd.edit(vim.fn.fnameescape(file.path))
-    end,
-  },
-
-  keys = {
-    ['<cr>'] = 'open',
-  },
+  actions = require('pick.actions').file,
 }

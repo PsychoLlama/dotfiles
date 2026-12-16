@@ -27,6 +27,30 @@ Requires Neovim 0.13 and `fzf`. The built-in pickers also need `fd`.
 API                                                                 *pick-api*
 
 ------------------------------------------------------------------------------
+SETUP                                                           *pick.setup()*
+
+`pick.setup({opts})`
+
+Change the settings every picker shares. Optional.
+
+Parameters: ~
+  - {opts} (`pick.Config?`)                                      *pick.Config*
+    - {keys} (|pick.Keys|?) Added to the default |pick-keymaps|.
+
+                                                                   *pick.Keys*
+Keys map to a name: one of the picker's actions, or a command from
+|pick-keymaps|. They are grouped by mode. `false` unmaps a key. A picker's own
+{keys} win over `setup()`, which wins over the defaults. Names a picker
+doesn't have are skipped.
+>lua
+  require('pick').setup({
+    keys = {
+      i = { ['<c-k>'] = 'up', ['<c-j>'] = 'down' },
+      n = { ['q'] = 'close', ['<esc>'] = false },
+    },
+  })
+<
+------------------------------------------------------------------------------
 OPEN                                                             *pick.open()*
 
 `pick.open({picker}, {opts})`
@@ -74,11 +98,7 @@ Built-in pickers live on `pick.pickers` and load on first use.
 
 Files below the directory, including hidden ones, respecting ignore files.
 
-Item: ~
-  - {path} (`string`) Absolute path.
-
-Actions: ~
-  - `open` (<CR>) Edit the file.
+Items are |pick.File|. Actions are |pick.actions.file|.
 
 ------------------------------------------------------------------------------
 DEFINING PICKERS                                                 *pick.Picker*
@@ -93,8 +113,8 @@ Fields of `pick.Picker`: ~
   - {format} (`fun(text): pick.Segment[]?`) Styles a candidate. Default: show
     it as is.
   - {actions} (`table<string, pick.Action>`) Actions by name.
-  - {keys} (`table<string, string>?`) Maps keys to action names, in normal and
-    insert mode.
+  - {keys} (|pick.Keys|?) Keys for this picker. An action named `open`,
+    `split`, `vsplit` or `tab` already has one.
 
                                                                  *pick.Action*
 `pick.Action` is a `fun(item, ctx)`. It runs after the picker closes, in the
@@ -116,19 +136,45 @@ Fields of `pick.Segment`: ~
     source = {
       command = { 'git', 'ls-files', '--modified', '-z' },
       parse = function(text, ctx)
-        return vim.fs.joinpath(ctx.cwd, text)
+        return { path = vim.fs.joinpath(ctx.cwd, text) }
       end,
     },
-    actions = {
-      open = function(path)
-        vim.cmd.edit(vim.fn.fnameescape(path))
-      end,
-    },
-    keys = { ['<cr>'] = 'open' },
+    actions = require('pick').actions.file,
   }
 
   require('pick').open(changed_files)
 <
+==============================================================================
+ACTIONS                                                         *pick-actions*
+
+Ready-made actions live on `pick.actions`, grouped by the items they take.
+They are plain functions and work without a picker.
+
+                                                           *pick.actions.file*
+`pick.actions.file`
+
+  - `open` Show the file in the current window.
+  - `split` Show it in a horizontal split.
+  - `vsplit` Show it in a vertical split.
+  - `tab` Show it in a new tab.
+
+                                                                   *pick.File*
+Fields of `pick.File`: ~
+  - {path} (`string`) Absolute path.
+  - {buffer} (`integer?`) An existing buffer to show instead of {path}.
+  - {line} (`integer?`) Where to put the cursor, from one.
+  - {column} (`integer?`) In bytes, from one.
+>lua
+  require('pick').actions.file.vsplit({ path = '/etc/hosts', line = 3 })
+<
+==============================================================================
+FORMATS                                                         *pick-formats*
+
+Ready-made {format} functions live on `pick.format`.
+
+                                                          *pick.format.path()*
+`pick.format.path` puts the file name first and dims the directory.
+
 ==============================================================================
 SESSIONS                                                        *pick.Session*
 
@@ -191,16 +237,21 @@ Session:on({event}, {handler})
 ==============================================================================
 KEYMAPS                                                         *pick-keymaps*
 
-Set in the prompt. Results are listed from the bottom up, so moving up moves
-towards worse matches. Counts work in normal mode.
+The defaults. Change them with |pick.setup()|. Results are listed from the
+bottom up, so moving up moves towards worse matches. Counts work in normal
+mode.
 
-Mode    Key             Effect ~
-n, i    <Up> <C-p>      Select the result above.
-n       k               Select the result above.
-n, i    <Down> <C-n>    Select the result below.
-n       j               Select the result below.
-n, i    <C-c>           Close the picker.
-n       <Esc>           Close the picker.
+Mode    Key             Name            Effect ~
+n, i    <CR>            `open`          Run the picker's `open` action.
+n, i    <C-x>           `split`         Run the picker's `split` action.
+n, i    <C-v>           `vsplit`        Run the picker's `vsplit` action.
+n, i    <C-t>           `tab`           Run the picker's `tab` action.
+n, i    <Up> <C-p>      `up`            Select the result above.
+n       k               `up`            Select the result above.
+n, i    <Down> <C-n>    `down`          Select the result below.
+n       j               `down`          Select the result below.
+n, i    <C-c>           `close`         Close the picker.
+n       <Esc>           `close`         Close the picker.
 
 Leaving the prompt's window also closes the picker.
 

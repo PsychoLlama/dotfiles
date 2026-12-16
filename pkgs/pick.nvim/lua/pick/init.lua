@@ -1,9 +1,23 @@
 --- @brief
 --- Public API. Submodules load on first use, so requiring this is cheap.
 
+--- @class pick
+--- @field actions pick.Actions
+--- @field format pick.Format
+--- @field pickers pick.Pickers
 local M = {}
 
-M.pickers = require('pick.pickers')
+local SUBMODULES = {
+  actions = true,
+  format = true,
+  pickers = true,
+}
+
+--- Change the settings every picker shares. Optional.
+--- @param opts? pick.Config
+function M.setup(opts)
+  require('pick.config').set(opts)
+end
 
 --- Start a picker without a window.
 --- @generic T
@@ -26,4 +40,11 @@ function M.open(picker, opts)
   return session
 end
 
-return M
+return setmetatable(M, {
+  __index = function(_, name)
+    if SUBMODULES[name] then
+      M[name] = require('pick.' .. name)
+      return M[name]
+    end
+  end,
+})
