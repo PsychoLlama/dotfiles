@@ -57,13 +57,14 @@ in
                   font = "Monospace 12";
                   frame_color = "#3f3f3f";
                   frame_width = 2;
-                  geometry = "300x5-30+20";
                   idle_threshold = 120;
                   markup = "full";
                   sort = true;
 
                   max_icon_size = 32;
                   min_icon_size = 0;
+
+                  origin = "top-left";
 
                   mouse_left_click = "do_action, close_current";
                   mouse_middle_click = "close_all";
@@ -79,7 +80,7 @@ in
                 urgency_normal = {
                   background = "#1e1e1e";
                   foreground = "#bfc5ce";
-                  timeout = 10;
+                  timeout = 20;
                 };
 
                 urgency_critical = {
