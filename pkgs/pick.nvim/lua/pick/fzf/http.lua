@@ -7,7 +7,7 @@ local M = {}
 --- @param path string
 --- @param body? string
 --- @return string
-function M.encode(method, path, body)
+local function encode(method, path, body)
   local lines = { ('%s %s HTTP/1.1'):format(method, path), 'Host: fzf' }
 
   -- `fzf` rejects an explicit length of zero.
@@ -20,7 +20,7 @@ end
 
 --- @param response string
 --- @return string? body `nil` unless the request succeeded.
-function M.decode(response)
+local function decode(response)
   if not response:match('^HTTP/%d%.%d 200 ') then
     return nil
   end
@@ -66,7 +66,7 @@ function M.request(socket, method, path, body)
         table.insert(chunks, chunk)
       end)
 
-      pipe:write(M.encode(method, path, body))
+      pipe:write(encode(method, path, body))
     end)
 
     return {
@@ -79,7 +79,7 @@ function M.request(socket, method, path, body)
     }
   end)
 
-  return M.decode(response --[[@as string]])
+  return decode(response --[[@as string]])
 end
 
 return M

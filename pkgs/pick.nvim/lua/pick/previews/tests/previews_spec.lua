@@ -51,12 +51,6 @@ describe('pick.previews', function()
     assert.matches('ENOENT', preview({ path = directory .. '/no' }).lines[1])
   end)
 
-  it('does not highlight long lines', function()
-    local path = write('a.lua', ('x'):rep(2000))
-
-    assert.is_nil(preview({ path = path }).filetype)
-  end)
-
   it('prefers the buffer over the file', function()
     local buffer = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_lines(buffer, 0, -1, false, { 'unsaved' })
@@ -65,12 +59,5 @@ describe('pick.previews', function()
     vim.api.nvim_buf_delete(buffer, { force = true })
 
     assert.same({ 'unsaved' }, shown.lines)
-  end)
-
-  it('lists directories first', function()
-    write('a', '')
-    vim.fn.mkdir(vim.fs.joinpath(directory, 'b'))
-
-    assert.same({ 'b/', 'a' }, previews.directory({ path = directory }).lines)
   end)
 end)

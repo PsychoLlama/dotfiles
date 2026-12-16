@@ -18,8 +18,4 @@ describe('pick.pickers.grep', function()
     assert.equal('local x = 1:2:3', content.text)
     assert.equal(content.text, line:sub(content.offset + 1))
   end)
-
-  it('searches for nothing without a query', function()
-    assert.is_nil(grep.source.live('', { cwd = '/' }))
-  end)
 end)

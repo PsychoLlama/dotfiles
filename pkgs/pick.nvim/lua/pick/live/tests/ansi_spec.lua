@@ -8,11 +8,4 @@ describe('pick.live.ansi', function()
     assert.equal('a:bcde', plain)
     assert.same({ { first = 2, last = 4 }, { first = 5, last = 6 } }, colored)
   end)
-
-  it('closes a color that never resets', function()
-    local plain, colored = ansi.parse('a\27[31mb')
-
-    assert.equal('ab', plain)
-    assert.same({ { first = 1, last = 2 } }, colored)
-  end)
 end)

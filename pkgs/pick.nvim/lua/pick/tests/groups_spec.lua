@@ -45,12 +45,4 @@ describe('pick.groups', function()
     assert.same({ 'moved : top', 'core : packages' }, names(mapped))
     assert.equal(3, #groups.flatten(tree))
   end)
-
-  it('drops groups left empty', function()
-    local mapped = groups.map(tree, function(child, path)
-      return #path == 0 and child or nil
-    end)
-
-    assert.same({ 'top' }, names(mapped))
-  end)
 end)

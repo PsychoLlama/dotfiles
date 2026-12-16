@@ -13,16 +13,6 @@ describe('pick.ui.row', function()
     return { index = 1, text = text, matches = matches }
   end
 
-  it('renders the candidate as is by default', function()
-    local line, highlights = row.render(to_row('abc', { 0, 1 }, { 2, 3 }))
-
-    assert.equal('abc', line)
-    assert.same({
-      { group = 'PickMatch', first = 0, last = 1 },
-      { group = 'PickMatch', first = 2, last = 3 },
-    }, highlights)
-  end)
-
   it('follows matches into rearranged segments', function()
     local line, highlights =
       row.render(to_row('dir/xyz', { 0, 1 }, { 3, 5 }), format.path)

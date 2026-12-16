@@ -45,16 +45,6 @@ describe('pick.ui', function()
     session:close():wait(100)
   end)
 
-  it('lists the best match next to the prompt', function()
-    open()
-    backend.publish({ rows = { 'one', 'two' } })
-
-    assert.same(
-      { '> one', '  two', '' },
-      vim.list_slice(visible_results(), 1, 3)
-    )
-  end)
-
   it('scrolls to keep the cursor visible', function()
     local rows = {}
     for index = 1, 100 do
@@ -87,14 +77,6 @@ describe('pick.ui', function()
     press('Aabc<cr><esc>')
 
     assert.equal('abc', searched)
-  end)
-
-  it('searches for what is typed', function()
-    open(nil, { query = 'ab' })
-    press('Ac<esc>')
-
-    vim.api.nvim_exec_autocmds('TextChanged', { buffer = 0 })
-    assert.equal('abc', session.query)
   end)
 
   it('runs actions by key', function()

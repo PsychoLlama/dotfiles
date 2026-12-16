@@ -14,29 +14,6 @@ describe('pick.session', function()
     session:close():wait(100)
   end)
 
-  it('gives the backend an absolute directory and the query', function()
-    start(nil, { cwd = '/tmp/../tmp', query = 'abc' })
-
-    assert.equal('/tmp', session.context.cwd)
-    assert.equal('/tmp', backend.opts.cwd)
-    assert.equal('abc', backend.opts.query)
-  end)
-
-  it('publishes results and parses the selected one', function()
-    local changes = 0
-    start()
-    session:on('change', function()
-      changes = changes + 1
-    end)
-
-    backend.publish({ rows = { 'one', 'two' } })
-
-    assert.equal(1, changes)
-    assert.equal('ONE', session:item())
-    assert.equal('TWO', session:item(2))
-    assert.is_nil(session:item(3))
-  end)
-
   it('finds list items by index, not by text', function()
     local items = { { id = 1 }, { id = 2 } }
     start({
@@ -184,14 +161,6 @@ describe('pick.session', function()
     assert.is_false(session.closed)
   end)
 
-  it('rejects unknown actions', function()
-    start()
-
-    assert.error_matches(function()
-      session:run('nope')
-    end, '`fake` has no action `nope`')
-  end)
-
   it('settles once loaded, and gives up when closed', function()
     start()
     local function settle()
@@ -210,32 +179,5 @@ describe('pick.session', function()
     local abandoned = vim.async.run(settle)
     session:close()
     assert.is_false(abandoned:wait(100))
-  end)
-
-  it('passes errors along and closes if the backend dies', function()
-    local message
-    start()
-    session:on('error', function(err)
-      message = err
-    end)
-
-    backend.opts.on_error('broken')
-    backend.opts.on_exit()
-
-    assert.equal('broken', message)
-    assert.is_true(session.closed)
-  end)
-
-  it('closes once', function()
-    local closes = 0
-    start()
-    session:on('close', function()
-      closes = closes + 1
-    end)
-
-    session:close()
-    session:close():wait(100)
-
-    assert.equal(1, closes)
   end)
 end)

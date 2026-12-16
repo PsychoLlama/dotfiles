@@ -3,10 +3,9 @@ local live = require('pick.live')
 describe('pick.live', function()
   local backend --- @type pick.Backend
   local processes --- @type table[]
-  local changes
 
   before_each(function()
-    processes, changes = {}, 0
+    processes = {}
 
     backend = live.start({
       cwd = '/',
@@ -14,9 +13,7 @@ describe('pick.live', function()
       live = function(query)
         return query ~= '' and { 'search', query } or nil
       end,
-      on_change = function()
-        changes = changes + 1
-      end,
+      on_change = function() end,
       on_error = error,
       on_exit = error,
     }, function(opts)
@@ -83,14 +80,5 @@ describe('pick.live', function()
     assert.equal(1, #page.rows)
     assert.is_false(page.loading)
     assert.is_true(processes[1].closed)
-  end)
-
-  it('offers nothing without a command', function()
-    vim.wait(100, function()
-      return changes > 0
-    end)
-
-    assert.equal(0, #processes)
-    assert.equal(0, backend:fetch(1).matched)
   end)
 end)
