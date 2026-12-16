@@ -74,8 +74,6 @@ in
 
         (plugin "onedarkpro-nvim" ./onedarkpro.lua)
         (plugin "pick-nvim" ./pick.lua)
-        (plugin "telescope-fzf-native-nvim" ./telescope-fzf-native.lua)
-        (plugin "telescope-nvim" ./telescope.lua)
 
         # Defer treesj until its keymap is used (~13ms saved)
         (neovim.plugin {

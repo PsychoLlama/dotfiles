@@ -19,7 +19,7 @@ local function get_installed_plugins()
   }
 
   for _, plugin in ipairs(require('core.pkg').list_bundled()) do
-    -- The suffix is inconsistent: `telescope`, but `flash_nvim`.
+    -- The suffix is inconsistent: `gitsigns`, but `flash_nvim`.
     local name = plugin.name:gsub('%W', '_')
     local short_name = name:gsub('_nvim$', '')
 
