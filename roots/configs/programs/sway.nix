@@ -89,7 +89,7 @@ in
 
           # Shared by window titles and the bar. Matches waybar's CSS font family.
           font = {
-            names = [ "Fira Code" ];
+            names = [ "FiraCode Nerd Font Propo" ];
             size = 10.0;
           };
         in
