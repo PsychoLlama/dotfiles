@@ -28,6 +28,7 @@ pick.Opts	pick.txt	/*pick.Opts*
 pick.Page	pick.txt	/*pick.Page*
 pick.Picker	pick.txt	/*pick.Picker*
 pick.Preview	pick.txt	/*pick.Preview*
+pick.Ranking	pick.txt	/*pick.Ranking*
 pick.Segment	pick.txt	/*pick.Segment*
 pick.Session	pick.txt	/*pick.Session*
 pick.Session:close()	pick.txt	/*pick.Session:close()*

@@ -90,6 +90,7 @@ function M.start(opts)
       '--read0',
       '--listen=' .. socket,
       '--query=' .. opts.query,
+      '--scheme=' .. (opts.ranking or 'default'),
       '--bind=start,load,result:bell',
     },
 

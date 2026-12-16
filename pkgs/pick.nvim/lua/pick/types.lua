@@ -4,11 +4,15 @@
 --- @class pick.Context
 --- @field cwd string Absolute path of the directory to search.
 
+--- What makes a better match. `path` prefers matches in the file name.
+--- @alias pick.Ranking 'default'|'path'
+
 --- Offers what a command prints.
 --- @class pick.source.Command<T>
 --- @field command string[] Runs in `cwd`. Ends each candidate with a NUL byte.
 --- @field parse fun(text: string, ctx: pick.Context): T Turn a candidate into
 ---   an item. Only called for candidates that get used.
+--- @field ranking? pick.Ranking
 
 --- Offers what a command finds, running it again for every query.
 --- @class pick.source.Live<T>
@@ -20,6 +24,7 @@
 --- @class pick.source.List<T>
 --- @field items fun(ctx: pick.Context): T[]
 --- @field text fun(item: T): string The candidate to show and search.
+--- @field ranking? pick.Ranking
 
 --- What to offer.
 --- @alias pick.Source<T>
@@ -95,6 +100,7 @@
 --- @field command? string[] Prints the candidates.
 --- @field candidates? string[] The candidates themselves.
 --- @field live? fun(query: string): string[]? Command answering a query.
+--- @field ranking? pick.Ranking
 --- @field cwd string
 --- @field query string
 --- @field on_change fun() A fetch would return something new.

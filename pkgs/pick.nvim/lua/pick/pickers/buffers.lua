@@ -6,6 +6,8 @@ return {
   name = 'buffers',
 
   source = {
+    ranking = 'path',
+
     items = function()
       local current = vim.api.nvim_get_current_buf()
       local buffers = vim.tbl_filter(function(info)

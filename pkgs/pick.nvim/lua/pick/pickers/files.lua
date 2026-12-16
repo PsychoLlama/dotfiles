@@ -3,6 +3,8 @@ return {
   name = 'files',
 
   source = {
+    ranking = 'path',
+
     -- stylua: ignore
     command = {
       'fd',

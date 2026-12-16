@@ -150,6 +150,7 @@ Offer what a command prints, and let `fzf` search it: ~
   - {command} (`string[]`) Ends each candidate with a NUL byte.
   - {parse} (`fun(text, ctx): item`) Turns a candidate into an item. Only
     called for candidates that get used.
+  - {ranking} (`string?`) See below.
 
 Offer what a command finds, running it again for every query: ~
   - {live} (`fun(query, ctx): string[]?`) Returns the command, or `nil` to
@@ -160,6 +161,12 @@ Offer what a command finds, running it again for every query: ~
 Offer a list, and let `fzf` search it: ~
   - {items} (`fun(ctx): item[]`)
   - {text} (`fun(item): string`) The candidate to show and search.
+  - {ranking} (`string?`) See below.
+
+                                                                *pick.Ranking*
+{ranking} decides what makes a better match, as `--scheme` does for `fzf`: ~
+  - `'default'` Suits any text. The same order as piping into `fzf`.
+  - `'path'` Prefers matches in the file name over its directories.
 
                                                                  *pick.Action*
 `pick.Action` is a `fun(item, ctx)`. It runs after the picker closes, in the

@@ -76,6 +76,7 @@ function M.start(picker, opts, start_backend)
     command = connection.input.command,
     candidates = connection.input.candidates,
     live = connection.input.live,
+    ranking = connection.input.ranking,
     cwd = self.context.cwd,
     query = query,
     on_change = self.refresh,

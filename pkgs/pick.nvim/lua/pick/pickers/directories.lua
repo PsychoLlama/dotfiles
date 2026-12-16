@@ -6,6 +6,8 @@ return {
   name = 'directories',
 
   source = {
+    ranking = 'path',
+
     -- stylua: ignore
     command = {
       'fd',
@@ -15,10 +17,13 @@ return {
       '--color', 'never',
       '--strip-cwd-prefix=always',
       '--print0',
+
+      -- Leaves out the trailing slash, which would count as an empty name.
+      '--format', '{}',
     },
 
     parse = function(text, ctx)
-      return { path = vim.fs.joinpath(ctx.cwd, (text:gsub('/$', ''))) }
+      return { path = vim.fs.joinpath(ctx.cwd, text) }
     end,
   },
 

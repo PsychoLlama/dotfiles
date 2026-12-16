@@ -7,6 +7,7 @@ local M = {}
 --- @field command? string[]
 --- @field candidates? string[]
 --- @field live? fun(query: string): string[]?
+--- @field ranking? pick.Ranking
 
 --- @class pick.source.Connection<T>
 --- @field start pick.Backend.Start
@@ -39,7 +40,10 @@ function M.connect(source, ctx)
 
     return {
       start = require('pick.fzf').start,
-      input = { candidates = vim.tbl_map(source.text, items) },
+      input = {
+        candidates = vim.tbl_map(source.text, items),
+        ranking = source.ranking,
+      },
       item = function(row)
         return items[row.index]
       end,
@@ -49,7 +53,7 @@ function M.connect(source, ctx)
   return {
     start = require('pick.fzf').start,
     item = parse,
-    input = { command = source.command },
+    input = { command = source.command, ranking = source.ranking },
   }
 end
 
