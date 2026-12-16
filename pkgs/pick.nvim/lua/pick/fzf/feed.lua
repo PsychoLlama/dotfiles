@@ -1,13 +1,15 @@
 --- @brief
---- Runs a command with its output going straight into a named pipe. Nothing
---- passes through Lua, however much it prints.
+--- Fills a named pipe with candidates.
+
+local process = require('pick.process')
 
 local uv = vim.uv
 
 local M = {}
 
 --- @class pick.fzf.feed.Opts
---- @field command string[]
+--- @field command string[] Prints straight into the pipe. Nothing passes
+---   through Lua, however much it is.
 --- @field cwd string
 --- @field pipe string Path to a named pipe.
 --- @field on_error fun(message: string) Not called after `close()`.
@@ -19,72 +21,36 @@ local M = {}
 --- @return pick.fzf.Feed
 function M.start(opts)
   local closed, opened = false, false
-  local process --- @type uv.uv_process_t?
-
-  local fail = vim.schedule_wrap(function(message)
-    if not closed then
-      opts.on_error(message)
-    end
-  end)
+  local source --- @type pick.Process?
 
   --- @param output integer File descriptor.
-  local function spawn(output)
-    local name = opts.command[1]
-    local stderr = assert(uv.new_pipe(false))
-    local messages = {}
-    local exit_code --- @type integer?
-
-    local function finish()
-      if exit_code and exit_code ~= 0 and stderr:is_closing() then
-        local reason = vim.trim(table.concat(messages))
-        fail(
-          reason ~= '' and reason
-            or ('`%s` exited with code %d'):format(name, exit_code)
-        )
-      end
-    end
-
-    --- @diagnostic disable-next-line: missing-fields
-    local handle, err = uv.spawn(name, {
-      args = vim.list_slice(opts.command, 2),
+  local function run(output)
+    source = process.spawn({
+      command = opts.command,
       cwd = opts.cwd,
-      stdio = { nil, output, stderr },
-    }, function(code)
-      if process then
-        process:close()
-        process = nil
-      end
-
-      exit_code = code
-      finish()
-    end)
-
-    if not handle then
-      stderr:close()
-      return fail(('could not run `%s`: %s'):format(name, err))
-    end
-
-    process = handle --[[@as uv.uv_process_t]]
-    stderr:read_start(function(_, chunk)
-      if not chunk then
-        stderr:close()
-        finish()
-      elseif #messages < 10 then
-        table.insert(messages, chunk)
-      end
-    end)
+      output = output,
+      on_exit = function(code, message)
+        if code ~= 0 then
+          opts.on_error(
+            message ~= '' and message
+              or ('`%s` exited with code %d'):format(opts.command[1], code)
+          )
+        end
+      end,
+    })
   end
 
   -- Waits for a reader.
-  uv.fs_open(opts.pipe, 'w', 0, function(err, output)
+  uv.fs_open(opts.pipe, 'w', 0, function(_, output)
     opened = true
 
+    -- Without an output, the pipe is gone, and so is whoever wanted it.
     if not output then
-      return fail(('could not open a pipe: %s'):format(err))
+      return
     end
 
     if not closed then
-      spawn(output)
+      run(output)
     end
 
     uv.fs_close(output)
@@ -94,8 +60,8 @@ function M.start(opts)
     close = function()
       closed = true
 
-      if process then
-        process:kill('sigterm')
+      if source then
+        source.close()
       end
 
       -- The reader may never come. Stand in for it so the open returns.

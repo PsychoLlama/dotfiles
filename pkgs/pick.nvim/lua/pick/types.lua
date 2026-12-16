@@ -4,11 +4,20 @@
 --- @class pick.Context
 --- @field cwd string Absolute path of the directory to search.
 
---- What to offer.
---- @class pick.Source<T>
---- @field command string[] Runs in `cwd`. Prints one candidate per NUL byte.
+--- Offers what a command prints.
+--- @class pick.source.Command<T>
+--- @field command string[] Runs in `cwd`. Ends each candidate with a NUL byte.
 --- @field parse fun(text: string, ctx: pick.Context): T Turn a candidate into
 ---   an item. Only called for candidates that get used.
+
+--- Offers what a command finds, running it again for every query.
+--- @class pick.source.Live<T>
+--- @field live fun(query: string, ctx: pick.Context): string[]? The command to
+---   run in `cwd`, if any. Prints a candidate per line, coloring what matched.
+--- @field parse fun(text: string, ctx: pick.Context): T
+
+--- What to offer.
+--- @alias pick.Source<T> pick.source.Command<T>|pick.source.Live<T>
 
 --- A styled piece of a row.
 --- @class pick.Segment
@@ -42,10 +51,16 @@
 --- @field cwd? string Directory to search. Defaults to the working directory.
 --- @field query? string Initial query.
 
+--- Part of a string, in bytes from zero.
+--- @class pick.Range
+--- @field first integer
+--- @field last integer Exclusive.
+
 --- A candidate matching the query.
 --- @class pick.Row
+--- @field index integer Place among all candidates, from one.
 --- @field text string
---- @field positions integer[] Matching characters, counted from zero.
+--- @field matches pick.Range[] The parts that match.
 
 --- The best matches at one point in time.
 --- @class pick.Page
@@ -54,6 +69,7 @@
 --- @field matched integer How many candidates match, fetched or not.
 --- @field total integer How many candidates exist.
 --- @field loading boolean Whether more candidates are coming.
+--- @field error? string Why the query can't be answered.
 
 --- Finds the rows for a session. Reports through callbacks, always on the main
 --- loop.
@@ -63,7 +79,8 @@
 --- @field close fun(self: pick.Backend)
 
 --- @class pick.Backend.Opts
---- @field command string[]
+--- @field command? string[] Prints the candidates.
+--- @field live? fun(query: string): string[]? Command answering a query.
 --- @field cwd string
 --- @field query string
 --- @field on_change fun() A fetch would return something new.

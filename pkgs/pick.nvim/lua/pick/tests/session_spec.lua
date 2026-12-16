@@ -116,6 +116,41 @@ describe('pick.session', function()
     assert.equal('FRESH', ran)
   end)
 
+  it('waits for something to act on while loading', function()
+    local ran
+    start({
+      actions = {
+        open = function(item)
+          ran = item
+        end,
+      },
+    })
+    backend.publish({ rows = {}, loading = true })
+    local task = session:run('open')
+
+    backend.publish({ rows = { 'late' }, loading = true })
+    task:wait(100)
+
+    assert.equal('LATE', ran)
+  end)
+
+  it('forgets the action when the query changes first', function()
+    start({
+      actions = {
+        open = function()
+          error('the query changed')
+        end,
+      },
+    })
+    local task = session:run('open')
+
+    session:search('other')
+    backend.publish({ query = 'other', rows = { 'one' } })
+    task:wait(100)
+
+    assert.is_false(session.closed)
+  end)
+
   it('stays open when there is nothing to act on', function()
     start({
       actions = {

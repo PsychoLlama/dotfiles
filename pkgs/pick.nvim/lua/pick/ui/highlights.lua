@@ -7,6 +7,7 @@ local LINKS = {
   PickCaret = 'Special',
   PickCount = 'NonText',
   PickDirectory = 'Comment',
+  PickError = 'DiagnosticError',
   PickMatch = 'Special',
   PickPreviewLine = 'Visual',
   PickSelection = 'Visual',

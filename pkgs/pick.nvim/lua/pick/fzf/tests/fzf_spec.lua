@@ -59,10 +59,27 @@ describe('pick.fzf', function()
 
     assert.is_true(changes > changes_before)
     assert.equal(1, page.matched)
-    assert.same(
-      { { text = 'café two', positions = { 5, 6, 7 } } },
-      page.rows
-    )
+    assert.same({
+      {
+        index = 2,
+        text = 'café two',
+        matches = { { first = 6, last = 9 } },
+      },
+    }, page.rows)
+  end)
+
+  it('answers queries that match by exclusion', function()
+    start({ 'printf', [[one\0two\0]] })
+    wait_for_page('')
+
+    backend:search('!two')
+    assert.equal(1, wait_for_page('!two').matched)
+
+    backend:search("^one | 'missing")
+    assert.equal(1, wait_for_page("^one | 'missing").matched)
+
+    backend:search("'on !two one$")
+    assert.equal(1, wait_for_page("'on !two one$").matched)
   end)
 
   it('reports a command that cannot run', function()

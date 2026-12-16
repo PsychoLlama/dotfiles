@@ -2,6 +2,7 @@ hl-PickBorder	pick.txt	/*hl-PickBorder*
 hl-PickCaret	pick.txt	/*hl-PickCaret*
 hl-PickCount	pick.txt	/*hl-PickCount*
 hl-PickDirectory	pick.txt	/*hl-PickDirectory*
+hl-PickError	pick.txt	/*hl-PickError*
 hl-PickMatch	pick.txt	/*hl-PickMatch*
 hl-PickNormal	pick.txt	/*hl-PickNormal*
 hl-PickPreviewLine	pick.txt	/*hl-PickPreviewLine*
@@ -42,6 +43,7 @@ pick.nvim	pick.txt	/*pick.nvim*
 pick.open()	pick.txt	/*pick.open()*
 pick.pickers.directories	pick.txt	/*pick.pickers.directories*
 pick.pickers.files	pick.txt	/*pick.pickers.files*
+pick.pickers.grep	pick.txt	/*pick.pickers.grep*
 pick.previews.directory()	pick.txt	/*pick.previews.directory()*
 pick.previews.file()	pick.txt	/*pick.previews.file()*
 pick.setup()	pick.txt	/*pick.setup()*

@@ -16,7 +16,6 @@ function M.render(row, format)
   local segments = format and format(row.text)
     or { { text = row.text, offset = 0 } }
 
-  local characters = vim.str_utf_pos(row.text)
   local highlights = {}
   local pieces = {}
   local column = 0
@@ -31,16 +30,15 @@ function M.render(row, format)
       )
     end
 
-    for _, position in ipairs(segment.offset and row.positions or {}) do
-      local start = characters[position + 1]
-      local stop = characters[position + 2] or #row.text + 1
-      local first = start and start - 1 - segment.offset
+    for _, match in ipairs(segment.offset and row.matches or {}) do
+      local first = math.max(0, match.first - segment.offset)
+      local last = math.min(size, match.last - segment.offset)
 
-      if first and first >= 0 and first < size then
+      if first < last then
         table.insert(highlights, {
           group = 'PickMatch',
           first = column + first,
-          last = column + first + stop - start,
+          last = column + last,
         })
       end
     end

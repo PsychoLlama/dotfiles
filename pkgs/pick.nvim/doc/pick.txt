@@ -21,7 +21,7 @@ also possible from Lua.
 <
 No commands or global keymaps are defined.
 
-Requires Neovim 0.13 and `fzf`. The built-in pickers also need `fd`.
+Requires Neovim 0.13 and `fzf`. The built-in pickers also need `fd` and `rg`.
 
 ==============================================================================
 API                                                                 *pick-api*
@@ -112,16 +112,22 @@ Item: ~
 Actions: ~
   - `open` Edit the directory with whatever handles them, such as |dir|.
 
+                                                           *pick.pickers.grep*
+`pick.pickers.grep`
+
+Lines matching a regular expression, including in hidden files, respecting
+ignore files. Ignores case unless the query has capitals. Stops after 10,000
+lines.
+
+Items are |pick.File|, plus {text} (`string`), the matching line. Actions are
+|pick.actions.file|.
+
 ------------------------------------------------------------------------------
 DEFINING PICKERS                                                 *pick.Picker*
 
 Fields of `pick.Picker`: ~
   - {name} (`string`) Shown above the prompt.
-  - {source} (`pick.Source`) What to offer.                      *pick.Source*
-    - {command} (`string[]`) Runs in the searched directory, without a shell.
-      Prints candidates separated by NUL bytes.
-    - {parse} (`fun(text, ctx): item`) Turns a candidate into an item. Only
-      called for candidates that get used.
+  - {source} (|pick.Source|) What to offer.
   - {format} (`fun(text): pick.Segment[]?`) Styles a candidate. Default: show
     it as is.
   - {preview} (`async fun(item, ctx): pick.Preview?`) Shows an item up close.
@@ -129,6 +135,21 @@ Fields of `pick.Picker`: ~
   - {actions} (`table<string, pick.Action>`) Actions by name.
   - {keys} (|pick.Keys|?) Keys for this picker. An action named `open`,
     `split`, `vsplit` or `tab` already has one.
+
+                                                                 *pick.Source*
+There are a few kinds of `pick.Source`. Commands run in the searched
+directory, without a shell.
+
+Offer what a command prints, and let `fzf` search it: ~
+  - {command} (`string[]`) Ends each candidate with a NUL byte.
+  - {parse} (`fun(text, ctx): item`) Turns a candidate into an item. Only
+    called for candidates that get used.
+
+Offer what a command finds, running it again for every query: ~
+  - {live} (`fun(query, ctx): string[]?`) Returns the command, or `nil` to
+    offer nothing. It prints a candidate per line. Text it colors is
+    highlighted as a match.
+  - {parse} (`fun(text, ctx): item`)
 
                                                                  *pick.Action*
 `pick.Action` is a `fun(item, ctx)`. It runs after the picker closes, in the
@@ -224,11 +245,14 @@ Fields of `pick.Session`, all read-only: ~
     - {query} (`string`) What the rows match.
     - {rows} (`pick.Row[]`) Best match first. Only the first few hundred are
       fetched. More follow as the cursor nears the end.
+      - {index} (`integer`) Place among all candidates, from one.
       - {text} (`string`) The candidate.
-      - {positions} (`integer[]`) Matching characters, counted from zero.
+      - {matches} (`pick.Range[]`) The parts that match: {first} and {last},
+        in bytes from zero. {last} is exclusive.
     - {matched} (`integer`) How many candidates match.
     - {total} (`integer`) How many candidates exist.
     - {loading} (`boolean`) Whether more results are coming.
+    - {error} (`string?`) Why the query can't be answered.
 
                                                        *pick.Session:search()*
 Session:search({query})
@@ -255,9 +279,9 @@ Session:settle()
 
                                                           *pick.Session:run()*
 Session:run({action})
-    Wait for results matching the query, close the session, and run the action
-    named {action} on the selected item. Does nothing if there isn't one.
-    Returns a |vim.async.Task|.
+    Wait for a result matching the query, close the session, and run the
+    action named {action} on the selected item. Does nothing if nothing
+    matches, or if the query changes first. Returns a |vim.async.Task|.
 
                                                         *pick.Session:close()*
 Session:close()
@@ -307,6 +331,7 @@ PickTitle       |hl-FloatTitle|     *hl-PickTitle*
 PickCaret       `Special`           *hl-PickCaret*
 PickCount       |hl-NonText|        *hl-PickCount*
 PickDirectory   `Comment`           *hl-PickDirectory*
+PickError       `DiagnosticError`   *hl-PickError*
 PickMatch       `Special`           *hl-PickMatch*
 PickPreviewLine |hl-Visual|         *hl-PickPreviewLine*
 PickSelection   |hl-Visual|         *hl-PickSelection*

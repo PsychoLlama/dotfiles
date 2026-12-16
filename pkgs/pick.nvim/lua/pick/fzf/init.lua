@@ -16,11 +16,63 @@ local M = {}
 --- something opens the other end. `exec` leaves no shell behind.
 local SCRIPT = [[mkfifo "$0" && printf '\a' && exec fzf "$@" <"$0"]]
 
+--- Convert character positions to byte ranges.
+--- @param text string
+--- @param positions integer[] Sorted, from zero.
+--- @return pick.Range[]
+local function to_ranges(text, positions)
+  local characters = vim.str_utf_pos(text)
+  local ranges = {}
+
+  for _, position in ipairs(positions) do
+    local first = characters[position + 1] - 1
+    local last = (characters[position + 2] or #text + 1) - 1
+    local previous = ranges[#ranges]
+
+    if previous and previous.last == first then
+      previous.last = last
+    else
+      table.insert(ranges, { first = first, last = last })
+    end
+  end
+
+  return ranges
+end
+
+--- The fewest characters a match for a query can highlight.
+--- @param query string
+--- @return integer
+local function min_positions(query)
+  -- Either side of an "or" can match.
+  if query:find('|', 1, true) then
+    return 0
+  end
+
+  local longest = 0
+  for term in query:gmatch('%S+') do
+    -- Negations match without highlighting anything.
+    if not vim.startswith(term, '!') then
+      local text = term:gsub("[%^'$]", '')
+      longest = math.max(longest, vim.fn.strcharlen(text))
+    end
+  end
+
+  return longest
+end
+
 --- @param body string
 --- @param query string
+--- @param previous_query string
 --- @return pick.Page
-local function parse_page(body, query)
+local function parse_page(body, query, previous_query)
   local state = vim.json.decode(body)
+  local best = state.matches[1]
+
+  -- While candidates stream in, a bell can be about the previous query. Its
+  -- rows give themselves away by matching too little.
+  if best and #(best.positions or {}) < min_positions(query) then
+    query = previous_query
+  end
 
   return {
     query = query,
@@ -31,7 +83,12 @@ local function parse_page(body, query)
     loading = state.reading or state.progress < 100,
 
     rows = vim.tbl_map(function(match)
-      return { text = match.text, positions = match.positions or {} }
+      return {
+        index = match.index + 1,
+        text = match.text,
+        matches = match.positions and to_ranges(match.text, match.positions)
+          or {},
+      }
     end, state.matches),
   }
 end
@@ -52,6 +109,7 @@ function M.start(opts)
   local ready = false
   local wanted_query = opts.query
   local answered_query = opts.query
+  local previous_query = opts.query
   local pending_query --- @type string?
 
   --- @async
@@ -103,8 +161,11 @@ function M.start(opts)
       end
 
       ready = true
-      answered_query = pending_query or answered_query
-      pending_query = nil
+
+      if pending_query then
+        previous_query, answered_query = answered_query, pending_query
+        pending_query = nil
+      end
 
       opts.on_change()
       send_query()
@@ -128,9 +189,9 @@ function M.start(opts)
         return nil
       end
 
-      local query = answered_query
+      local query, previous = answered_query, previous_query
       local body = http.request(socket, 'GET', '/?limit=' .. limit)
-      return body and parse_page(body, query)
+      return body and parse_page(body, query, previous)
     end,
 
     close = function()

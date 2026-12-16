@@ -3,6 +3,7 @@
 --- and the cursor.
 
 local coalesce = require('pick.coalesce')
+local source = require('pick.source')
 
 --- Rows to fetch at a time. More are fetched as the cursor nears the end.
 local PAGE_SIZE = 256
@@ -19,6 +20,7 @@ local PAGE_SIZE = 256
 --- @field page pick.Page The latest results.
 --- @field cursor integer Rank of the selected row. 1 is the best match.
 --- @field package backend pick.Backend
+--- @field package to_item fun(row: pick.Row): T
 --- @field package limit integer
 --- @field package handlers table<string, function[]>
 --- @field closed boolean
@@ -67,8 +69,12 @@ function M.start(picker, opts, start_backend)
     end
   end)
 
-  self.backend = (start_backend or require('pick.fzf').start)({
-    command = picker.source.command,
+  local connection = source.connect(picker.source, self.context)
+  self.to_item = connection.item
+
+  self.backend = (start_backend or connection.start)({
+    command = connection.input.command,
+    live = connection.input.live,
     cwd = self.context.cwd,
     query = query,
     on_change = self.refresh,
@@ -151,7 +157,7 @@ end
 --- @return T?
 function Session:item(rank)
   local row = self.page.rows[rank or self.cursor]
-  return row and self.picker.source.parse(row.text, self.context)
+  return row and self.to_item(row)
 end
 
 --- Load the preview of the selected item, if there is one.
@@ -225,12 +231,19 @@ function Session:run(name)
 
   --- @async
   local function run()
+    local query = self.query
+
     -- Typing can outrun the results. Don't act on the previous query.
-    local current = self:wait_until(function()
-      return self.page.query == self.query
+    local open = self:wait_until(function()
+      local page = self.page
+      local answered = page.query == query
+        and (page.rows[self.cursor] ~= nil or not page.loading)
+
+      return answered or self.query ~= query
     end)
 
-    local item = current and self:item()
+    -- More typing means the action was for something else.
+    local item = open and self.query == query and self:item()
     if item then
       vim.async.await(self:close())
       action(item, self.context)

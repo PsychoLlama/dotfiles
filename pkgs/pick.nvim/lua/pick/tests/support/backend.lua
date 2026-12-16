@@ -28,9 +28,10 @@ function M.new()
     end,
 
     publish = function(page)
-      local rows = vim.tbl_map(function(text)
-        return { text = text, positions = {} }
-      end, page.rows or {})
+      local rows = {}
+      for index, text in ipairs(page.rows or {}) do
+        rows[index] = { index = index, text = text, matches = {} }
+      end
 
       current = vim.tbl_extend('force', {
         query = '',

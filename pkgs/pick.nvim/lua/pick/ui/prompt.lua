@@ -54,13 +54,14 @@ function Prompt:text()
   return (vim.fn.prompt_getinput(self.buffer):gsub('\n', ' '))
 end
 
---- Show how many candidates match.
+--- Show how many candidates match, or what is wrong with the query.
 --- @param page pick.Page
 function Prompt:render(page)
   vim.api.nvim_buf_clear_namespace(self.buffer, NAMESPACE, 0, -1)
   vim.api.nvim_buf_set_extmark(self.buffer, NAMESPACE, 0, 0, {
     virt_text = {
-      { ('%d / %d'):format(page.matched, page.total), 'PickCount' },
+      page.error and { page.error, 'PickError' }
+        or { ('%d / %d'):format(page.matched, page.total), 'PickCount' },
     },
     virt_text_pos = 'right_align',
   })

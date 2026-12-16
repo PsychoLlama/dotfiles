@@ -4,6 +4,7 @@
 --- @class pick.Pickers
 --- @field directories pick.Picker<pick.Directory>
 --- @field files pick.Picker<pick.File>
+--- @field grep pick.Picker<pick.Match>
 
 --- @type pick.Pickers
 return setmetatable({}, {
