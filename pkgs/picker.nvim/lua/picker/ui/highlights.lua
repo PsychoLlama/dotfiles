@@ -11,6 +11,7 @@ local LINKS = {
   PickerMatch = 'Special',
   PickerPreviewLine = 'Visual',
   PickerSelection = 'Visual',
+  PickerSeparator = 'NonText',
 }
 
 --- Define the highlight groups. Anything already set by the user wins.

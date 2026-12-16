@@ -5,7 +5,7 @@ vim.keymap.set('n', '<c-space>', function()
     name = 'pickers',
     children = {
       require('editor.pickers'),
-      unpack(picker.groups.builtin.children),
+      picker.groups.builtin,
     },
   })
 

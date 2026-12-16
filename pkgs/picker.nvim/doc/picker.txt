@@ -222,7 +222,7 @@ Functions live on `picker.groups`.
                                                      *picker.groups.palette()*
 `picker.groups.palette({group})`
 
-Make a picker that opens the pickers in {group}, listed as `group : picker`.
+Make a picker that opens the pickers in {group}, listed as `group › picker`.
 They search the same directory as the palette.
 >lua
   local picker = require('picker')
@@ -231,7 +231,7 @@ They search the same directory as the palette.
     name = 'palette',
     children = {
       { name = 'git', children = { changed_files } },
-      unpack(picker.groups.builtin.children),
+      picker.groups.builtin,
     },
   }
 
@@ -399,5 +399,6 @@ PickerError       `DiagnosticError`   *hl-PickerError*
 PickerMatch       `Special`           *hl-PickerMatch*
 PickerPreviewLine |hl-Visual|         *hl-PickerPreviewLine*
 PickerSelection   |hl-Visual|         *hl-PickerSelection*
+PickerSeparator   |hl-NonText|        *hl-PickerSeparator*
 
 vim: ft=help tw=78:

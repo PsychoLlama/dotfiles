@@ -5,6 +5,8 @@
 --- @class picker.Groups
 local M = {}
 
+local SEPARATOR = ' › '
+
 --- A picker and the groups leading to it, outermost first.
 --- @class picker.groups.Entry
 --- @field picker picker.Picker
@@ -12,7 +14,7 @@ local M = {}
 
 --- @type picker.Group
 M.builtin = {
-  name = 'picker',
+  name = 'builtin',
   children = {
     require('picker.pickers.files'),
     require('picker.pickers.directories'),
@@ -81,6 +83,25 @@ function M.map(group, fn)
   return visit(group, {})
 end
 
+--- Dim the separators between names.
+--- @param text string
+--- @return picker.Segment[]
+local function format_names(text)
+  local segments = {}
+  local offset = 0
+
+  for name in vim.gsplit(text, SEPARATOR, { plain = true }) do
+    if offset > 0 then
+      table.insert(segments, { text = SEPARATOR, hl = 'PickerSeparator' })
+    end
+
+    table.insert(segments, { text = name, offset = offset })
+    offset = offset + #name + #SEPARATOR
+  end
+
+  return segments
+end
+
 --- Make a picker that opens the pickers in a group. They search the same
 --- directory.
 --- @param group picker.Group
@@ -99,9 +120,11 @@ function M.palette(group)
           entry.picker.name,
         })
 
-        return table.concat(names, ' : ')
+        return table.concat(names, SEPARATOR)
       end,
     },
+
+    format = format_names,
 
     actions = {
       open = function(entry, ctx)

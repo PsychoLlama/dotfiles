@@ -28,7 +28,10 @@ describe('picker.groups', function()
   }
 
   it('lists pickers at any depth', function()
-    assert.same({ 'top', 'core : pkg', 'core : deep : leaf' }, names(tree))
+    assert.same(
+      { 'top', 'core › pkg', 'core › deep › leaf' },
+      names(tree)
+    )
   end)
 
   it('rearranges a tree without changing it', function()
@@ -42,7 +45,7 @@ describe('picker.groups', function()
       return nil
     end)
 
-    assert.same({ 'moved : top', 'core : packages' }, names(mapped))
+    assert.same({ 'moved › top', 'core › packages' }, names(mapped))
     assert.equal(3, #groups.flatten(tree))
   end)
 end)

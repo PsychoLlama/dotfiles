@@ -7,6 +7,7 @@ hl-PickerMatch	picker.txt	/*hl-PickerMatch*
 hl-PickerNormal	picker.txt	/*hl-PickerNormal*
 hl-PickerPreviewLine	picker.txt	/*hl-PickerPreviewLine*
 hl-PickerSelection	picker.txt	/*hl-PickerSelection*
+hl-PickerSeparator	picker.txt	/*hl-PickerSeparator*
 hl-PickerTitle	picker.txt	/*hl-PickerTitle*
 picker	picker.txt	/*picker*
 picker-actions	picker.txt	/*picker-actions*
