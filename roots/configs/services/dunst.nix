@@ -54,7 +54,7 @@ in
                 global = {
                   script = "${notificationSound}/bin/dunst-notification-sound";
                   follow = "keyboard";
-                  font = "Monospace 12";
+                  font = "FiraCode Nerd Font 12";
                   frame_color = "#3f3f3f";
                   frame_width = 2;
                   idle_threshold = 120;
@@ -74,7 +74,7 @@ in
                 urgency_low = {
                   background = "#1e1e1e";
                   foreground = "#6f6f6f";
-                  timeout = 10;
+                  timeout = 20;
                 };
 
                 urgency_normal = {
