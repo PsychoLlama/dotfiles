@@ -12,6 +12,7 @@
       "roots/platform/neovim/runtime",
       "pkgs/dotfiles.nvim",
       "pkgs/note.nvim",
+      "pkgs/pick.nvim",
       "pkgs/zoxide.nvim"
     ],
     "ignoreDir": [".direnv", ".claude"]

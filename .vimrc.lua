@@ -14,6 +14,13 @@ require('core.pkg').override('note.nvim', function(plugin)
   })
 end)
 
+require('core.pkg').override('pick.nvim', function(plugin)
+  return vim.tbl_extend('force', plugin or {}, {
+    source = vim.fs.joinpath(repo, 'pkgs/pick.nvim'),
+    type = 'path',
+  })
+end)
+
 require('core.pkg').override('zoxide.nvim', function(plugin)
   return vim.tbl_extend('force', plugin or {}, {
     source = vim.fs.joinpath(repo, 'pkgs/zoxide.nvim'),

@@ -1,5 +1,5 @@
 return {
   _all = {
-    lpath = "pkgs/dotfiles.nvim/lua/?.lua;pkgs/dotfiles.nvim/lua/?/init.lua;pkgs/note.nvim/lua/?.lua;pkgs/note.nvim/lua/?/init.lua;pkgs/zoxide.nvim/lua/?.lua;pkgs/zoxide.nvim/lua/?/init.lua;roots/platform/neovim/runtime/lua/?.lua;roots/platform/neovim/runtime/lua/?/init.lua",
+    lpath = "pkgs/dotfiles.nvim/lua/?.lua;pkgs/dotfiles.nvim/lua/?/init.lua;pkgs/note.nvim/lua/?.lua;pkgs/note.nvim/lua/?/init.lua;pkgs/pick.nvim/lua/?.lua;pkgs/pick.nvim/lua/?/init.lua;pkgs/zoxide.nvim/lua/?.lua;pkgs/zoxide.nvim/lua/?/init.lua;roots/platform/neovim/runtime/lua/?.lua;roots/platform/neovim/runtime/lua/?/init.lua",
   },
 }
