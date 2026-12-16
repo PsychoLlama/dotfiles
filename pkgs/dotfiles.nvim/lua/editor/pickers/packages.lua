@@ -1,4 +1,4 @@
---- @type pick.Picker<core.pkg.Plugin>
+--- @type picker.Picker<core.pkg.Plugin>
 return {
   name = 'packages',
 

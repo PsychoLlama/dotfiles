@@ -73,7 +73,7 @@ in
         (plugin "nvim-treesitter-textobjects" ./nvim-treesitter-textobjects.lua)
 
         (plugin "onedarkpro-nvim" ./onedarkpro.lua)
-        (plugin "pick-nvim" ./pick.lua)
+        (plugin "picker-nvim" ./picker.lua)
 
         # Defer treesj until its keymap is used (~13ms saved)
         (neovim.plugin {

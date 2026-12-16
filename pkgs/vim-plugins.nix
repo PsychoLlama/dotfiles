@@ -18,6 +18,6 @@ pkgs.vimPlugins
   gutenberg-nvim = external inputs.gutenberg-nvim;
   navitron-nvim = external inputs.navitron-nvim;
   note-nvim = pkgs.callPackage ./note.nvim { };
-  pick-nvim = pkgs.callPackage ./pick.nvim { };
+  picker-nvim = pkgs.callPackage ./picker.nvim { };
   zoxide-nvim = pkgs.callPackage ./zoxide.nvim { };
 }

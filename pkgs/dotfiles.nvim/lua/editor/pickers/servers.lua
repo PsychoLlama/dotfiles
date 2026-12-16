@@ -1,4 +1,4 @@
---- @type pick.Picker<vim.lsp.Config>
+--- @type picker.Picker<vim.lsp.Config>
 return {
   name = 'servers',
 

@@ -2,7 +2,7 @@
 vim.opt.autocomplete = true
 vim.opt.completeopt = { 'menuone', 'noselect', 'fuzzy', 'popup' }
 
--- Prompts own their input. Example: `pick.nvim`.
+-- Prompts own their input. Example: `picker.nvim`.
 vim.api.nvim_create_autocmd('InsertEnter', {
   group = vim.api.nvim_create_augroup('prompt-completion', {}),
   callback = function(args)

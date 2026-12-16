@@ -54,12 +54,12 @@ odp.setup({
       fg = colors.blue,
     },
 
-    PickBorder = { fg = colors.gray },
-    PickTitle = { fg = colors.gray },
-    PickCaret = { fg = colors.purple },
-    PickMatch = { fg = colors.green },
-    PickSelection = { bg = bg_color, fg = colors.purple },
-    PickPreviewLine = { link = 'PickSelection' },
+    PickerBorder = { fg = colors.gray },
+    PickerTitle = { fg = colors.gray },
+    PickerCaret = { fg = colors.purple },
+    PickerMatch = { fg = colors.green },
+    PickerSelection = { bg = bg_color, fg = colors.purple },
+    PickerPreviewLine = { link = 'PickerSelection' },
   },
   styles = {
     comments = 'italic',

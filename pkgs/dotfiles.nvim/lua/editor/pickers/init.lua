@@ -1,7 +1,7 @@
 --- @brief
 --- Pickers for the editor itself.
 
---- @type pick.Group
+--- @type picker.Group
 return {
   name = 'core',
   children = {

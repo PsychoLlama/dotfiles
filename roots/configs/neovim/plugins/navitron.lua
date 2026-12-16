@@ -1,12 +1,12 @@
 local actions = require('navitron.actions')
 local navitron = require('navitron')
-local pick = require('pick')
+local picker = require('picker')
 
 --- Search below the directory on screen.
 --- @param name string
 local function find(name)
   return function()
-    pick.open(pick.pickers[name], { cwd = vim.b.navitron.path })
+    picker.open(picker.pickers[name], { cwd = vim.b.navitron.path })
   end
 end
 
