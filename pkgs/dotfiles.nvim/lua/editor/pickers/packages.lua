@@ -1,3 +1,15 @@
+--- @param plugin core.pkg.Plugin
+--- @return string?
+local function config_file(plugin)
+  local config = plugin.config
+  return type(config) == 'string' and config or nil
+end
+
+--- @param path string
+local function edit(path)
+  vim.cmd.edit(vim.fn.fnameescape(path))
+end
+
 --- @type picker.Picker<core.pkg.Plugin>
 return {
   name = 'packages',
@@ -30,12 +42,28 @@ return {
   },
 
   preview = function(plugin)
-    return { lines = vim.split(vim.inspect(plugin), '\n'), filetype = 'lua' }
+    local previews = require('picker').previews
+    local config = config_file(plugin)
+
+    if config then
+      return previews.file({ path = config })
+    end
+
+    return previews.directory({ path = plugin.source })
   end,
 
   actions = {
     open = function(plugin)
-      vim.cmd.edit(vim.fn.fnameescape(plugin.source))
+      edit(config_file(plugin) or plugin.source)
     end,
+
+    source = function(plugin)
+      edit(plugin.source)
+    end,
+  },
+
+  keys = {
+    n = { ['<c-s>'] = 'source' },
+    i = { ['<c-s>'] = 'source' },
   },
 }
