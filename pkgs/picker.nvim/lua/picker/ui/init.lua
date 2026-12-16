@@ -71,6 +71,18 @@ function M.open(session)
 
   local group = vim.api.nvim_create_augroup('picker.ui.' .. prompt.window, {})
 
+  -- Keys differ by mode. The prompt starts in insert mode.
+  prompt:show_hints(keys.hints(session.picker, 'i'))
+
+  vim.api.nvim_create_autocmd({ 'InsertEnter', 'InsertLeave' }, {
+    group = group,
+    buffer = prompt.buffer,
+    callback = function(event)
+      local mode = event.event == 'InsertEnter' and 'i' or 'n'
+      prompt:show_hints(keys.hints(session.picker, mode))
+    end,
+  })
+
   vim.api.nvim_create_autocmd('VimResized', {
     group = group,
     callback = function()

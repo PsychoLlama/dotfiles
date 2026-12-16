@@ -1,8 +1,10 @@
+hl-PickerAction	picker.txt	/*hl-PickerAction*
 hl-PickerBorder	picker.txt	/*hl-PickerBorder*
 hl-PickerCaret	picker.txt	/*hl-PickerCaret*
 hl-PickerCount	picker.txt	/*hl-PickerCount*
 hl-PickerDirectory	picker.txt	/*hl-PickerDirectory*
 hl-PickerError	picker.txt	/*hl-PickerError*
+hl-PickerKey	picker.txt	/*hl-PickerKey*
 hl-PickerMatch	picker.txt	/*hl-PickerMatch*
 hl-PickerNormal	picker.txt	/*hl-PickerNormal*
 hl-PickerPreviewLine	picker.txt	/*hl-PickerPreviewLine*

@@ -141,7 +141,8 @@ Fields of `picker.Picker`: ~
     selected.
   - {actions} (`table<string, picker.Action>`) Actions by name.
   - {keys} (|picker.Keys|?) Keys for this picker. An action named `open`,
-    `split`, `vsplit` or `tab` already has one.
+    `split`, `vsplit` or `tab` already has one. Actions with a key are listed
+    below the prompt.
 
                                                                *picker.Source*
 There are a few kinds of `picker.Source`. Commands run in the searched
@@ -392,10 +393,12 @@ Group             Default ~
 PickerNormal      |hl-Normal|         *hl-PickerNormal*
 PickerBorder      |hl-FloatBorder|    *hl-PickerBorder*
 PickerTitle       |hl-FloatTitle|     *hl-PickerTitle*
+PickerAction      `Comment`           *hl-PickerAction*
 PickerCaret       `Special`           *hl-PickerCaret*
 PickerCount       |hl-NonText|        *hl-PickerCount*
 PickerDirectory   `Comment`           *hl-PickerDirectory*
 PickerError       `DiagnosticError`   *hl-PickerError*
+PickerKey         `Special`           *hl-PickerKey*
 PickerMatch       `Special`           *hl-PickerMatch*
 PickerPreviewLine |hl-Visual|         *hl-PickerPreviewLine*
 PickerSelection   |hl-Visual|         *hl-PickerSelection*
