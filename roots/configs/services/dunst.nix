@@ -65,6 +65,7 @@ in
                   min_icon_size = 0;
 
                   origin = "top-left";
+                  width = 400;
 
                   mouse_left_click = "do_action, close_current";
                   mouse_middle_click = "close_all";
