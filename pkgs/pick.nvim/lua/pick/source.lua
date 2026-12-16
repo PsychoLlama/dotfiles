@@ -3,9 +3,14 @@
 
 local M = {}
 
+--- @class pick.source.Input
+--- @field command? string[]
+--- @field candidates? string[]
+--- @field live? fun(query: string): string[]?
+
 --- @class pick.source.Connection<T>
 --- @field start pick.Backend.Start
---- @field input { command?: string[], live?: fun(query: string): string[]? }
+--- @field input pick.source.Input
 --- @field item fun(row: pick.Row): T
 
 --- @generic T
@@ -26,6 +31,18 @@ function M.connect(source, ctx)
           return source.live(query, ctx)
         end,
       },
+    }
+  end
+
+  if source.items then
+    local items = source.items(ctx)
+
+    return {
+      start = require('pick.fzf').start,
+      input = { candidates = vim.tbl_map(source.text, items) },
+      item = function(row)
+        return items[row.index]
+      end,
     }
   end
 

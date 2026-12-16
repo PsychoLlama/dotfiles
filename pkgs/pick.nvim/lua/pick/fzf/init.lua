@@ -100,6 +100,7 @@ function M.start(opts)
       if not input then
         input = feed.start({
           command = opts.command,
+          candidates = opts.candidates,
           cwd = opts.cwd,
           pipe = pipe,
           on_error = opts.on_error,

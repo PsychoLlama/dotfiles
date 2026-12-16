@@ -73,6 +73,22 @@ describe('pick.ui', function()
     assert.equal('> 1', visible_results()[1])
   end)
 
+  it('acts on everything typed before the key', function()
+    local searched
+    open({
+      actions = {
+        open = function() end,
+      },
+    })
+    session.run = function()
+      searched = session.query
+    end
+
+    press('Aabc<cr><esc>')
+
+    assert.equal('abc', searched)
+  end)
+
   it('searches for what is typed', function()
     open(nil, { query = 'ab' })
     press('Ac<esc>')

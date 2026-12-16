@@ -37,6 +37,24 @@ describe('pick.session', function()
     assert.is_nil(session:item(3))
   end)
 
+  it('finds list items by index, not by text', function()
+    local items = { { id = 1 }, { id = 2 } }
+    start({
+      source = {
+        items = function()
+          return items
+        end,
+        text = function()
+          return 'same'
+        end,
+      },
+    })
+    backend.publish({ rows = { 'same', 'same' } })
+
+    assert.same({ 'same', 'same' }, backend.opts.candidates)
+    assert.equal(items[2], session:item(2))
+  end)
+
   it('keeps the cursor within the results', function()
     start()
     backend.publish({ rows = { 'one', 'two', 'three' } })

@@ -8,8 +8,9 @@ local uv = vim.uv
 local M = {}
 
 --- @class pick.fzf.feed.Opts
---- @field command string[] Prints straight into the pipe. Nothing passes
+--- @field command? string[] Prints straight into the pipe. Nothing passes
 ---   through Lua, however much it is.
+--- @field candidates? string[] Written to the pipe if there is no command.
 --- @field cwd string
 --- @field pipe string Path to a named pipe.
 --- @field on_error fun(message: string) Not called after `close()`.
@@ -49,11 +50,17 @@ function M.start(opts)
       return
     end
 
-    if not closed then
+    if closed then
+      uv.fs_close(output)
+    elseif opts.command then
       run(output)
+      uv.fs_close(output)
+    else
+      local content = table.concat(opts.candidates, '\0')
+      uv.fs_write(output, content, -1, function()
+        uv.fs_close(output)
+      end)
     end
-
-    uv.fs_close(output)
   end)
 
   return {

@@ -54,7 +54,7 @@ function M.open(session)
     end,
   })
 
-  keys.attach(session, prompt.buffer, function(direction)
+  keys.attach(session, prompt, function(direction)
     if preview then
       preview:scroll(direction)
     end

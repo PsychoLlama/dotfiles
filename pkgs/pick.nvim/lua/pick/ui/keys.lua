@@ -14,9 +14,9 @@ local function move(session, distance)
 end
 
 --- @param session pick.Session
---- @param buffer integer
+--- @param prompt pick.ui.Prompt
 --- @param scroll_preview fun(direction: 1|-1)
-function M.attach(session, buffer, scroll_preview)
+function M.attach(session, prompt, scroll_preview)
   local names = {
     close = function()
       session:close()
@@ -42,8 +42,12 @@ function M.attach(session, buffer, scroll_preview)
   end
 
   for _, key in ipairs(config.resolve_keys(session.picker.keys, names)) do
-    vim.keymap.set(key.mode, key.lhs, names[key.name], {
-      buffer = buffer,
+    vim.keymap.set(key.mode, key.lhs, function()
+      -- Neovim doesn't report changes while more keys are waiting.
+      session:search(prompt:text())
+      names[key.name]()
+    end, {
+      buffer = prompt.buffer,
       nowait = true,
       desc = ('Picker: %s'):format(key.name),
     })

@@ -122,6 +122,12 @@ lines.
 Items are |pick.File|, plus {text} (`string`), the matching line. Actions are
 |pick.actions.file|.
 
+                                                        *pick.pickers.buffers*
+`pick.pickers.buffers`
+
+Listed buffers, last used first, without the current one. Items are
+|pick.File|. Actions are |pick.actions.file|.
+
 ------------------------------------------------------------------------------
 DEFINING PICKERS                                                 *pick.Picker*
 
@@ -150,6 +156,10 @@ Offer what a command finds, running it again for every query: ~
     offer nothing. It prints a candidate per line. Text it colors is
     highlighted as a match.
   - {parse} (`fun(text, ctx): item`)
+
+Offer a list, and let `fzf` search it: ~
+  - {items} (`fun(ctx): item[]`)
+  - {text} (`fun(item): string`) The candidate to show and search.
 
                                                                  *pick.Action*
 `pick.Action` is a `fun(item, ctx)`. It runs after the picker closes, in the
@@ -186,6 +196,52 @@ Fields of `pick.Segment`: ~
 
   require('pick').open(changed_files)
 <
+==============================================================================
+GROUPS                                             *pick-groups* *pick.Group*
+
+A group is a tree of pickers. Pickers don't know where they are grouped, so
+take any group and rearrange it.
+
+Fields of `pick.Group`: ~
+  - {name} (`string`)
+  - {children} (`(pick.Picker|pick.Group)[]`)
+
+Functions live on `pick.groups`.
+
+                                                         *pick.groups.builtin*
+`pick.groups.builtin` holds the built-in |pick-pickers|.
+
+                                                       *pick.groups.palette()*
+`pick.groups.palette({group})`
+
+Make a picker that opens the pickers in {group}, listed as `group : picker`.
+They search the same directory as the palette.
+>lua
+  local pick = require('pick')
+
+  local everything = {
+    name = 'palette',
+    children = {
+      { name = 'git', children = { changed_files } },
+      unpack(pick.groups.builtin.children),
+    },
+  }
+
+  pick.open(pick.groups.palette(everything))
+<
+                                                           *pick.groups.map()*
+`pick.groups.map({group}, {fn})`
+
+Copy {group}, replacing each picker with the result of `fn(picker, path)`. It
+can return a picker, a group, or `nil` to leave the picker out. {path} lists
+the names of the groups inside {group} leading to it. Groups left empty are
+dropped.
+
+                                                       *pick.groups.flatten()*
+`pick.groups.flatten({group})`
+
+List every picker in {group} as `{ picker, path }`.
+
 ==============================================================================
 ACTIONS                                                         *pick-actions*
 

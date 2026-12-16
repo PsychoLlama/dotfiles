@@ -16,13 +16,3 @@ telescope.setup({
     },
   },
 })
-
-vim.keymap.set('n', '<c-space>', function()
-  require('telescope.builtin').builtin({
-    include_extensions = true,
-  })
-end)
-
-vim.keymap.set('n', '<leader>b', function()
-  require('telescope.builtin').buffers()
-end)

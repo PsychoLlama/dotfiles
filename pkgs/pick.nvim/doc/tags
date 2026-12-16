@@ -12,6 +12,7 @@ pick	pick.txt	/*pick*
 pick-actions	pick.txt	/*pick-actions*
 pick-api	pick.txt	/*pick-api*
 pick-formats	pick.txt	/*pick-formats*
+pick-groups	pick.txt	/*pick-groups*
 pick-highlights	pick.txt	/*pick-highlights*
 pick-keymaps	pick.txt	/*pick-keymaps*
 pick-overview	pick.txt	/*pick-overview*
@@ -21,6 +22,7 @@ pick.Action	pick.txt	/*pick.Action*
 pick.Config	pick.txt	/*pick.Config*
 pick.Context	pick.txt	/*pick.Context*
 pick.File	pick.txt	/*pick.File*
+pick.Group	pick.txt	/*pick.Group*
 pick.Keys	pick.txt	/*pick.Keys*
 pick.Opts	pick.txt	/*pick.Opts*
 pick.Page	pick.txt	/*pick.Page*
@@ -39,8 +41,13 @@ pick.Session:settle()	pick.txt	/*pick.Session:settle()*
 pick.Source	pick.txt	/*pick.Source*
 pick.actions.file	pick.txt	/*pick.actions.file*
 pick.format.path()	pick.txt	/*pick.format.path()*
+pick.groups.builtin	pick.txt	/*pick.groups.builtin*
+pick.groups.flatten()	pick.txt	/*pick.groups.flatten()*
+pick.groups.map()	pick.txt	/*pick.groups.map()*
+pick.groups.palette()	pick.txt	/*pick.groups.palette()*
 pick.nvim	pick.txt	/*pick.nvim*
 pick.open()	pick.txt	/*pick.open()*
+pick.pickers.buffers	pick.txt	/*pick.pickers.buffers*
 pick.pickers.directories	pick.txt	/*pick.pickers.directories*
 pick.pickers.files	pick.txt	/*pick.pickers.files*
 pick.pickers.grep	pick.txt	/*pick.pickers.grep*

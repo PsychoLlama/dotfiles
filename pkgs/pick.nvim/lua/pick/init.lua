@@ -4,6 +4,7 @@
 --- @class pick
 --- @field actions pick.Actions
 --- @field format pick.Format
+--- @field groups pick.Groups
 --- @field pickers pick.Pickers
 --- @field previews pick.Previews
 local M = {}
@@ -11,6 +12,7 @@ local M = {}
 local SUBMODULES = {
   actions = true,
   format = true,
+  groups = true,
   pickers = true,
   previews = true,
 }

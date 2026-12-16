@@ -16,8 +16,16 @@
 ---   run in `cwd`, if any. Prints a candidate per line, coloring what matched.
 --- @field parse fun(text: string, ctx: pick.Context): T
 
+--- Offers a list.
+--- @class pick.source.List<T>
+--- @field items fun(ctx: pick.Context): T[]
+--- @field text fun(item: T): string The candidate to show and search.
+
 --- What to offer.
---- @alias pick.Source<T> pick.source.Command<T>|pick.source.Live<T>
+--- @alias pick.Source<T>
+--- | pick.source.Command<T>
+--- | pick.source.Live<T>
+--- | pick.source.List<T>
 
 --- A styled piece of a row.
 --- @class pick.Segment
@@ -46,6 +54,11 @@
 ---   Cancelled when another item is selected.
 --- @field actions table<string, pick.Action<T>> Actions by name.
 --- @field keys? pick.Keys Added to the keys every picker has.
+
+--- Pickers under a name. Nests to any depth.
+--- @class pick.Group
+--- @field name string
+--- @field children (pick.Picker|pick.Group)[]
 
 --- @class pick.Opts
 --- @field cwd? string Directory to search. Defaults to the working directory.
@@ -80,6 +93,7 @@
 
 --- @class pick.Backend.Opts
 --- @field command? string[] Prints the candidates.
+--- @field candidates? string[] The candidates themselves.
 --- @field live? fun(query: string): string[]? Command answering a query.
 --- @field cwd string
 --- @field query string

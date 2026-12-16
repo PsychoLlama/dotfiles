@@ -74,6 +74,7 @@ function M.start(picker, opts, start_backend)
 
   self.backend = (start_backend or connection.start)({
     command = connection.input.command,
+    candidates = connection.input.candidates,
     live = connection.input.live,
     cwd = self.context.cwd,
     query = query,
