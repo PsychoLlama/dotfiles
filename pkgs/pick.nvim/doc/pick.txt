@@ -1,0 +1,220 @@
+*pick.nvim* finds things and does something with them                    *pick*
+
+Author:   Jesse Gibson <JesseTheGibson@gmail.com>
+Homepage: https://github.com/PsychoLlama/dotfiles
+License:  MIT
+
+  Press `gO` to show the table of contents.
+
+==============================================================================
+OVERVIEW                                                       *pick-overview*
+
+A picker lists candidates, narrows them as you type, and runs an action on the
+one you choose. Pickers are plain tables, and everything the window does is
+also possible from Lua.
+>lua
+  local pick = require('pick')
+
+  vim.keymap.set('n', '<leader>f', function()
+    pick.open(pick.pickers.files)
+  end, { desc = 'Find files' })
+<
+No commands or global keymaps are defined.
+
+Requires Neovim 0.13 and `fzf`. The built-in pickers also need `fd`.
+
+==============================================================================
+API                                                                 *pick-api*
+
+------------------------------------------------------------------------------
+OPEN                                                             *pick.open()*
+
+`pick.open({picker}, {opts})`
+
+Start a picker and show it. Replaces the one on screen, if any.
+
+Parameters: ~
+  - {picker} (|pick.Picker|)
+  - {opts} (`pick.Opts?`)                                          *pick.Opts*
+    - {cwd} (`string?`) Directory to search. Default: the working directory.
+    - {query} (`string?`) Initial query. Default: empty.
+
+Return: ~
+  - (|pick.Session|)
+
+------------------------------------------------------------------------------
+START                                                           *pick.start()*
+
+`pick.start({picker}, {opts})`
+
+Start a picker without a window. Takes the same parameters as |pick.open()|.
+Close the session when done with it.
+
+Return: ~
+  - (|pick.Session|)
+>lua
+  vim.async.run(function()
+    local pick = require('pick')
+    local session = pick.start(pick.pickers.files, { query = 'readme' })
+
+    if session:settle() then
+      print(session:item().path)
+    end
+
+    session:close()
+  end)
+<
+==============================================================================
+PICKERS                                                         *pick-pickers*
+
+Built-in pickers live on `pick.pickers` and load on first use.
+
+                                                          *pick.pickers.files*
+`pick.pickers.files`
+
+Files below the directory, including hidden ones, respecting ignore files.
+
+Item: ~
+  - {path} (`string`) Absolute path.
+
+Actions: ~
+  - `open` (<CR>) Edit the file.
+
+------------------------------------------------------------------------------
+DEFINING PICKERS                                                 *pick.Picker*
+
+Fields of `pick.Picker`: ~
+  - {name} (`string`) Shown above the prompt.
+  - {source} (`pick.Source`) What to offer.                      *pick.Source*
+    - {command} (`string[]`) Runs in the searched directory, without a shell.
+      Prints candidates separated by NUL bytes.
+    - {parse} (`fun(text, ctx): item`) Turns a candidate into an item. Only
+      called for candidates that get used.
+  - {format} (`fun(text): pick.Segment[]?`) Styles a candidate. Default: show
+    it as is.
+  - {actions} (`table<string, pick.Action>`) Actions by name.
+  - {keys} (`table<string, string>?`) Maps keys to action names, in normal and
+    insert mode.
+
+                                                                 *pick.Action*
+`pick.Action` is a `fun(item, ctx)`. It runs after the picker closes, in the
+window the picker was opened from.
+
+                                                                *pick.Context*
+Fields of `pick.Context`, passed as `ctx`: ~
+  - {cwd} (`string`) Absolute path of the searched directory.
+
+                                                                *pick.Segment*
+Fields of `pick.Segment`: ~
+  - {text} (`string`)
+  - {hl} (`string?`) Highlight group.
+  - {offset} (`integer?`) Where {text} starts in the candidate, in bytes from
+    zero. Without it, matching characters are not highlighted.
+>lua
+  local changed_files = {
+    name = 'changed files',
+    source = {
+      command = { 'git', 'ls-files', '--modified', '-z' },
+      parse = function(text, ctx)
+        return vim.fs.joinpath(ctx.cwd, text)
+      end,
+    },
+    actions = {
+      open = function(path)
+        vim.cmd.edit(vim.fn.fnameescape(path))
+      end,
+    },
+    keys = { ['<cr>'] = 'open' },
+  }
+
+  require('pick').open(changed_files)
+<
+==============================================================================
+SESSIONS                                                        *pick.Session*
+
+A running picker, with or without a window.
+
+Fields of `pick.Session`, all read-only: ~
+  - {picker} (|pick.Picker|)
+  - {context} (|pick.Context|)
+  - {query} (`string`) What to look for.
+  - {cursor} (`integer`) Rank of the selected row. 1 is the best match.
+  - {closed} (`boolean`)
+  - {page} (`pick.Page`) The latest results. They may trail {query}.
+                                                                   *pick.Page*
+    - {query} (`string`) What the rows match.
+    - {rows} (`pick.Row[]`) Best match first. Only the first few hundred are
+      fetched. More follow as the cursor nears the end.
+      - {text} (`string`) The candidate.
+      - {positions} (`integer[]`) Matching characters, counted from zero.
+    - {matched} (`integer`) How many candidates match.
+    - {total} (`integer`) How many candidates exist.
+    - {loading} (`boolean`) Whether more results are coming.
+
+                                                       *pick.Session:search()*
+Session:search({query})
+    Change the query and go back to the best match.
+
+                                                         *pick.Session:move()*
+Session:move({distance})
+    Move the cursor. Positive moves towards worse matches. Stops at either end
+    of the fetched rows.
+
+                                                         *pick.Session:item()*
+Session:item({rank})
+    Return the item at {rank}, or `nil`. Default: the cursor.
+
+                                                       *pick.Session:settle()*
+Session:settle()
+    Wait until everything has loaded and the results match the query. Call it
+    from a |vim.async| task. Returns `false` if the session closed first.
+
+                                                          *pick.Session:run()*
+Session:run({action})
+    Wait for results matching the query, close the session, and run the action
+    named {action} on the selected item. Does nothing if there isn't one.
+    Returns a |vim.async.Task|.
+
+                                                        *pick.Session:close()*
+Session:close()
+    End the session and stop its processes. Safe to call twice. Returns a
+    |vim.async.Task| that completes once every `close` handler has.
+
+                                                           *pick.Session:on()*
+Session:on({event}, {handler})
+    Call {handler} on an event. Returns a function that stops it.
+
+    - `change`: The rows or cursor changed.
+    - `error`: Something went wrong. Passes a message.
+    - `close`: The session ended. The handler may be async.
+
+==============================================================================
+KEYMAPS                                                         *pick-keymaps*
+
+Set in the prompt. Results are listed from the bottom up, so moving up moves
+towards worse matches. Counts work in normal mode.
+
+Mode    Key             Effect ~
+n, i    <Up> <C-p>      Select the result above.
+n       k               Select the result above.
+n, i    <Down> <C-n>    Select the result below.
+n       j               Select the result below.
+n, i    <C-c>           Close the picker.
+n       <Esc>           Close the picker.
+
+Leaving the prompt's window also closes the picker.
+
+==============================================================================
+HIGHLIGHTS                                                   *pick-highlights*
+
+Group           Default ~
+PickNormal      |hl-NormalFloat|    *hl-PickNormal*
+PickBorder      |hl-FloatBorder|    *hl-PickBorder*
+PickTitle       |hl-FloatTitle|     *hl-PickTitle*
+PickCaret       `Special`           *hl-PickCaret*
+PickCount       |hl-NonText|        *hl-PickCount*
+PickDirectory   `Comment`           *hl-PickDirectory*
+PickMatch       `Special`           *hl-PickMatch*
+PickSelection   |hl-Visual|         *hl-PickSelection*
+
+vim: ft=help tw=78:

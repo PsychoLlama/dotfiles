@@ -1,0 +1,13 @@
+--- @brief
+--- Built-in pickers, loaded on first use.
+
+--- @class pick.Pickers
+--- @field files pick.Picker<pick.File>
+
+--- @type pick.Pickers
+return setmetatable({}, {
+  __index = function(pickers, name)
+    pickers[name] = require('pick.pickers.' .. name)
+    return pickers[name]
+  end,
+})
