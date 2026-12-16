@@ -6,7 +6,10 @@ vimUtils.buildVimPlugin {
   src = lib.fileset.toSource {
     root = ./.;
     fileset = lib.fileset.difference ./. (
-      lib.fileset.fileFilter (f: lib.hasSuffix "_spec.lua" f.name) ./.
+      lib.fileset.unions [
+        (lib.fileset.fileFilter (f: lib.hasSuffix "_spec.lua" f.name) ./.)
+        ./lua/pick/tests
+      ]
     );
   };
 }

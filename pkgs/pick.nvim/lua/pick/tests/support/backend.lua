@@ -1,0 +1,73 @@
+--- @brief
+--- Stands in for `fzf`. Results appear only when a test publishes them.
+
+local M = {}
+
+--- @class pick.tests.Backend: pick.Backend
+--- @field opts? pick.Backend.Opts Set once started.
+--- @field queries string[]
+--- @field limits integer[]
+--- @field closed boolean
+--- @field publish fun(page: table) Make a page available to fetch.
+--- @field start pick.Backend.Start
+
+--- @return pick.tests.Backend
+function M.new()
+  local current --- @type pick.Page?
+
+  --- @type pick.tests.Backend
+  local backend
+  backend = {
+    queries = {},
+    limits = {},
+    closed = false,
+
+    start = function(opts)
+      backend.opts = opts
+      return backend
+    end,
+
+    publish = function(page)
+      local rows = vim.tbl_map(function(text)
+        return { text = text, positions = {} }
+      end, page.rows or {})
+
+      current = vim.tbl_extend('force', {
+        query = '',
+        matched = #rows,
+        total = #rows,
+        loading = false,
+      }, page, { rows = rows })
+
+      backend.opts.on_change()
+    end,
+
+    search = function(_, query)
+      table.insert(backend.queries, query)
+    end,
+
+    fetch = function(_, limit)
+      table.insert(backend.limits, limit)
+      return current
+    end,
+
+    close = function()
+      backend.closed = true
+    end,
+  }
+
+  return backend
+end
+
+--- A picker whose items are its candidates, in upper case.
+--- @param overrides? table
+--- @return pick.Picker<string>
+function M.picker(overrides)
+  return vim.tbl_extend('force', {
+    name = 'fake',
+    source = { command = { 'unused' }, parse = string.upper },
+    actions = {},
+  }, overrides or {})
+end
+
+return M
