@@ -3,11 +3,14 @@
 --- terminal, takes queries over a socket, and rings the terminal bell when
 --- there are new results to fetch.
 ---
---- `fzf` reports a new query before it has the rows for it. To know what the
---- rows match, queries are sent one at a time, each waiting for a bell.
+--- `fzf` doesn't say which query its rows match. To keep track, queries are
+--- sent one at a time, each waiting for a bell. That isn't airtight while
+--- candidates stream in: a bell can be late, or never come because `fzf` lost
+--- the search. Rows that can't match the query give both away.
 
 local feed = require('pick.fzf.feed')
 local http = require('pick.fzf.http')
+local pages = require('pick.fzf.page')
 local terminal = require('pick.fzf.terminal')
 
 local M = {}
@@ -15,83 +18,6 @@ local M = {}
 --- Creates the input pipe and rings once it exists. `fzf` can't start until
 --- something opens the other end. `exec` leaves no shell behind.
 local SCRIPT = [[mkfifo "$0" && printf '\a' && exec fzf "$@" <"$0"]]
-
---- Convert character positions to byte ranges.
---- @param text string
---- @param positions integer[] Sorted, from zero.
---- @return pick.Range[]
-local function to_ranges(text, positions)
-  local characters = vim.str_utf_pos(text)
-  local ranges = {}
-
-  for _, position in ipairs(positions) do
-    local first = characters[position + 1] - 1
-    local last = (characters[position + 2] or #text + 1) - 1
-    local previous = ranges[#ranges]
-
-    if previous and previous.last == first then
-      previous.last = last
-    else
-      table.insert(ranges, { first = first, last = last })
-    end
-  end
-
-  return ranges
-end
-
---- The fewest characters a match for a query can highlight.
---- @param query string
---- @return integer
-local function min_positions(query)
-  -- Either side of an "or" can match.
-  if query:find('|', 1, true) then
-    return 0
-  end
-
-  local longest = 0
-  for term in query:gmatch('%S+') do
-    -- Negations match without highlighting anything.
-    if not vim.startswith(term, '!') then
-      local text = term:gsub("[%^'$]", '')
-      longest = math.max(longest, vim.fn.strcharlen(text))
-    end
-  end
-
-  return longest
-end
-
---- @param body string
---- @param query string
---- @param previous_query string
---- @return pick.Page
-local function parse_page(body, query, previous_query)
-  local state = vim.json.decode(body)
-  local best = state.matches[1]
-
-  -- While candidates stream in, a bell can be about the previous query. Its
-  -- rows give themselves away by matching too little.
-  if best and #(best.positions or {}) < min_positions(query) then
-    query = previous_query
-  end
-
-  return {
-    query = query,
-    matched = state.matchCount,
-    total = state.totalCount,
-
-    -- Reading finishes before the last rows are ranked.
-    loading = state.reading or state.progress < 100,
-
-    rows = vim.tbl_map(function(match)
-      return {
-        index = match.index + 1,
-        text = match.text,
-        matches = match.positions and to_ranges(match.text, match.positions)
-          or {},
-      }
-    end, state.matches),
-  }
-end
 
 --- @param opts pick.Backend.Opts
 --- @return pick.Backend
@@ -111,16 +37,37 @@ function M.start(opts)
   local answered_query = opts.query
   local previous_query = opts.query
   local pending_query --- @type string?
+  local retried_query --- @type string?
 
-  --- @async
-  local function post_query()
-    http.request(socket, 'POST', '/', 'change-query:' .. pending_query)
+  --- What `fzf` was last given. Retries change it without changing the query.
+  local sent_text = opts.query
+
+  --- @param query string
+  --- @param text string
+  local function post_query(query, text)
+    --- @async
+    local function post()
+      http.request(socket, 'POST', '/', 'change-query:' .. text)
+    end
+
+    pending_query = query
+    sent_text = text
+    vim.async.run(post):detach():raise_on_error()
   end
 
   local function send_query()
-    if ready and not pending_query and wanted_query ~= answered_query then
-      pending_query = wanted_query
-      vim.async.run(post_query):detach():raise_on_error()
+    if not ready or pending_query or wanted_query == answered_query then
+      return
+    end
+
+    retried_query = nil
+
+    -- It wouldn't search again, so there would be no bell.
+    if wanted_query == sent_text then
+      answered_query = wanted_query
+      opts.on_change()
+    else
+      post_query(wanted_query, wanted_query)
     end
   end
 
@@ -163,7 +110,10 @@ function M.start(opts)
       ready = true
 
       if pending_query then
-        previous_query, answered_query = answered_query, pending_query
+        if pending_query ~= answered_query then
+          previous_query, answered_query = answered_query, pending_query
+        end
+
         pending_query = nil
       end
 
@@ -190,8 +140,27 @@ function M.start(opts)
       end
 
       local query, previous = answered_query, previous_query
+      local is_final_answer = retried_query == query and not pending_query
+
       local body = http.request(socket, 'GET', '/?limit=' .. limit)
-      return body and parse_page(body, query, previous)
+      if not body then
+        return nil
+      end
+
+      local page, is_current = pages.parse(body, query)
+      if is_current or is_final_answer then
+        return page
+      end
+
+      -- It only searches when the text changes. A space makes no difference.
+      local can_retry = not pending_query and retried_query ~= query
+      if can_retry and not page.loading and wanted_query == query then
+        retried_query = query
+        post_query(query, query .. ' ')
+      end
+
+      page.query = previous
+      return page
     end,
 
     close = function()
