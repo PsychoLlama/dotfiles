@@ -1,7 +1,7 @@
 local M = {}
 
 local LINKS = {
-  PickNormal = 'NormalFloat',
+  PickNormal = 'Normal',
   PickBorder = 'FloatBorder',
   PickTitle = 'FloatTitle',
   PickCaret = 'Special',

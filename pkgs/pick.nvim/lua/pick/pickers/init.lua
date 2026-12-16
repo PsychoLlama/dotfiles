@@ -2,6 +2,7 @@
 --- Built-in pickers, loaded on first use.
 
 --- @class pick.Pickers
+--- @field directories pick.Picker<pick.Directory>
 --- @field files pick.Picker<pick.File>
 
 --- @type pick.Pickers

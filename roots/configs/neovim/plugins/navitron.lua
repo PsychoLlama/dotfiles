@@ -1,7 +1,20 @@
+local actions = require('navitron.actions')
 local navitron = require('navitron')
+local pick = require('pick')
+
+--- Search below the directory on screen.
+--- @param name string
+local function find(name)
+  return function()
+    pick.open(pick.pickers[name], { cwd = vim.b.navitron.path })
+  end
+end
 
 navitron.setup({
-  -- Default options
+  actions = {
+    [actions.find_file] = find('files'),
+    [actions.find_directory] = find('directories'),
+  },
 })
 
 vim.api.nvim_set_keymap('n', '<leader>[', '', {

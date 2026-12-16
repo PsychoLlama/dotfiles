@@ -100,6 +100,18 @@ Files below the directory, including hidden ones, respecting ignore files.
 
 Items are |pick.File|. Actions are |pick.actions.file|.
 
+                                                    *pick.pickers.directories*
+`pick.pickers.directories`
+
+Directories below the directory, including hidden ones, respecting ignore
+files.
+
+Item: ~
+  - {path} (`string`) Absolute path, without a trailing slash.
+
+Actions: ~
+  - `open` Edit the directory with whatever handles them, such as |dir|.
+
 ------------------------------------------------------------------------------
 DEFINING PICKERS                                                 *pick.Picker*
 
@@ -289,7 +301,7 @@ The preview is hidden when the screen has fewer than 40 lines.
 HIGHLIGHTS                                                   *pick-highlights*
 
 Group           Default ~
-PickNormal      |hl-NormalFloat|    *hl-PickNormal*
+PickNormal      |hl-Normal|         *hl-PickNormal*
 PickBorder      |hl-FloatBorder|    *hl-PickBorder*
 PickTitle       |hl-FloatTitle|     *hl-PickTitle*
 PickCaret       `Special`           *hl-PickCaret*

@@ -40,6 +40,7 @@ pick.actions.file	pick.txt	/*pick.actions.file*
 pick.format.path()	pick.txt	/*pick.format.path()*
 pick.nvim	pick.txt	/*pick.nvim*
 pick.open()	pick.txt	/*pick.open()*
+pick.pickers.directories	pick.txt	/*pick.pickers.directories*
 pick.pickers.files	pick.txt	/*pick.pickers.files*
 pick.previews.directory()	pick.txt	/*pick.previews.directory()*
 pick.previews.file()	pick.txt	/*pick.previews.file()*

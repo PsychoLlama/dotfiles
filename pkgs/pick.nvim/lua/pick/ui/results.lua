@@ -91,7 +91,15 @@ function Results:render(session)
     vim.api.nvim_buf_set_extmark(self.buffer, NAMESPACE, line, 0, {
       end_col = #CARET,
       hl_group = 'PickCaret',
-      line_hl_group = 'PickSelection',
+    })
+
+    -- `line_hl_group` would cover the row's own highlights.
+    vim.api.nvim_buf_set_extmark(self.buffer, NAMESPACE, line, 0, {
+      end_row = line + 1,
+      hl_group = 'PickSelection',
+      hl_eol = true,
+      priority = 1,
+      strict = false,
     })
   end
 
