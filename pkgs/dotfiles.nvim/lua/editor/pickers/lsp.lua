@@ -1,6 +1,6 @@
 --- @type picker.Picker<vim.lsp.Config>
 return {
-  name = 'servers',
+  name = 'lsp',
 
   source = {
     items = function()

@@ -2,7 +2,10 @@
 --- @return string?
 local function config_file(plugin)
   local config = plugin.config
-  return type(config) == 'string' and config or nil
+
+  if type(config) == 'string' and vim.uv.fs_stat(config) then
+    return config
+  end
 end
 
 --- @param path string
@@ -12,7 +15,7 @@ end
 
 --- @type picker.Picker<core.pkg.Plugin>
 return {
-  name = 'packages',
+  name = 'pkg',
 
   source = {
     items = function()
@@ -42,19 +45,27 @@ return {
   },
 
   preview = function(plugin)
-    local previews = require('picker').previews
     local config = config_file(plugin)
 
-    if config then
-      return previews.file({ path = config })
+    if not config then
+      return { lines = { 'No config file' } }
     end
 
-    return previews.directory({ path = plugin.source })
+    return require('picker').previews.file({ path = config })
   end,
 
   actions = {
-    open = function(plugin)
-      edit(config_file(plugin) or plugin.source)
+    config = function(plugin)
+      local config = config_file(plugin)
+
+      if config then
+        edit(config)
+      else
+        vim.notify(
+          ('`%s` has no config file'):format(plugin.name),
+          vim.log.levels.WARN
+        )
+      end
     end,
 
     source = function(plugin)
@@ -63,7 +74,7 @@ return {
   },
 
   keys = {
-    n = { ['<c-s>'] = 'source' },
-    i = { ['<c-s>'] = 'source' },
+    n = { ['<cr>'] = 'config', ['<c-s>'] = 'source' },
+    i = { ['<cr>'] = 'config', ['<c-s>'] = 'source' },
   },
 }

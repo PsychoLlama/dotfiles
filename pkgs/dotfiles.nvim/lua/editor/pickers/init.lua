@@ -1,11 +1,11 @@
 --- @brief
---- Pickers for the editor itself.
+--- Pickers for the `core` library, named after its modules.
 
 --- @type picker.Group
 return {
   name = 'core',
   children = {
-    require('editor.pickers.packages'),
-    require('editor.pickers.servers'),
+    require('editor.pickers.pkg'),
+    require('editor.pickers.lsp'),
   },
 }
