@@ -81,7 +81,7 @@ end
 --- Overrides a plugin matched by `name`. Must be called before `load()`.
 --- Called with `nil` if no existing plugin exists.
 --- @param name string Name of the plugin to add or replace.
---- @param replace fun(plugin: nil|core.pkg.Plugin): core.pkg.Plugin
+--- @param replace fun(plugin: nil|core.pkg.Plugin): core.pkg.PluginSpec
 function M.override(name, replace)
   M.add_hook(function(plugins)
     -- Default to adding the plugin if it doesn't exist.
@@ -96,7 +96,8 @@ function M.override(name, replace)
 
     local plugin = replace(plugins[plugin_index])
     if plugin then
-      plugins[plugin_index] = plugin
+      plugins[plugin_index] =
+        vim.tbl_extend('keep', plugin, { name = name, opts = {} })
     end
 
     return plugins
