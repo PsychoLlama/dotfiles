@@ -67,23 +67,6 @@ function Prompt:render(page)
   })
 end
 
---- Show what keys do, below the prompt.
---- @param hints { lhs: string, name: string }[]
-function Prompt:show_hints(hints)
-  local footer = {}
-
-  for _, hint in ipairs(hints) do
-    table.insert(footer, { (' %s '):format(hint.lhs), 'PickerKey' })
-    table.insert(footer, { hint.name .. ' ', 'PickerAction' })
-  end
-
-  vim.api.nvim_win_set_config(self.window, {
-    -- An empty list is an error.
-    footer = #footer > 0 and footer or '',
-    footer_pos = 'center',
-  })
-end
-
 --- @param area picker.ui.Area
 function Prompt:move(area)
   window.move(self.window, area)

@@ -44,6 +44,23 @@ function Results:move(area)
   window.move(self.window, area)
 end
 
+--- Show what keys do, below the results.
+--- @param hints { lhs: string, name: string }[]
+function Results:show_hints(hints)
+  local footer = {}
+
+  for _, hint in ipairs(hints) do
+    table.insert(footer, { (' %s '):format(hint.lhs), 'PickerKey' })
+    table.insert(footer, { hint.name .. ' ', 'PickerAction' })
+  end
+
+  vim.api.nvim_win_set_config(self.window, {
+    -- An empty list is an error.
+    footer = #footer > 0 and footer or '',
+    footer_pos = 'right',
+  })
+end
+
 --- @param session picker.Session
 function Results:render(session)
   local rows, cursor = session.page.rows, session.cursor
