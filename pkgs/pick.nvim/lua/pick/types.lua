@@ -17,6 +17,12 @@
 --- @field offset? integer Where `text` starts in the candidate, in bytes from
 ---   zero. Set it to highlight the matching characters.
 
+--- What an item looks like up close.
+--- @class pick.Preview
+--- @field lines string[]
+--- @field filetype? string Highlights the lines.
+--- @field line? integer Line to point out, from one.
+
 --- Something to do with an item. Runs after the picker closes, in the window
 --- it was opened from.
 --- @alias pick.Action<T> fun(item: T, ctx: pick.Context)
@@ -27,6 +33,8 @@
 --- @field source pick.Source<T>
 --- @field format? fun(text: string): pick.Segment[] Style a row. Defaults to
 ---   the candidate as is.
+--- @field preview? async fun(item: T, ctx: pick.Context): pick.Preview?
+---   Cancelled when another item is selected.
 --- @field actions table<string, pick.Action<T>> Actions by name.
 --- @field keys? pick.Keys Added to the keys every picker has.
 

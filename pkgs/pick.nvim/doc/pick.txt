@@ -112,6 +112,8 @@ Fields of `pick.Picker`: ~
       called for candidates that get used.
   - {format} (`fun(text): pick.Segment[]?`) Styles a candidate. Default: show
     it as is.
+  - {preview} (`async fun(item, ctx): pick.Preview?`) Shows an item up close.
+    Runs in a |vim.async| task, cancelled when another item is selected.
   - {actions} (`table<string, pick.Action>`) Actions by name.
   - {keys} (|pick.Keys|?) Keys for this picker. An action named `open`,
     `split`, `vsplit` or `tab` already has one.
@@ -119,6 +121,12 @@ Fields of `pick.Picker`: ~
                                                                  *pick.Action*
 `pick.Action` is a `fun(item, ctx)`. It runs after the picker closes, in the
 window the picker was opened from.
+
+                                                                *pick.Preview*
+Fields of `pick.Preview`: ~
+  - {lines} (`string[]`)
+  - {filetype} (`string?`) Highlights the lines.
+  - {line} (`integer?`) Line to point out, from one.
 
                                                                 *pick.Context*
 Fields of `pick.Context`, passed as `ctx`: ~
@@ -139,6 +147,7 @@ Fields of `pick.Segment`: ~
         return { path = vim.fs.joinpath(ctx.cwd, text) }
       end,
     },
+    preview = require('pick').previews.file,
     actions = require('pick').actions.file,
   }
 
@@ -167,6 +176,18 @@ Fields of `pick.File`: ~
 >lua
   require('pick').actions.file.vsplit({ path = '/etc/hosts', line = 3 })
 <
+==============================================================================
+PREVIEWS                                                       *pick-previews*
+
+Ready-made {preview} functions live on `pick.previews`.
+
+                                                        *pick.previews.file()*
+`pick.previews.file` shows a |pick.File|, pointing out its {line}. Leaves out
+files that are binary or over 1 MiB, and only highlights small ones.
+
+                                                   *pick.previews.directory()*
+`pick.previews.directory` lists the directory at an item's {path}.
+
 ==============================================================================
 FORMATS                                                         *pick-formats*
 
@@ -210,6 +231,11 @@ Session:move({distance})
 Session:item({rank})
     Return the item at {rank}, or `nil`. Default: the cursor.
 
+                                                      *pick.Session:preview()*
+Session:preview()
+    Load the |pick.Preview| of the selected item, or `nil`. Call it from a
+    |vim.async| task.
+
                                                        *pick.Session:settle()*
 Session:settle()
     Wait until everything has loaded and the results match the query. Call it
@@ -250,10 +276,14 @@ n, i    <Up> <C-p>      `up`            Select the result above.
 n       k               `up`            Select the result above.
 n, i    <Down> <C-n>    `down`          Select the result below.
 n       j               `down`          Select the result below.
+n, i    <C-u>           `preview_up`    Scroll the preview up.
+n, i    <C-d>           `preview_down`  Scroll the preview down.
 n, i    <C-c>           `close`         Close the picker.
 n       <Esc>           `close`         Close the picker.
 
 Leaving the prompt's window also closes the picker.
+
+The preview is hidden when the screen has fewer than 40 lines.
 
 ==============================================================================
 HIGHLIGHTS                                                   *pick-highlights*
@@ -266,6 +296,7 @@ PickCaret       `Special`           *hl-PickCaret*
 PickCount       |hl-NonText|        *hl-PickCount*
 PickDirectory   `Comment`           *hl-PickDirectory*
 PickMatch       `Special`           *hl-PickMatch*
+PickPreviewLine |hl-Visual|         *hl-PickPreviewLine*
 PickSelection   |hl-Visual|         *hl-PickSelection*
 
 vim: ft=help tw=78:

@@ -13,19 +13,24 @@ describe('pick.ui', function()
     ui.open(session)
   end
 
-  --- @return string[] lines From the bottom up.
-  local function visible_results()
+  --- @param name string
+  --- @return string[]
+  local function lines_of(name)
     for _, window in ipairs(vim.api.nvim_list_wins()) do
       local title = vim.api.nvim_win_get_config(window).title
 
-      if title and title[1][1] == ' results ' then
+      if title and title[1][1] == (' %s '):format(name) then
         local buffer = vim.api.nvim_win_get_buf(window)
-        local lines = vim.api.nvim_buf_get_lines(buffer, 0, -1, false)
-        return vim.fn.reverse(lines)
+        return vim.api.nvim_buf_get_lines(buffer, 0, -1, false)
       end
     end
 
-    error('no results window')
+    error('no such window: ' .. name)
+  end
+
+  --- @return string[] lines From the bottom up.
+  local function visible_results()
+    return vim.fn.reverse(lines_of('results'))
   end
 
   local function press(keys)
@@ -93,6 +98,33 @@ describe('pick.ui', function()
     end)
 
     assert.same({ 'TWO', origin }, ran)
+  end)
+
+  it('previews the selected item, cancelling the previous one', function()
+    local lines = vim.o.lines
+    vim.o.lines = 50
+
+    local finish = {}
+    open({
+      preview = function(item)
+        vim.async.await(function(done)
+          finish[item] = done
+        end)
+
+        return { lines = { item } }
+      end,
+    })
+    backend.publish({ rows = { 'one', 'two' } })
+    session:move(1)
+
+    finish.ONE()
+    finish.TWO()
+    vim.wait(100, function()
+      return lines_of('preview')[1] ~= ''
+    end)
+
+    assert.same({ 'TWO' }, lines_of('preview'))
+    vim.o.lines = lines
   end)
 
   it('leaves nothing behind', function()

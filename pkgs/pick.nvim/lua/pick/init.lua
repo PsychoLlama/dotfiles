@@ -5,12 +5,14 @@
 --- @field actions pick.Actions
 --- @field format pick.Format
 --- @field pickers pick.Pickers
+--- @field previews pick.Previews
 local M = {}
 
 local SUBMODULES = {
   actions = true,
   format = true,
   pickers = true,
+  previews = true,
 }
 
 --- Change the settings every picker shares. Optional.

@@ -24,6 +24,9 @@ local shared_keys = {
   ['<down>'] = 'down',
   ['<c-n>'] = 'down',
   ['<c-c>'] = 'close',
+
+  ['<c-u>'] = 'preview_up',
+  ['<c-d>'] = 'preview_down',
 }
 
 --- @type pick.Keys

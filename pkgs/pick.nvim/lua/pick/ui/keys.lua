@@ -15,7 +15,8 @@ end
 
 --- @param session pick.Session
 --- @param buffer integer
-function M.attach(session, buffer)
+--- @param scroll_preview fun(direction: 1|-1)
+function M.attach(session, buffer, scroll_preview)
   local names = {
     close = function()
       session:close()
@@ -24,6 +25,14 @@ function M.attach(session, buffer)
     -- Results are listed from the bottom up.
     up = move(session, 1),
     down = move(session, -1),
+
+    preview_up = function()
+      scroll_preview(-1)
+    end,
+
+    preview_down = function()
+      scroll_preview(1)
+    end,
   }
 
   for name in pairs(session.picker.actions) do

@@ -4,6 +4,7 @@ hl-PickCount	pick.txt	/*hl-PickCount*
 hl-PickDirectory	pick.txt	/*hl-PickDirectory*
 hl-PickMatch	pick.txt	/*hl-PickMatch*
 hl-PickNormal	pick.txt	/*hl-PickNormal*
+hl-PickPreviewLine	pick.txt	/*hl-PickPreviewLine*
 hl-PickSelection	pick.txt	/*hl-PickSelection*
 hl-PickTitle	pick.txt	/*hl-PickTitle*
 pick	pick.txt	/*pick*
@@ -14,6 +15,7 @@ pick-highlights	pick.txt	/*pick-highlights*
 pick-keymaps	pick.txt	/*pick-keymaps*
 pick-overview	pick.txt	/*pick-overview*
 pick-pickers	pick.txt	/*pick-pickers*
+pick-previews	pick.txt	/*pick-previews*
 pick.Action	pick.txt	/*pick.Action*
 pick.Config	pick.txt	/*pick.Config*
 pick.Context	pick.txt	/*pick.Context*
@@ -22,12 +24,14 @@ pick.Keys	pick.txt	/*pick.Keys*
 pick.Opts	pick.txt	/*pick.Opts*
 pick.Page	pick.txt	/*pick.Page*
 pick.Picker	pick.txt	/*pick.Picker*
+pick.Preview	pick.txt	/*pick.Preview*
 pick.Segment	pick.txt	/*pick.Segment*
 pick.Session	pick.txt	/*pick.Session*
 pick.Session:close()	pick.txt	/*pick.Session:close()*
 pick.Session:item()	pick.txt	/*pick.Session:item()*
 pick.Session:move()	pick.txt	/*pick.Session:move()*
 pick.Session:on()	pick.txt	/*pick.Session:on()*
+pick.Session:preview()	pick.txt	/*pick.Session:preview()*
 pick.Session:run()	pick.txt	/*pick.Session:run()*
 pick.Session:search()	pick.txt	/*pick.Session:search()*
 pick.Session:settle()	pick.txt	/*pick.Session:settle()*
@@ -37,5 +41,7 @@ pick.format.path()	pick.txt	/*pick.format.path()*
 pick.nvim	pick.txt	/*pick.nvim*
 pick.open()	pick.txt	/*pick.open()*
 pick.pickers.files	pick.txt	/*pick.pickers.files*
+pick.previews.directory()	pick.txt	/*pick.previews.directory()*
+pick.previews.file()	pick.txt	/*pick.previews.file()*
 pick.setup()	pick.txt	/*pick.setup()*
 pick.start()	pick.txt	/*pick.start()*

@@ -154,6 +154,16 @@ function Session:item(rank)
   return row and self.picker.source.parse(row.text, self.context)
 end
 
+--- Load the preview of the selected item, if there is one.
+--- @async
+--- @return pick.Preview?
+function Session:preview()
+  local item = self:item()
+  local preview = self.picker.preview
+
+  return item and preview and preview(item, self.context)
+end
+
 --- Wait for a condition, checked whenever the results change.
 --- @package
 --- @async

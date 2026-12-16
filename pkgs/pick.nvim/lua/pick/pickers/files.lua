@@ -21,5 +21,7 @@ return {
 
   format = require('pick.format').path,
 
+  preview = require('pick.previews').file,
+
   actions = require('pick.actions').file,
 }

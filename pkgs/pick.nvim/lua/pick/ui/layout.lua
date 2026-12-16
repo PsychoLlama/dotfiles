@@ -6,6 +6,9 @@ local M = {}
 --- Rows or columns taken by a border on both sides.
 local BORDER = 2
 
+--- The preview needs at least this many lines on screen.
+local MIN_PREVIEW_LINES = 40
+
 --- @class pick.ui.Area
 --- @field row integer
 --- @field col integer
@@ -13,27 +16,43 @@ local BORDER = 2
 --- @field height integer
 
 --- @class pick.ui.Layout
+--- @field preview? pick.ui.Area Absent when there is no room.
 --- @field results pick.ui.Area
 --- @field prompt pick.ui.Area
 
---- Fill the screen, with the prompt at the bottom.
+--- Fill the screen, with the prompt at the bottom and the preview on top.
 --- @param columns integer
 --- @param lines integer
+--- @param has_preview boolean
 --- @return pick.ui.Layout
-function M.compute(columns, lines)
-  local width = math.max(1, columns - BORDER)
-  local prompt_height = 1
-  local results_height = math.max(1, lines - prompt_height - BORDER - BORDER)
+function M.compute(columns, lines, has_preview)
+  local layout = {}
+  local row = 0
 
-  return {
-    results = { row = 0, col = 0, width = width, height = results_height },
-    prompt = {
-      row = results_height + BORDER,
+  local function place(name, height)
+    layout[name] = {
+      row = row,
       col = 0,
-      width = width,
-      height = prompt_height,
-    },
-  }
+      width = math.max(1, columns - BORDER),
+      height = height,
+    }
+
+    row = row + height + BORDER
+  end
+
+  local prompt_height = 1
+  local remaining = lines - prompt_height - BORDER
+
+  if has_preview and lines >= MIN_PREVIEW_LINES then
+    local preview_height = math.floor(remaining / 2) - BORDER
+    place('preview', preview_height)
+    remaining = remaining - preview_height - BORDER
+  end
+
+  place('results', math.max(1, remaining - BORDER))
+  place('prompt', prompt_height)
+
+  return layout
 end
 
 return M

@@ -8,6 +8,7 @@ local LINKS = {
   PickCount = 'NonText',
   PickDirectory = 'Comment',
   PickMatch = 'Special',
+  PickPreviewLine = 'Visual',
   PickSelection = 'Visual',
 }
 
