@@ -12,7 +12,8 @@ describe('editor.permalink', function()
     return {
       name = name,
       url = 'url-of-' .. name,
-      address = host and { protocol = 'ssh', host = host, path = name .. '/r' },
+      address = host
+        and { protocol = 'ssh', host = host, path = name .. '/r' },
     }
   end
 

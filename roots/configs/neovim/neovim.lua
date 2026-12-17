@@ -61,6 +61,10 @@ vim.keymap.set('n', '<leader>p', function()
   require('editor.navigation').open_project_root()
 end, { desc = 'Open project root', silent = true })
 
+vim.keymap.set({ 'n', 'x' }, '<leader>l', function()
+  require('editor.permalink').copy()
+end, { desc = 'Copy a link to this code' })
+
 vim.api.nvim_set_keymap('n', '<esc>', '<cmd>nohlsearch<cr><esc>', {
   noremap = true,
   silent = true,

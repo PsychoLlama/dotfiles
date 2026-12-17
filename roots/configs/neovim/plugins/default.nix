@@ -30,7 +30,6 @@ in
         (plugin "dotfiles-nvim" null)
         (plugin "fzf-vim" null)
         (plugin "git-nvim" null)
-        (plugin "gitlinker-nvim" ./gitlinker.lua)
         (plugin "gutenberg-nvim" ./gutenberg.lua)
 
         # Defer gitsigns until a buffer is read (~18ms saved)
