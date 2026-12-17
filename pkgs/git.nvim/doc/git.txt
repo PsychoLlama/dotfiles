@@ -1,0 +1,134 @@
+*git.nvim* is a Lua library for working with git                    *git-nvim*
+
+Author:   Jesse Gibson <JesseTheGibson@gmail.com>
+Homepage: https://github.com/PsychoLlama/dotfiles
+License:  MIT
+
+  Press `gO` to show the table of contents.
+
+==============================================================================
+OVERVIEW                                                   *git-nvim-overview*
+
+Each area of git is a module of its own. Require the one you need:
+>lua
+  vim.async.run(function()
+    local remote = require('git.remote')
+    local remotes, err = remote.list()
+
+    vim.print(remotes or err)
+  end)
+<
+Modules: ~
+  - |git.remote| Remotes, and what's been pushed to them.
+
+There is no setup, and no commands or keymaps are defined. Nothing loads until
+it's required.
+
+Requires Neovim 0.13 and `git` 2.56.
+
+==============================================================================
+ASYNC                                                         *git-nvim-async*
+
+Functions marked (async) run `git` without blocking the editor. Call them from
+a |vim.async.run()| task. They return as usual, and the rest of the Neovim API
+is safe to call afterwards. Closing the task stops the command.
+
+From synchronous code, wait for the task:
+>lua
+  local remotes, err = vim.async.run(require('git.remote').list):wait(1000)
+<
+There is no time limit by default. Use |vim.async.timeout()| to set one.
+
+==============================================================================
+ERRORS                                                       *git-nvim-errors*
+
+A function that can fail returns `nil` and a `git.Error`. Functions don't
+throw or notify. The exception is |Task:wait()|, which throws on a timeout.
+
+                                                                   *git.Error*
+Fields of `git.Error`: ~
+  - {code} (|git.ErrorCode|) Stable. Branch on this.
+  - {message} (`string`) For people. May change.
+
+                                                               *git.ErrorCode*
+Values of `git.ErrorCode`: ~
+  - `'not_a_repository'` The directory isn't inside a repository.
+  - `'no_remote'` The repository has no such remote.
+  - `'not_published'` The remote has none of the branch's commits.
+  - `'command_failed'` Anything else. {message} says what `git` printed.
+>lua
+  vim.async.run(function()
+    local origin, err = require('git.remote').get('origin')
+
+    if err and err.code == 'not_a_repository' then
+      return
+    end
+  end)
+<
+==============================================================================
+REMOTE                                                            *git.remote*
+
+                                                                    *git.Opts*
+Functions that take {opts} as `git.Opts` accept: ~
+  - {cwd} (`string?`) Directory to run in. Default: the working directory.
+
+                                                                  *git.Remote*
+Fields of `git.Remote`: ~
+  - {name} (`string`) Example: `'origin'`.
+  - {url} (`string`) Where it fetches from, after any `url.*.insteadOf`.
+  - {address} (|git.remote.Address|?) Parsed from {url}. `nil` for a local
+    path.
+
+                                                          *git.remote.Address*
+Fields of `git.remote.Address`: ~
+  - {protocol} (`string`) Example: `'ssh'` or `'https'`.
+  - {host} (`string`) Lowercase, without a user or port.
+  - {path} (`string`) URI-encoded. Excludes `.git`. Example: `'owner/name'`.
+
+------------------------------------------------------------------------------
+LIST                                                       *git.remote.list()*
+
+`remote.list({opts})` (async)
+
+List every remote that has a URL.
+
+Parameters: ~
+  - {opts} (|git.Opts|?)
+
+Returns (multiple): ~
+  - (|git.Remote|`[]?`) Empty when there are none.
+  - (|git.Error|?)
+
+------------------------------------------------------------------------------
+GET                                                         *git.remote.get()*
+
+`remote.get({name}, {opts})` (async)
+
+Find a remote by name.
+
+Parameters: ~
+  - {name} (`string`)
+  - {opts} (|git.Opts|?)
+
+Returns (multiple): ~
+  - (|git.Remote|?)
+  - (|git.Error|?) `'no_remote'` when nothing has that name.
+
+------------------------------------------------------------------------------
+PUBLISHED COMMIT                               *git.remote.published_commit()*
+
+`remote.published_commit({name}, {opts})` (async)
+
+Find the newest commit on the current branch that a remote has, going by the
+last fetch or push. Follows first parents, so it doesn't wander into merged
+branches.
+
+Parameters: ~
+  - {name} (`string`) Name of the remote.
+  - {opts} (|git.Opts|?)
+
+Returns (multiple): ~
+  - (`string?`) The full hash.
+  - (|git.Error|?) `'not_published'` when the remote has none of them.
+
+vim: ft=help tw=78:

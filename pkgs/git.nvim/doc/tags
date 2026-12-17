@@ -1,0 +1,14 @@
+git-nvim	git.txt	/*git-nvim*
+git-nvim-async	git.txt	/*git-nvim-async*
+git-nvim-errors	git.txt	/*git-nvim-errors*
+git-nvim-overview	git.txt	/*git-nvim-overview*
+git.Error	git.txt	/*git.Error*
+git.ErrorCode	git.txt	/*git.ErrorCode*
+git.Opts	git.txt	/*git.Opts*
+git.Remote	git.txt	/*git.Remote*
+git.nvim	git.txt	/*git.nvim*
+git.remote	git.txt	/*git.remote*
+git.remote.Address	git.txt	/*git.remote.Address*
+git.remote.get()	git.txt	/*git.remote.get()*
+git.remote.list()	git.txt	/*git.remote.list()*
+git.remote.published_commit()	git.txt	/*git.remote.published_commit()*

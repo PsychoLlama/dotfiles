@@ -1,0 +1,59 @@
+--- @brief
+--- Runs `git`. Every other module goes through here.
+
+local M = {}
+
+--- @alias git.ErrorCode
+--- | 'not_a_repository' The directory isn't inside a repository.
+--- | 'no_remote' The repository has no such remote.
+--- | 'not_published' The remote has none of the branch's commits.
+--- | 'command_failed' Anything else `git` refused to do.
+
+--- @class git.Error
+--- @field code git.ErrorCode Stable. Branch on this.
+--- @field message string For people. May change.
+
+--- @class git.Opts
+--- @field cwd? string Directory to run in. Default: the working directory.
+
+--- @param code git.ErrorCode
+--- @param message string
+--- @return git.Error
+function M.error(code, message)
+  return { code = code, message = message }
+end
+
+--- Run `git` to completion.
+--- @async
+--- @param args string[]
+--- @param opts? git.Opts
+--- @return string? stdout
+--- @return git.Error? err
+function M.run(args, opts)
+  -- Spawning throws when `cwd` is missing.
+  local ran, outcome = vim.async.pawait(function(done)
+    return vim.system({ 'git', unpack(args) }, {
+      cwd = opts and opts.cwd,
+      env = { LC_ALL = 'C' }, -- Errors are matched by their text.
+      text = true,
+    }, vim.schedule_wrap(done)) --[[@as vim.async.Closable]]
+  end)
+
+  if not ran then
+    return nil, M.error('command_failed', tostring(outcome))
+  end
+
+  local result = outcome --[[@as vim.SystemCompleted]]
+  if result.code ~= 0 then
+    local stderr = vim.trim(result.stderr)
+    local code = stderr:find('not a git repository', 1, true)
+        and 'not_a_repository'
+      or 'command_failed'
+
+    return nil, M.error(code, stderr)
+  end
+
+  return result.stdout
+end
+
+return M
