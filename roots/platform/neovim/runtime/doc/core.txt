@@ -17,7 +17,7 @@ matching Neovim API at startup.
 The framework is organized into a handful of modules, each responsible for one
 kind of value:
 
-- |core.pkg|      Register, load, and query plugins.
+- |core.pkg|      Choose, load, and inspect plugins.
 - `core.env`      Source project-local vimrc files (direnv).
 - `core.lsp`      Register language servers.
 
@@ -27,122 +27,110 @@ load. This reference documents it; the rest will follow.
 ==============================================================================
 PACKAGES                                                            *core.pkg*
 
-A minimal plugin loader built on Neovim's native packages. Plugins are
-installed on `&packpath` as optional ("opt") packages; `core.pkg` decides if,
-when, and how each one loads.
-
-The plugin manifest is the list of plugins `core.pkg` will load. Reshape it --
-adding plugins, overriding sources, deferring loads -- then call
-|core.pkg.load()| once to commit.
+A minimal plugin loader built on Neovim's native packages. Every plugin
+installed by nix is known from the start. Reshape that list, then call
+|core.pkg.load()|.
 >lua
   local pkg = require('core.pkg')
 
-  pkg.add('nvim.undotree', {
-    type = 'pack',
-    source = vim.fs.joinpath(vim.env.VIMRUNTIME, 'pack/dist/opt/nvim.undotree'),
-    defer = { cmd = 'Undotree' },
-  })
+  -- Load a plugin from a local checkout, whether or not it's installed.
+  pkg.use('picker.nvim', { source = '/path/to/picker.nvim' })
 
-  pkg.load()
-<
-All manifest changes (`add`, `override`, `remove`, `add_hook`) MUST happen
-before `load()`. After `load()` the manifest is frozen.
+  -- Change the options of a plugin, only if it's installed.
+  local lint = pkg.get('nvim-lint')
+  if lint then
+    lint.opts.linters_by_ft.lua = { 'luacheck' }
+  end
 
-------------------------------------------------------------------------------
-ADD                                                           *core.pkg.add()*
-
-`core.pkg.add({name}, {plugin})`
-
-Register a new plugin in the manifest. `{name}` is a unique identifier;
-`{plugin}` is a |core.pkg.Plugin| spec (its `name` and `opts` fields are
-filled in for you). Must be called before |core.pkg.load()|.
->lua
-  require('core.pkg').add('my-plugin', {
-    type = 'path',
-    source = '/path/to/plugin',
-  })
+  -- Never load it.
+  pkg.disable('nvim-treesitter')
 <
 ------------------------------------------------------------------------------
-OVERRIDE                                                 *core.pkg.override()*
+USE                                                           *core.pkg.use()*
 
-`core.pkg.override({name}, {replace})`
+`core.pkg.use({name}, {spec})`
 
-Replace a plugin matched by `{name}`. `{replace}` receives the existing
-|core.pkg.Plugin| (or `nil` if none matched) and returns its replacement.
-Return `nil` to leave the manifest unchanged. Must be called before
-|core.pkg.load()|.
+Use a plugin and return its |core.pkg.Plugin|. `{spec}` is optional, as is
+each of its fields:
 
-This is the idiomatic way to point a bundled plugin at a local fork:
->lua
-  local repo = vim.fn.expand('<sfile>:h')
+- `source`   Path to the plugin.
+- `config`   A function `fun(opts)`, or a path to a Lua file that may return
+             one. Runs once the plugin is on the runtime path. At startup that
+             is before its `plugin/` files are sourced, so a config can set
+             the globals they read but cannot use what they define.
+- `opts`     Table passed to `config`.
+- `defer`    Load only once a trigger fires:
+               - `event`   autocmd event(s)
+               - `pattern` pattern for the event
+               - `ft`      filetype(s) (shorthand for FileType)
+               - `cmd`     command(s)
+               - `keys`    keymap(s)
 
-  require('core.pkg').override('my-plugin', function(plugin)
-    return vim.tbl_extend('force', plugin or {}, {
-      type = 'path',
-      source = repo,
-    })
-  end)
-<
+If the plugin is known, omitted fields are left alone and `opts` are merged
+with |vim.tbl_deep_extend()|. Otherwise it's added, and `source` defaults to
+the optional package called `{name}` on 'packpath'. Having neither is an
+error.
+
+Fails if the plugin is already loaded or deferred. A plugin added after
+startup waits for |core.pkg.Plugin:load()|.
+
 ------------------------------------------------------------------------------
-REMOVE                                                     *core.pkg.remove()*
+DISABLE                                                   *core.pkg.disable()*
 
-`core.pkg.remove({name})`
+`core.pkg.disable({name})`
 
-Drop a plugin from the manifest so it never loads. Matches `{name}` exactly and
-works on eager and deferred plugins alike; a no-op if nothing matches. Must be
-called before |core.pkg.load()|. The plugin stays in |core.pkg.list_bundled()|
-(nix still bundles it) but is absent from |core.pkg.list_active()|.
->lua
-  require('core.pkg').remove('nvim-treesitter')
-<
+Keep a plugin from loading. Does nothing if it isn't installed. Fails if it
+already loaded. Undo it with |core.pkg.use()|.
+
+------------------------------------------------------------------------------
+GET                                                           *core.pkg.get()*
+
+`core.pkg.get({name})`
+
+Get the |core.pkg.Plugin| with that exact name, or `nil`.
+
+------------------------------------------------------------------------------
+LIST                                                         *core.pkg.list()*
+
+`core.pkg.list()`
+
+Get every known |core.pkg.Plugin|, sorted by name. Filter on `status` to
+narrow it.
+
 ------------------------------------------------------------------------------
 LOAD                                                         *core.pkg.load()*
 
 `core.pkg.load()`
 
-Load every eager plugin in the manifest and register deferred ones with their
-triggers. Runs all registered hooks first, so call this exactly once, after
-your manifest changes. Returns the list of plugins that were loaded.
-
-Deferred plugins (those with a `defer` spec) are registered but not loaded
-until their trigger fires. See |core.pkg.Plugin| for defer options.
+Load every pending plugin, or register its triggers if it has `defer`.
+Configs run after the vimrc finishes.
 
 ------------------------------------------------------------------------------
-QUERYING                                                      *core.pkg-query*
+PLUGIN                                                       *core.pkg.Plugin*
 
-Read-only helpers for inspecting the manifest:
->lua
-  -- Find a plugin by exact name. `set` is 'active' (default) or 'bundled'.
-  require('core.pkg').find(name, set)   --> core.pkg.Plugin | nil
+A plugin. Printing one shows these fields:
 
-  -- All plugins in the manifest, including inactive ones.
-  require('core.pkg').list_bundled()    --> core.pkg.Plugin[]
+- `name`     Unique name.
+- `status`   `'pending'`    waiting for |core.pkg.load()|
+             `'deferred'`   waiting for a trigger
+             `'loaded'`     on the runtime path
+             `'disabled'`   never loads
+- `source`   Path to the plugin.
+- `config`   Path to the file its config is defined in, or `nil`. This holds
+             for functions too.
 
-  -- All plugins that have actually loaded, including custom ones.
-  require('core.pkg').list_active()     --> core.pkg.Plugin[]
+These are left out to keep the output short, but can be read by name:
+
+- `opts`     Table passed to the config. Changes made before the config runs
+             are seen by it.
+- `defer`    Triggers given to |core.pkg.use()|, or `nil`.
+>vim
+  :lua =require('core.pkg').get('nvim-lint').opts
 <
-------------------------------------------------------------------------------
-PLUGIN SPEC                                                  *core.pkg.Plugin*
+                                                      *core.pkg.Plugin:load()*
+`Plugin:load()`
 
-A plugin entry in the manifest. Fields:
-
-- `type` (required)    `'pack'` loads a package from `&packpath` with
-                       `:packadd`; `'path'` prepends a directory to
-                       `&runtimepath`.
-- `source` (required)  Path to the plugin's source.
-- `name`               Unique name. Filled in by |core.pkg.add()|.
-- `config`             A function `fun(opts)`, or a path to a Lua file that
-                       returns one. Run once the plugin is on the runtime
-                       path. At startup that is before its `plugin/` files
-                       are sourced, so a config can set the globals they
-                       read but cannot use what they define.
-- `opts`               Table passed to `config`.
-- `defer`              Lazy-load triggers. When set, the plugin loads only
-                       once a trigger fires:
-                         - `event`   autocmd event(s)
-                         - `pattern` pattern for the event
-                         - `ft`      filetype(s) (shorthand for FileType)
-                         - `cmd`     command(s)
-                         - `keys`    keymap(s)
+Load the plugin now and run its config, whatever its status. Does nothing if
+it's already loaded.
 
 vim: ft=help tw=78:

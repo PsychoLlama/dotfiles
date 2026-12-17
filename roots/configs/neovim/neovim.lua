@@ -44,17 +44,10 @@ vim.opt.undofile = true
 vim.opt.clipboard = 'unnamedplus'
 vim.opt.grepprg = 'rg --vimgrep'
 
+-- Ships with Neovim.
+require('core.pkg').use('nvim.undotree', { defer = { cmd = 'Undotree' } })
+
 require('core.env').source_direnv_vimrc()
-
--- Built-in opt package shipped with Neovim. Registering it with core.pkg
--- gives us lazy loading on first use of `:Undotree` -- same contract as
--- nix-managed plugins.
-require('core.pkg').add('nvim.undotree', {
-  type = 'pack',
-  source = vim.fs.joinpath(vim.env.VIMRUNTIME, 'pack/dist/opt/nvim.undotree'),
-  defer = { cmd = 'Undotree' },
-})
-
 require('core.pkg').load()
 
 -- Visual mode leader nop (normal mode set in Nix extraConfig before sourcing).

@@ -18,7 +18,7 @@ local function get_installed_plugins()
     treesitter = true,
   }
 
-  for _, plugin in ipairs(require('core.pkg').list_bundled()) do
+  for _, plugin in ipairs(require('core.pkg').list()) do
     -- The suffix is inconsistent: `gitsigns`, but `flash_nvim`.
     local name = plugin.name:gsub('%W', '_')
     local short_name = name:gsub('_nvim$', '')

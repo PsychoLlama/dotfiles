@@ -1,13 +1,3 @@
---- @param plugin core.pkg.Plugin
---- @return string?
-local function config_file(plugin)
-  local config = plugin.config
-
-  if type(config) == 'string' and vim.uv.fs_stat(config) then
-    return config
-  end
-end
-
 --- @param path string
 local function edit(path)
   vim.cmd.edit(vim.fn.fnameescape(path))
@@ -19,24 +9,7 @@ return {
 
   source = {
     items = function()
-      local pkg = require('core.pkg')
-      local plugins = {}
-
-      -- Active plugins can override bundled ones.
-      for _, plugin in ipairs(pkg.list_bundled()) do
-        plugins[plugin.name] = plugin
-      end
-
-      for _, plugin in ipairs(pkg.list_active()) do
-        plugins[plugin.name] = plugin
-      end
-
-      local sorted = vim.tbl_values(plugins)
-      table.sort(sorted, function(a, b)
-        return a.name < b.name
-      end)
-
-      return sorted
+      return require('core.pkg').list()
     end,
 
     text = function(plugin)
@@ -45,7 +18,7 @@ return {
   },
 
   preview = function(plugin)
-    local config = config_file(plugin)
+    local config = plugin.config
 
     if not config then
       return { lines = { 'No config file' } }
@@ -56,7 +29,7 @@ return {
 
   actions = {
     config = function(plugin)
-      local config = config_file(plugin)
+      local config = plugin.config
 
       if config then
         edit(config)

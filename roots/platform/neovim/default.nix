@@ -72,7 +72,6 @@ let
           name = plugin.package.pname;
           source = plugin.package.outPath;
           inherit (plugin) opts;
-          type = "pack";
           config = configFile plugin;
           inherit (plugin) defer;
         }) installed
@@ -148,7 +147,7 @@ let
         -- Cache compiled Lua. Must precede every other `require`.
         vim.loader.enable()
 
-        require('core.pkg._loader').set_manifest(${lua manifest})
+        require('core.pkg')._set_manifest(${lua manifest})
         require('core.lsp').setup(${lua clients})
         require('core.env').setup(${lua { trusted_prefixes = trusted; }})
         CORE_FRAMEWORK
@@ -156,7 +155,7 @@ let
         source ${init}
 
         " Run per-plugin configs after the vimrc finishes.
-        lua require('core.pkg._loader').eval_configs()
+        lua require('core.pkg')._eval_configs()
       '';
     };
 in

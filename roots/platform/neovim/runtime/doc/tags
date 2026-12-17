@@ -1,9 +1,10 @@
 core	core.txt	/*core*
 core-overview	core.txt	/*core-overview*
 core.pkg	core.txt	/*core.pkg*
-core.pkg-query	core.txt	/*core.pkg-query*
 core.pkg.Plugin	core.txt	/*core.pkg.Plugin*
-core.pkg.add()	core.txt	/*core.pkg.add()*
+core.pkg.Plugin:load()	core.txt	/*core.pkg.Plugin:load()*
+core.pkg.disable()	core.txt	/*core.pkg.disable()*
+core.pkg.get()	core.txt	/*core.pkg.get()*
+core.pkg.list()	core.txt	/*core.pkg.list()*
 core.pkg.load()	core.txt	/*core.pkg.load()*
-core.pkg.override()	core.txt	/*core.pkg.override()*
-core.pkg.remove()	core.txt	/*core.pkg.remove()*
+core.pkg.use()	core.txt	/*core.pkg.use()*

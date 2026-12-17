@@ -1,177 +1,122 @@
 --- @brief
---- A minimal plugin loader built around native packages. Plugins are expected
---- to exist in `&packpath` as optional dependencies. This module decides if,
---- when, and how to load them.
+--- A minimal plugin loader built around native packages. This module decides
+--- if, when, and how to load them.
 
-local loader = require('core.pkg._loader')
+local Plugin = require('core.pkg._plugin')
 
---- Neovim standard library. It's safe to assume this is always loaded, but
---- the order of `packadd` and `runtimepath` is important. The standard
---- library must always appear first.
----
---- @type core.pkg.Plugin
-local stdlib = {
-  type = 'path',
-  source = vim.env.VIMRUNTIME,
-  name = 'VIMRUNTIME',
-  opts = {},
-}
-
+--- In load order.
 --- @type core.pkg.Plugin[]
-local loaded_plugins = {}
-
---- @alias core.pkg.Hook fun(plugins: core.pkg.Plugin[]): nil|core.pkg.Plugin[]
---- @type core.pkg.Hook[]
-local hooks = {}
+local plugins = {}
 
 local M = {}
 
---- Load all plugins. Optionally, pass a callback to change the list of
---- plugins before loading. Deferred plugins are registered but not loaded.
---- @return core.pkg.Plugin[]
-function M.load()
-  -- Reshape a copy of the whole manifest -- eager and deferred alike -- so
-  -- every hook (add, override, remove) sees the same list. Copying leaves the
-  -- nix-provided manifest untouched for `list_bundled()` to report.
-  --- @type core.pkg.Plugin[]
-  local plugins = vim.list_extend({}, loader.get_manifest())
+--- Register the plugins installed by nix.
+--- @param manifest table[]
+function M._set_manifest(manifest)
+  plugins = vim.tbl_map(function(entry)
+    local plugin = Plugin.new(entry.name, entry.source)
+    plugin:_update(entry)
+    return plugin
+  end, manifest)
+end
 
-  for _, plugin_hook in ipairs(hooks) do
-    plugins = plugin_hook(plugins) or plugins
-  end
-
-  local defer = nil
+--- Run the config of every loaded plugin.
+function M._eval_configs()
   for _, plugin in ipairs(plugins) do
-    if plugin.defer then
-      defer = defer or require('core.pkg.defer')
-      defer.register(plugin, plugin.defer)
-    else
-      loader.add_to_runtime(plugin)
-      table.insert(loaded_plugins, plugin)
+    if plugin.status == 'loaded' then
+      plugin:_configure()
     end
   end
-
-  -- Idempotent operation. This ensures the standard libary evaluates first.
-  loader.add_to_runtime(stdlib)
-
-  return loaded_plugins
 end
 
---- Register a hook to preprocess the list of plugins before loading. Useful
---- for dynamically adding, replacing, or removing plugins from the manifest.
---- MUST be called before `load()`.
---- @param hook core.pkg.Hook
-function M.add_hook(hook)
-  table.insert(hooks, hook)
-end
-
---- Add a new plugin to the manifest. Must be called before `load()`.
---- @param name string Name of the plugin.
---- @param plugin core.pkg.PluginSpec Plugin definition (name and opts fields are optional).
-function M.add(name, plugin)
-  M.add_hook(function(plugins)
-    table.insert(
-      plugins,
-      vim.tbl_extend('keep', plugin, { name = name, opts = {} })
-    )
-    return plugins
-  end)
-end
-
---- Overrides a plugin matched by `name`. Must be called before `load()`.
---- Called with `nil` if no existing plugin exists.
---- @param name string Name of the plugin to add or replace.
---- @param replace fun(plugin: nil|core.pkg.Plugin): core.pkg.PluginSpec
-function M.override(name, replace)
-  M.add_hook(function(plugins)
-    -- Default to adding the plugin if it doesn't exist.
-    local plugin_index = #plugins + 1
-
-    for i, plugin in ipairs(plugins) do
-      if plugin.name == name then
-        plugin_index = i
-        break
-      end
-    end
-
-    local plugin = replace(plugins[plugin_index])
-    if plugin then
-      plugins[plugin_index] =
-        vim.tbl_extend('keep', plugin, { name = name, opts = {} })
-    end
-
-    return plugins
-  end)
-end
-
---- Remove a plugin from the manifest by name. Must be called before `load()`.
---- Works on eager and deferred plugins alike. No-op if the name isn't found.
---- The plugin still appears in `list_bundled()` (it remains bundled), just
---- never loads.
---- @param name string Name of the plugin to remove.
-function M.remove(name)
-  M.add_hook(function(plugins)
-    return vim.tbl_filter(function(plugin)
-      return plugin.name ~= name
-    end, plugins)
-  end)
-end
-
---- Get all plugins from the manifest. Includes inactive plugins. Does not
---- include custom plugins provided by the optional override callback.
+--- Get every known plugin, sorted by name. Includes those not loaded.
 --- @return core.pkg.Plugin[]
-function M.list_bundled()
-  return loader.get_manifest()
+function M.list()
+  local sorted = vim.list_slice(plugins)
+
+  table.sort(sorted, function(a, b)
+    return a.name < b.name
+  end)
+
+  return sorted
 end
 
---- Get all plugins that have been loaded, including any custom plugins.
---- @return core.pkg.Plugin[]
-function M.list_active()
-  return loaded_plugins
-end
-
---- Get all hooks that have been registered.
---- @return core.pkg.Hook[]
-function M.list_hooks()
-  return vim.deepcopy(hooks)
-end
-
---- Alias of `override()`. Kept for backwards compat with `.vimrc.lua`.
---- @derepcated Use `override` instead.
---- @param override core.pkg.Hook
-function M.on_load(override)
-  return M.add_hook(override)
-end
-
---- Find a plugin by name.
---- @param name string Plugin name (exact match)
---- @param plugin_set? 'bundled'|'active' Defaults to 'active'
---- @return core.pkg.Plugin|nil
-function M.find(name, plugin_set)
-  plugin_set = plugin_set or 'active'
-
-  local plugin_sets = {
-    bundled = M.list_bundled(),
-    active = M.list_active(),
-  }
-
-  local plugins = plugin_sets[plugin_set]
-    or error('Invalid plugin set: ' .. plugin_set)
-
+--- Get a plugin by its exact name.
+--- @param name string
+--- @return core.pkg.Plugin?
+function M.get(name)
   for _, plugin in ipairs(plugins) do
     if plugin.name == name then
       return plugin
     end
   end
+end
 
-  return nil
+--- Find an optional package on `&packpath`.
+--- @param name string
+--- @return string?
+local function find_package(name)
+  return vim.fn.globpath(vim.o.packpath, 'pack/*/opt/' .. name, true, true)[1]
+end
+
+--- Use a plugin, installed or not. An existing plugin keeps whatever `spec`
+--- leaves out. A new one is looked up on `&packpath` unless given a `source`.
+--- @param name string
+--- @param spec? core.pkg.PluginSpec
+--- @return core.pkg.Plugin
+function M.use(name, spec)
+  spec = spec or {}
+  local plugin = M.get(name)
+
+  if not plugin then
+    local source = spec.source or find_package(name)
+
+    if not source then
+      error(('`%s` is not installed and has no `source`'):format(name), 2)
+    end
+
+    plugin = Plugin.new(name, find_package(name) or '')
+    plugin.source = source
+    table.insert(plugins, plugin)
+  elseif plugin.status == 'loaded' or plugin.status == 'deferred' then
+    error(('`%s` is already %s'):format(name, plugin.status), 2)
+  end
+
+  plugin.status = 'pending'
+  plugin:_update(spec)
+
+  return plugin
+end
+
+--- Keep a plugin from loading. Does nothing if it isn't installed.
+--- @param name string
+function M.disable(name)
+  local plugin = M.get(name)
+
+  if not plugin then
+    return
+  end
+
+  if plugin.status == 'loaded' then
+    error(('`%s` is already loaded'):format(name), 2)
+  end
+
+  plugin:_cancel()
+  plugin.status = 'disabled'
+end
+
+--- Load every pending plugin, or register its triggers if deferred. Configs
+--- run after the vimrc finishes.
+function M.load()
+  for _, plugin in ipairs(plugins) do
+    if plugin.status == 'pending' then
+      if plugin.defer then
+        plugin:_wait()
+      else
+        plugin:_activate()
+      end
+    end
+  end
 end
 
 return M
-
---- @class core.pkg.PluginSpec
---- @field type 'pack' | 'path' Loading strategy
---- @field source string Path to the plugin's source code
---- @field name? string Unique plugin name (provided by add())
---- @field config? string | core.pkg.ConfigHook Optional config file or function
---- @field opts? table Given options if the config returns a function
