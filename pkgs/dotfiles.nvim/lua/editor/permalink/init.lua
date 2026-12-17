@@ -74,6 +74,7 @@ function M.create(file, lines)
     cwd = root,
     from = commit,
     paths = { relative_path },
+    untracked = true,
   })
   if not changes then
     return nil, assert(diff_err).message

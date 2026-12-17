@@ -37,6 +37,18 @@ describe('git.diff.files', function()
     assert.same({}, diff.files({ from = 'abc', paths = { 'a.lua' } }))
   end)
 
+  it('adds untracked files on request', function()
+    support.stub_git({
+      diff = 'M\0a.lua\0',
+      status = ' M a.lua\0?? new file\0',
+    })
+
+    assert.same({
+      { path = 'a.lua', status = 'modified' },
+      { path = 'new file', status = 'untracked' },
+    }, diff.files({ untracked = true }))
+  end)
+
   it('passes errors along', function()
     support.stub_git({})
 

@@ -90,6 +90,7 @@ Values of `git.diff.Status`: ~
   - `'renamed'`
   - `'type_changed'` Example: a file became a symlink.
   - `'unmerged'`
+  - `'untracked'` Only listed on request.
 
 ------------------------------------------------------------------------------
 FILES                                                       *git.diff.files()*
@@ -97,7 +98,7 @@ FILES                                                       *git.diff.files()*
 `diff.files({opts})` (async)
 
 List the files that differ between a commit and the working tree. Covers
-staged and unstaged changes, but not untracked files or unsaved buffers.
+staged and unstaged changes, but not unsaved buffers.
 
 Parameters: ~
   - {opts} (`git.diff.FilesOpts?`)                        *git.diff.FilesOpts*
@@ -105,6 +106,8 @@ Parameters: ~
     - {from} (`string?`) Commit to compare against. Default: `'HEAD'`.
     - {paths} (`string[]?`) Files or directories to look at, relative to
       {cwd} or absolute. Taken literally. Default: everything.
+    - {untracked} (`boolean?`) Include files git doesn't track, except
+      ignored ones. Takes a second command. Default: `false`.
 
 Returns (multiple): ~
   - (|git.diff.File|`[]?`) Empty when nothing changed.

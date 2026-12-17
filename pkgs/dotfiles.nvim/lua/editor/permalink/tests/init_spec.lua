@@ -80,6 +80,7 @@ describe('editor.permalink', function()
       cwd = '/repo',
       from = 'origin-commit',
       paths = { 'a.lua' },
+      untracked = true,
     })
   end)
 
