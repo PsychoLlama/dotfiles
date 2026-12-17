@@ -1,5 +1,5 @@
 local remote = require('git.remote')
-local support = require('git.remote.tests.support')
+local support = require('git.tests.support')
 
 describe('git.remote.published_commit', function()
   local snapshot

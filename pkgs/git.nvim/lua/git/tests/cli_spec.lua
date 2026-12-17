@@ -36,13 +36,16 @@ describe('git.cli', function()
     stub_system({
       code = 128,
       stdout = '',
-      stderr = 'fatal: not a git repository (or any parent): .git\n',
+      stderr = 'warning: Not a git repository. Use --no-index\nusage: ...\n',
     })
 
     local stdout, err = run({ 'status' })
 
     assert.is_nil(stdout)
-    assert.equal('not_a_repository', err and err.code)
+    assert.same({
+      code = 'not_a_repository',
+      message = 'not a git repository',
+    }, err)
   end)
 
   it('reports why a command failed', function()

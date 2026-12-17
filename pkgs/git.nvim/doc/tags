@@ -1,11 +1,17 @@
 git-nvim	git.txt	/*git-nvim*
 git-nvim-async	git.txt	/*git-nvim-async*
 git-nvim-errors	git.txt	/*git-nvim-errors*
+git-nvim-options	git.txt	/*git-nvim-options*
 git-nvim-overview	git.txt	/*git-nvim-overview*
 git.Error	git.txt	/*git.Error*
 git.ErrorCode	git.txt	/*git.ErrorCode*
 git.Opts	git.txt	/*git.Opts*
 git.Remote	git.txt	/*git.Remote*
+git.diff	git.txt	/*git.diff*
+git.diff.File	git.txt	/*git.diff.File*
+git.diff.FilesOpts	git.txt	/*git.diff.FilesOpts*
+git.diff.Status	git.txt	/*git.diff.Status*
+git.diff.files()	git.txt	/*git.diff.files()*
 git.nvim	git.txt	/*git.nvim*
 git.remote	git.txt	/*git.remote*
 git.remote.Address	git.txt	/*git.remote.Address*

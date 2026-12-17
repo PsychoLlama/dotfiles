@@ -34,7 +34,11 @@ function M.run(args, opts)
   local ran, outcome = vim.async.pawait(function(done)
     return vim.system({ 'git', unpack(args) }, {
       cwd = opts and opts.cwd,
-      env = { LC_ALL = 'C' }, -- Errors are matched by their text.
+      env = {
+        GIT_LITERAL_PATHSPECS = '1', -- `[id].ts` is a file, not a pattern.
+        GIT_OPTIONAL_LOCKS = '0', -- Don't get in the way of other commands.
+        LC_ALL = 'C', -- Errors are matched by their text.
+      },
       text = true,
     }, vim.schedule_wrap(done)) --[[@as vim.async.Closable]]
   end)
@@ -46,11 +50,13 @@ function M.run(args, opts)
   local result = outcome --[[@as vim.SystemCompleted]]
   if result.code ~= 0 then
     local stderr = vim.trim(result.stderr)
-    local code = stderr:find('not a git repository', 1, true)
-        and 'not_a_repository'
-      or 'command_failed'
 
-    return nil, M.error(code, stderr)
+    -- Commands word this differently. `git diff` adds its entire usage.
+    if stderr:lower():find('not a git repository', 1, true) then
+      return nil, M.error('not_a_repository', 'not a git repository')
+    end
+
+    return nil, M.error('command_failed', stderr)
   end
 
   return result.stdout

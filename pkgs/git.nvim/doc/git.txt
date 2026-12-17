@@ -19,6 +19,7 @@ Each area of git is a module of its own. Require the one you need:
   end)
 <
 Modules: ~
+  - |git.diff| What changed since a commit.
   - |git.remote| Remotes, and what's been pushed to them.
 
 There is no setup, and no commands or keymaps are defined. Nothing loads until
@@ -66,11 +67,57 @@ Values of `git.ErrorCode`: ~
   end)
 <
 ==============================================================================
-REMOTE                                                            *git.remote*
+OPTIONS                                                     *git-nvim-options*
 
                                                                     *git.Opts*
-Functions that take {opts} as `git.Opts` accept: ~
+Every function's {opts} accept the fields of `git.Opts`: ~
   - {cwd} (`string?`) Directory to run in. Default: the working directory.
+
+==============================================================================
+DIFF                                                                *git.diff*
+
+                                                               *git.diff.File*
+Fields of `git.diff.File`: ~
+  - {path} (`string`) Relative to the repository root.
+  - {status} (|git.diff.Status|)
+  - {previous_path} (`string?`) Where a renamed file used to be.
+
+                                                             *git.diff.Status*
+Values of `git.diff.Status`: ~
+  - `'added'`
+  - `'deleted'`
+  - `'modified'`
+  - `'renamed'`
+  - `'type_changed'` Example: a file became a symlink.
+  - `'unmerged'`
+
+------------------------------------------------------------------------------
+FILES                                                       *git.diff.files()*
+
+`diff.files({opts})` (async)
+
+List the files that differ between a commit and the working tree. Covers
+staged and unstaged changes, but not untracked files or unsaved buffers.
+
+Parameters: ~
+  - {opts} (`git.diff.FilesOpts?`)                        *git.diff.FilesOpts*
+    Extends |git.Opts|.
+    - {from} (`string?`) Commit to compare against. Default: `'HEAD'`.
+    - {paths} (`string[]?`) Files or directories to look at, relative to
+      {cwd} or absolute. Taken literally. Default: everything.
+
+Returns (multiple): ~
+  - (|git.diff.File|`[]?`) Empty when nothing changed.
+  - (|git.Error|?)
+>lua
+  -- Has this file changed since it was committed?
+  vim.async.run(function()
+    local files = require('git.diff').files({ paths = { 'lua/init.lua' } })
+    print(files and #files > 0)
+  end)
+<
+==============================================================================
+REMOTE                                                            *git.remote*
 
                                                                   *git.Remote*
 Fields of `git.Remote`: ~
