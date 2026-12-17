@@ -7,6 +7,14 @@ git.Error	git.txt	/*git.Error*
 git.ErrorCode	git.txt	/*git.ErrorCode*
 git.Opts	git.txt	/*git.Opts*
 git.Remote	git.txt	/*git.Remote*
+git.Signature	git.txt	/*git.Signature*
+git.blame	git.txt	/*git.blame*
+git.blame.Commit	git.txt	/*git.blame.Commit*
+git.blame.Line	git.txt	/*git.blame.Line*
+git.blame.LinesOpts	git.txt	/*git.blame.LinesOpts*
+git.blame.lines()	git.txt	/*git.blame.lines()*
+git.config	git.txt	/*git.config*
+git.config.get()	git.txt	/*git.config.get()*
 git.diff	git.txt	/*git.diff*
 git.diff.File	git.txt	/*git.diff.File*
 git.diff.FilesOpts	git.txt	/*git.diff.FilesOpts*

@@ -19,6 +19,8 @@ Each area of git is a module of its own. Require the one you need:
   end)
 <
 Modules: ~
+  - |git.blame| Who last changed each line.
+  - |git.config| Git's settings.
   - |git.diff| What changed since a commit.
   - |git.remote| Remotes, and what's been pushed to them.
 
@@ -56,6 +58,8 @@ Values of `git.ErrorCode`: ~
   - `'not_a_repository'` The directory isn't inside a repository.
   - `'no_remote'` The repository has no such remote.
   - `'not_published'` The remote has none of the branch's commits.
+  - `'not_tracked'` The file isn't in the current commit or the index.
+  - `'not_configured'` The setting has no value.
   - `'command_failed'` Anything else. {message} says what `git` printed.
 >lua
   vim.async.run(function()
@@ -72,6 +76,80 @@ OPTIONS                                                     *git-nvim-options*
                                                                     *git.Opts*
 Every function's {opts} accept the fields of `git.Opts`: ~
   - {cwd} (`string?`) Directory to run in. Default: the working directory.
+
+==============================================================================
+BLAME                                                              *git.blame*
+
+                                                              *git.blame.Line*
+Fields of `git.blame.Line`: ~
+  - {line} (`integer`)
+  - {commit} (|git.blame.Commit|?) `nil` when the line isn't committed. Lines
+    from the same commit share a table.
+
+                                                            *git.blame.Commit*
+Fields of `git.blame.Commit`: ~
+  - {hash} (`string`) The full hash.
+  - {author} (|git.Signature|)
+  - {summary} (`string`) First line of the message.
+
+                                                               *git.Signature*
+Fields of `git.Signature`: ~
+  - {name} (`string`)
+  - {email} (`string`)
+  - {time} (`integer`) Unix timestamp. See |os.date()|.
+
+------------------------------------------------------------------------------
+LINES                                                      *git.blame.lines()*
+
+`blame.lines({path}, {opts})` (async)
+
+Find the commit that last changed each line of a file.
+
+Parameters: ~
+  - {path} (`string`) Relative to {cwd}, or absolute.
+  - {opts} (`git.blame.LinesOpts?`)                      *git.blame.LinesOpts*
+    Extends |git.Opts|.
+    - {range} (`[integer, integer]?`) First and last line. A short range is
+      much faster than a whole file. Default: every line.
+    - {contents} (`string?`) Blame this text as if it were the file's. Use it
+      for unsaved buffers. Default: what's on disk.
+
+Returns (multiple): ~
+  - (|git.blame.Line|`[]?`) In order.
+  - (|git.Error|?) `'not_tracked'` when git doesn't know the file.
+>lua
+  -- Who last touched the current line?
+  vim.async.run(function()
+    local line = vim.fn.line('.')
+    local lines, err = require('git.blame').lines(
+      vim.api.nvim_buf_get_name(0),
+      { range = { line, line } }
+    )
+
+    if not lines then
+      print(err.message)
+    elseif lines[1].commit then
+      print(lines[1].commit.author.name)
+    end
+  end)
+<
+==============================================================================
+CONFIG                                                            *git.config*
+
+------------------------------------------------------------------------------
+GET                                                         *git.config.get()*
+
+`config.get({name}, {opts})` (async)
+
+Read a setting.
+
+Parameters: ~
+  - {name} (`string`) Example: `'user.name'`.
+  - {opts} (|git.Opts|?)
+
+Returns (multiple): ~
+  - (`string?`)
+  - (|git.Error|?) `'not_configured'` when it has no value.
 
 ==============================================================================
 DIFF                                                                *git.diff*

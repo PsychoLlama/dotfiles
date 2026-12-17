@@ -7,6 +7,8 @@ local M = {}
 --- | 'not_a_repository' The directory isn't inside a repository.
 --- | 'no_remote' The repository has no such remote.
 --- | 'not_published' The remote has none of the branch's commits.
+--- | 'not_tracked' The file isn't in the current commit or the index.
+--- | 'not_configured' The setting has no value.
 --- | 'command_failed' Anything else `git` refused to do.
 
 --- @class git.Error
@@ -27,9 +29,10 @@ end
 --- @async
 --- @param args string[]
 --- @param opts? git.Opts
+--- @param stdin? string
 --- @return string? stdout
 --- @return git.Error? err
-function M.run(args, opts)
+function M.run(args, opts, stdin)
   -- Spawning throws when `cwd` is missing.
   local ran, outcome = vim.async.pawait(function(done)
     return vim.system({ 'git', unpack(args) }, {
@@ -39,6 +42,7 @@ function M.run(args, opts)
         GIT_OPTIONAL_LOCKS = '0', -- Don't get in the way of other commands.
         LC_ALL = 'C', -- Errors are matched by their text.
       },
+      stdin = stdin,
       text = true,
     }, vim.schedule_wrap(done)) --[[@as vim.async.Closable]]
   end)
