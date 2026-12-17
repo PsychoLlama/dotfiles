@@ -23,13 +23,17 @@ local function pick_remote(remotes)
       or 'None of the remotes are named `origin`.'
 end
 
+--- @class editor.permalink.Link
+--- @field url string
+--- @field outdated boolean The file on disk has changed since that commit.
+
 --- Link to a file as of the newest commit the remote has.
 --- @async
 --- @param file string
 --- @param lines? [integer, integer] First and last line, in order.
---- @return string? url
+--- @return editor.permalink.Link? link
 --- @return string? err
-function M.url(file, lines)
+function M.create(file, lines)
   local path = vim.uv.fs_realpath(file)
   local root = path and vim.fs.root(path, '.git')
   if not path or not root then
@@ -54,10 +58,11 @@ function M.url(file, lines)
     return nil, assert(commit_err).message
   end
 
+  local relative_path = assert(vim.fs.relpath(root, path))
   local url = remote.address
     and require('editor.permalink.hosts').url(remote.address, {
       commit = commit,
-      path = assert(vim.fs.relpath(root, path)),
+      path = relative_path,
       lines = lines,
     })
 
@@ -65,12 +70,23 @@ function M.url(file, lines)
     return nil, ("Don't know how to link to `%s`."):format(remote.url)
   end
 
-  return url
+  local changes, diff_err = require('git.diff').files({
+    cwd = root,
+    from = commit,
+    paths = { relative_path },
+  })
+  if not changes then
+    return nil, assert(diff_err).message
+  end
+
+  return { url = url, outdated = #changes > 0 }
 end
 
 --- Copy a link to the current file, or to the selected lines in visual mode.
+--- Warns when the buffer isn't what the link shows.
 function M.copy()
   local file = vim.api.nvim_buf_get_name(0)
+  local modified = vim.bo.modified
   local lines --- @type [integer, integer]?
   if vim.fn.mode() ~= 'n' then
     lines = { vim.fn.line('v'), vim.fn.line('.') }
@@ -79,14 +95,22 @@ function M.copy()
 
   --- @async
   local function run()
-    local url, err = M.url(file, lines)
-    if not url then
+    local link, err = M.create(file, lines)
+    if not link then
       vim.notify(assert(err), vim.log.levels.WARN)
       return
     end
 
-    vim.fn.setreg('+', url)
-    vim.notify(url)
+    vim.fn.setreg('+', link.url)
+
+    if modified or link.outdated then
+      vim.notify(
+        link.url .. '\nThis file has changed since that commit.',
+        vim.log.levels.WARN
+      )
+    else
+      vim.notify(link.url)
+    end
   end
 
   vim.async.run(run):raise_on_error()

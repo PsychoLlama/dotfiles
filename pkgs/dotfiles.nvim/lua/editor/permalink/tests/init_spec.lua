@@ -1,3 +1,4 @@
+local git_diff = require('git.diff')
 local git_remote = require('git.remote')
 local permalink = require('editor.permalink')
 local stub = require('luassert.stub')
@@ -33,6 +34,9 @@ describe('editor.permalink', function()
     stub(vim.fs, 'root', function()
       return '/repo'
     end)
+    stub(git_diff, 'files', function()
+      return {}
+    end)
     stub(git_remote, 'published_commit', function(name)
       return name .. '-commit'
     end)
@@ -48,26 +52,42 @@ describe('editor.permalink', function()
       remote('origin', 'github.com'),
     })
 
-    assert.equal(
-      'https://github.com/origin/r/blob/origin-commit/lua/a.lua#L3-L9',
-      permalink.url('/repo/lua/a.lua', { 3, 9 })
-    )
+    assert.same({
+      url = 'https://github.com/origin/r/blob/origin-commit/lua/a.lua#L3-L9',
+      outdated = false,
+    }, permalink.create('/repo/lua/a.lua', { 3, 9 }))
   end)
 
   it('settles for the only remote', function()
     stub_remotes({ remote('fork', 'github.com') })
 
-    assert.equal(
-      'https://github.com/fork/r/blob/fork-commit/a.lua',
-      permalink.url('/repo/a.lua')
-    )
+    assert.same({
+      url = 'https://github.com/fork/r/blob/fork-commit/a.lua',
+      outdated = false,
+    }, permalink.create('/repo/a.lua'))
+  end)
+
+  it('notices the file has changed since the linked commit', function()
+    stub_remotes({ remote('origin', 'github.com') })
+    local files = stub(git_diff, 'files', function()
+      return { { path = 'a.lua', status = 'modified' } }
+    end)
+
+    local link = permalink.create('/repo/a.lua')
+
+    assert.is_true(link and link.outdated)
+    assert.stub(files).was.called_with({
+      cwd = '/repo',
+      from = 'origin-commit',
+      paths = { 'a.lua' },
+    })
   end)
 
   --- @param message string
   local function assert_fails(message)
-    local url, err = permalink.url('/repo/a.lua')
+    local link, err = permalink.create('/repo/a.lua')
 
-    assert.is_nil(url)
+    assert.is_nil(link)
     assert.equal(message, err)
   end
 
