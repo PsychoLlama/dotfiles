@@ -3,6 +3,7 @@ local repo = vim.fn.expand('<sfile>:h')
 
 for _, name in ipairs({
   'dotfiles.nvim',
+  'git.nvim',
   'note.nvim',
   'picker.nvim',
   'zoxide.nvim',

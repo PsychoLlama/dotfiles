@@ -15,6 +15,7 @@ pkgs.vimPlugins
   alternaut-nvim = external inputs.alternaut-nvim;
   deja-view-nvim = external inputs.deja-view-nvim;
   dotfiles-nvim = pkgs.callPackage ./dotfiles.nvim { };
+  git-nvim = pkgs.callPackage ./git.nvim { };
   gutenberg-nvim = external inputs.gutenberg-nvim;
   navitron-nvim = external inputs.navitron-nvim;
   note-nvim = pkgs.callPackage ./note.nvim { };

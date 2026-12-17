@@ -11,6 +11,7 @@
       "${3rd}/luassert/library",
       "roots/platform/neovim/runtime",
       "pkgs/dotfiles.nvim",
+      "pkgs/git.nvim",
       "pkgs/note.nvim",
       "pkgs/picker.nvim",
       "pkgs/zoxide.nvim"

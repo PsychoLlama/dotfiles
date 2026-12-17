@@ -29,6 +29,7 @@ in
         (plugin "deja-view-nvim" null)
         (plugin "dotfiles-nvim" null)
         (plugin "fzf-vim" null)
+        (plugin "git-nvim" null)
         (plugin "gitlinker-nvim" ./gitlinker.lua)
         (plugin "gutenberg-nvim" ./gutenberg.lua)
 
