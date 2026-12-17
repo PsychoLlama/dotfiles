@@ -1,6 +1,3 @@
 local repo = vim.fn.expand('<sfile>:h')
 
-require('core.pkg').add('my-plugin', {
-  source = repo,
-  type = 'path',
-})
+require('core.pkg').use('my-plugin', { source = repo })
