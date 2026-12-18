@@ -34,8 +34,8 @@ stdenv.mkDerivation (finalAttrs: {
 
     # `wrapNeovim` unconditionally rewrites this desktop entry on Linux, and the
     # upstream tarball doesn't ship one. Borrow the stock Neovim entry.
-    install -Dm644 ${neovim-unwrapped}/share/applications/nvim.desktop \
-      $out/share/applications/nvim.desktop
+    install -Dm644 ${neovim-unwrapped}/share/applications/org.neovim.nvim.desktop \
+      $out/share/applications/org.neovim.nvim.desktop
 
     runHook postInstall
   '';
