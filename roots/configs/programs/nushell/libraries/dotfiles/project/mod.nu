@@ -43,38 +43,44 @@ export def 'project root' [
 
 # Parse a project address and return metadata.
 export def 'project parse' [
+  # URL, SSH address, or owner/repo shorthand.
   project_id: string
 ] {
-  # "https://github.com/github/docs/blob/main/file"
-  if ($project_id | str starts-with "https://github.com") {
-    let data = $project_id
-      | parse --regex '^https:..github.com/(?<owner>[^/]+)/(?<repo>[^/]+).*'
-      | first
+  let address = if ($project_id =~ '^[a-z+]+://') {
+    parse-url $project_id
+  } else if ($project_id =~ '^[^/]+@[^/]+:') {
+    parse-ssh $project_id
+  } else {
+    { host: 'github.com', path: $project_id }
+  }
 
-    return {
-      host: 'github.com'
-      owner: $data.owner
-      repo: $data.repo
-      uri: $"git@github.com:($data.owner)/($data.repo).git"
+  let segments = $address.path | path split | where $it != '/'
+  if ($segments | length) < 2 {
+    error make {
+      msg: $"Could not parse project ID: ($project_id)"
     }
   }
 
-  # "username/their-repo"
-  let data = $project_id | parse '{owner}/{repo}'
-  if not ($data | is-empty) {
-    let data = $data | first
+  let owner = $segments.0
+  let repo = $segments.1 | str replace --regex '\.git$' ''
 
-    return {
-      host: 'github.com'
-      owner: $data.owner
-      repo: $data.repo
-      uri: $"git@github.com:($data.owner)/($data.repo).git"
-    }
+  {
+    host: $address.host
+    owner: $owner
+    repo: $repo
+    uri: $"git@($address.host):($owner)/($repo).git"
   }
+}
 
-  error make {
-    msg: "Could not parse project ID."
-  }
+# "https://github.com/owner/repo.git"
+# "https://github.com/owner/repo/tree/main/src"
+def parse-url [url: string]: nothing -> record<host: string, path: string> {
+  $url | url parse | select host path
+}
+
+# "git@github.com:owner/repo.git"
+def parse-ssh [address: string]: nothing -> record<host: string, path: string> {
+  $address | parse '{user}@{host}:{path}' | first | select host path
 }
 
 # List all projects.
