@@ -152,11 +152,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796182434,
-        "narHash": "sha256-LWqdEJYGVfdIl12wLXRr3VVo8aPSknbnQzT9sDJs+ZY=",
+        "lastModified": 1797968208,
+        "narHash": "sha256-0s9DEc6jEj2Arp2HNPxbypLTG9rRrhDQaA8frA5hwKc=",
         "owner": "PsychoLlama",
         "repo": "navitron.nvim",
-        "rev": "50a000b82e67fe99819c50c88d2893e216404be8",
+        "rev": "5236365ae70569070b08f8942a12519e6c1f10a1",
         "type": "github"
       },
       "original": {
