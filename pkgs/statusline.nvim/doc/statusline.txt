@@ -94,7 +94,8 @@ REDRAW                                                   *statusline.redraw()*
 `statusline.redraw()`
 
 Redraw soon. Call it when something a component shows has changed. The cursor,
-edits, diagnostics, mode, directory, and |Progress| are already covered.
+edits, diagnostics, mode, directory, |Progress|, and |TermClose| are already
+covered.
 
 ==============================================================================
 COMPONENTS                                              *statusline.Component*
@@ -141,13 +142,16 @@ Options: ~
 `statusline.components.path` shows the file or directory, relative to the
 window's |current-directory| or `~`. It ignores |:bcd|, since directory
 listings set it to themselves. When space runs out, leading directories are
-replaced: `…/path/to/file.txt`. The file name always stays.
+replaced: `…/path/to/file.txt`. The file name always stays. Directories are
+highlighted with |hl-StatuslineDirectory|.
 
 Options: ~
   - {ellipsis} (`string`) Default: `'…'`
   - {unnamed} (`string`) Default: `'[No Name]'`
   - {modified} (`string`) Default: `'[+]'`
   - {readonly} (`string`) Default: `'[-]'`
+  - {exited} (`string`) Shown once a terminal's process ends. Default:
+    `'[Exit: %d]'`
 
                                            *statusline.components.diagnostics*
 `statusline.components.diagnostics` counts diagnostics by severity. Counts hold
@@ -183,6 +187,9 @@ StatuslineVisual     `Constant`           *hl-StatuslineVisual*
 StatuslineReplace    `DiagnosticError`    *hl-StatuslineReplace*
 StatuslineCommand    `Statement`          *hl-StatuslineCommand*
 StatuslineTerminal   |hl-StatuslineInsert|  *hl-StatuslineTerminal*
+
+|statusline.components.path| dims directories with `StatuslineDirectory`, linked
+to `Dimmed` by default.                             *hl-StatuslineDirectory*
 
 Separators take their color from these groups on |statusline.setup()| and
 |ColorScheme|. Change them before either.

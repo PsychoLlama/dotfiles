@@ -183,14 +183,16 @@ local function draw(ctx)
 
   for _, blocks in ipairs({ left, right }) do
     for _, block in ipairs(blocks) do
-      local excess = measure_side(left, 'left', config)
-        + measure_side(right, 'right', config)
-        - ctx.width
+      if block.item.shrink then
+        local excess = measure_side(left, 'left', config)
+          + measure_side(right, 'right', config)
+          - ctx.width
 
-      if excess > 0 and block.item.shrink then
-        local target = math.max(block.width - excess, 0)
-        block.chunks = evaluate(block.item.shrink, ctx, target)
-        block.width = measure(block.chunks)
+        if excess > 0 then
+          local target = math.max(block.width - excess, 0)
+          block.chunks = evaluate(block.item.shrink, ctx, target)
+          block.width = measure(block.chunks)
+        end
       end
     end
   end

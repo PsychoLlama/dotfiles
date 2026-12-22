@@ -26,43 +26,56 @@ describe('statusline.components.path', function()
     }
   end
 
+  --- @param content statusline.Content
+  --- @return string
+  local function text(content)
+    assert(type(content) == 'table')
+
+    return vim.iter(content):fold('', function(result, chunk)
+      return result .. chunk[1]
+    end)
+  end
+
   it('is relative to the working directory', function()
     vim.cmd.edit('one/two/file.txt')
-    assert.equal('one/two/file.txt', path.render(context()))
+    assert.equal('one/two/file.txt', text(path.render(context())))
   end)
 
   it('abbreviates the home directory', function()
     vim.cmd.edit('~/some-file.txt')
-    assert.equal('~/some-file.txt', path.render(context()))
+    assert.equal('~/some-file.txt', text(path.render(context())))
   end)
 
   it('shows directories that are their own working directory', function()
     vim.api.nvim_buf_set_name(0, dir .. '/one/')
     vim.bo.buftype = 'nofile'
     vim.cmd.bcd(dir .. '/one')
-    assert.equal('one/', path.render(context()))
+    assert.equal('one/', text(path.render(context())))
 
     vim.cmd.enew()
     vim.bo.buftype = 'nofile'
     vim.api.nvim_buf_set_name(0, dir .. '/')
     vim.cmd.bcd(dir)
-    assert.equal(vim.fn.fnamemodify(dir .. '/', ':~'), path.render(context()))
+    assert.equal(
+      vim.fn.fnamemodify(dir .. '/', ':~'),
+      text(path.render(context()))
+    )
   end)
 
   it('drops leading directories to fit', function()
     vim.cmd.edit('first/two/file.txt')
 
-    assert.equal('first/two/file.txt', path.shrink(context(), 18))
-    assert.equal('…/two/file.txt', path.shrink(context(), 17))
-    assert.equal('…/file.txt', path.shrink(context(), 13))
+    assert.equal('first/two/file.txt', text(path.shrink(context(), 18)))
+    assert.equal('…/two/file.txt', text(path.shrink(context(), 17)))
+    assert.equal('…/file.txt', text(path.shrink(context(), 13)))
   end)
 
   it('always keeps the file name', function()
     vim.cmd.edit('one/two/file.txt')
 
-    assert.equal('…/file.txt', path.shrink(context(), 10))
-    assert.equal('file.txt', path.shrink(context(), 9))
-    assert.equal('file.txt', path.shrink(context(), 0))
+    assert.equal('…/file.txt', text(path.shrink(context(), 10)))
+    assert.equal('file.txt', text(path.shrink(context(), 9)))
+    assert.equal('file.txt', text(path.shrink(context(), 0)))
   end)
 
   it('keeps flags when shrinking', function()
@@ -70,15 +83,38 @@ describe('statusline.components.path', function()
     vim.bo.modified = true
     vim.bo.readonly = true
 
-    assert.equal('one/two/file.txt [+][-]', path.render(context()))
-    assert.equal('…/file.txt [+][-]', path.shrink(context(), 17))
+    assert.equal('one/two/file.txt [+][-]', text(path.render(context())))
+    assert.equal('…/file.txt [+][-]', text(path.shrink(context(), 17)))
+  end)
+
+  it('sets the directory apart', function()
+    vim.cmd.edit('one/two/file.txt')
+
+    assert.same({
+      { 'one/two/', 'StatuslineDirectory' },
+      { 'file.txt' },
+    }, path.render(context()))
+
+    vim.cmd.edit('file.txt')
+    assert.same({ { 'file.txt' } }, path.render(context()))
+  end)
+
+  it('shows how a terminal exited', function()
+    vim.cmd.terminal('exit 3')
+    local buf = vim.api.nvim_get_current_buf()
+
+    assert.is_true(vim.wait(5000, function()
+      return text(path.render(context())):match('%[Exit: 3%]$') ~= nil
+    end, 5))
+
+    vim.api.nvim_buf_delete(buf, { force = true })
   end)
 
   it('has options', function()
     local custom = path.with({ unnamed = 'scratch', ellipsis = '...' })
-    assert.equal('scratch', custom.render(context()))
+    assert.equal('scratch', text(custom.render(context())))
 
     vim.cmd.edit('one/two/file.txt')
-    assert.equal('.../file.txt', custom.shrink(context(), 12))
+    assert.equal('.../file.txt', text(custom.shrink(context(), 12)))
   end)
 end)

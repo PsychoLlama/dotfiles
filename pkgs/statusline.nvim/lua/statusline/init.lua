@@ -11,7 +11,7 @@ function M.setup(opts)
   require('statusline.config').set(opts)
   require('statusline.highlights').define()
 
-  local group = vim.api.nvim_create_augroup('statusline.nvim', {})
+  local group = vim.api.nvim_create_augroup('statusline.nvim')
 
   vim.api.nvim_create_autocmd('ColorScheme', {
     group = group,
@@ -22,7 +22,12 @@ function M.setup(opts)
   })
 
   -- Neovim already redraws for the cursor, edits, and diagnostics.
-  vim.api.nvim_create_autocmd({ 'DirChanged', 'ModeChanged', 'Progress' }, {
+  vim.api.nvim_create_autocmd({
+    'DirChanged',
+    'ModeChanged',
+    'Progress',
+    'TermClose',
+  }, {
     group = group,
     desc = 'Redraw the statusline',
     callback = function()

@@ -1,4 +1,5 @@
 hl-StatuslineCommand	statusline.txt	/*hl-StatuslineCommand*
+hl-StatuslineDirectory	statusline.txt	/*hl-StatuslineDirectory*
 hl-StatuslineInsert	statusline.txt	/*hl-StatuslineInsert*
 hl-StatuslineNormal	statusline.txt	/*hl-StatuslineNormal*
 hl-StatuslineReplace	statusline.txt	/*hl-StatuslineReplace*

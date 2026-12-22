@@ -5,6 +5,7 @@ local component = require('statusline.component')
 --- @field unnamed? string
 --- @field modified? string
 --- @field readonly? string
+--- @field exited? string Format for the exit code of a terminal.
 
 --- @type statusline.PathOpts
 local defaults = {
@@ -12,6 +13,7 @@ local defaults = {
   unnamed = '[No Name]',
   modified = '[+]',
   readonly = '[-]',
+  exited = '[Exit: %d]',
 }
 
 --- @param ctx statusline.Context
@@ -60,11 +62,43 @@ local function truncate(path, width, ellipsis)
   return shortened
 end
 
+--- @param buf integer
+--- @return integer? code Only once the process has ended.
+local function get_exit_code(buf)
+  local channel = vim.bo[buf].channel
+
+  if channel == 0 then
+    return nil
+  end
+
+  local code = vim.api.nvim_get_chan_info(channel).exitcode
+  return code and code >= 0 and code or nil
+end
+
+--- Let the last segment stand out.
+--- @param path string
+--- @param flags string
+--- @return statusline.Chunk[]
+local function to_chunks(path, flags)
+  local directory, name = path:match('^(.*/)([^/]+/*)$')
+
+  if not directory or path:match('^%a[%w+.-]*://') then
+    return { { path .. flags } }
+  end
+
+  return { { directory, 'StatuslineDirectory' }, { name .. flags } }
+end
+
 return component.define(defaults, function(opts)
   --- @param ctx statusline.Context
   --- @return string
   local function get_flags(ctx)
     local bo = vim.bo[ctx.buf]
+
+    if bo.buftype == 'terminal' then
+      local code = get_exit_code(ctx.buf)
+      return code and ' ' .. opts.exited:format(code) or ''
+    end
 
     -- The rest aren't files, so there is nothing to save.
     if bo.buftype ~= '' and bo.buftype ~= 'acwrite' then
@@ -79,7 +113,7 @@ return component.define(defaults, function(opts)
 
   return {
     render = function(ctx)
-      return (get_path(ctx) or opts.unnamed) .. get_flags(ctx)
+      return to_chunks(get_path(ctx) or opts.unnamed or '', get_flags(ctx))
     end,
 
     shrink = function(ctx, width)
@@ -87,11 +121,11 @@ return component.define(defaults, function(opts)
       local flags = get_flags(ctx)
 
       if not path then
-        return opts.unnamed .. flags
+        return to_chunks(opts.unnamed, flags)
       end
 
       local available = width - vim.api.nvim_strwidth(flags)
-      return truncate(path, available, opts.ellipsis) .. flags
+      return to_chunks(truncate(path, available, opts.ellipsis), flags)
     end,
   }
 end)

@@ -18,7 +18,6 @@ local defaults = {
     ['R'] = 'REPLACE',
     ['Rv'] = 'V-REPLACE',
     ['c'] = 'COMMAND',
-    ['cv'] = 'EX',
     ['r'] = 'PROMPT',
     ['rm'] = 'MORE',
     ['r?'] = 'CONFIRM',

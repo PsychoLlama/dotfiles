@@ -28,7 +28,7 @@ describe('statusline', function()
   after_each(function()
     vim.cmd('silent! %bwipeout!')
     vim.go.statusline = ''
-    vim.api.nvim_create_augroup('statusline.nvim', {})
+    vim.api.nvim_create_augroup('statusline.nvim')
   end)
 
   --- @param active statusline.Layout

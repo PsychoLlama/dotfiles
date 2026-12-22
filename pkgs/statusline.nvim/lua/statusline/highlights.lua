@@ -36,6 +36,11 @@ end
 
 --- Define the highlight groups. Anything already set by the user wins.
 function M.define()
+  vim.api.nvim_set_hl(0, 'StatuslineDirectory', {
+    link = 'Dimmed',
+    default = true,
+  })
+
   for name, source in pairs(ACCENTS) do
     if source:match('^Statusline') then
       vim.api.nvim_set_hl(0, name, { link = source, default = true })
