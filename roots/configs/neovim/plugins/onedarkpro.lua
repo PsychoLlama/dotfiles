@@ -60,6 +60,14 @@ odp.setup({
     PickerMatch = { fg = colors.green },
     PickerSelection = { bg = bg_color, fg = colors.purple },
     PickerPreviewLine = { link = 'PickerSelection' },
+
+    StatusLine = { fg = colors.fg, bg = colors.bg_statusline },
+    StatusLineNC = { fg = colors.fg },
+    StatuslineNormal = { fg = colors.fg_gutter, bg = colors.green },
+    StatuslineInsert = { fg = colors.fg_gutter, bg = colors.blue },
+    StatuslineVisual = { fg = colors.fg_gutter, bg = colors.yellow },
+    StatuslineReplace = { fg = colors.fg_gutter, bg = colors.red },
+    StatuslineCommand = { fg = colors.fg_gutter, bg = colors.purple },
   },
   styles = {
     comments = 'italic',

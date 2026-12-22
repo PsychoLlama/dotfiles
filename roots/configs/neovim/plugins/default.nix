@@ -39,8 +39,6 @@ in
           defer.event = "BufReadPre";
         })
 
-        (plugin "lualine-nvim" ./lualine.lua)
-
         # Defer the markdown preview until markdown files are opened. It runs a
         # Node.js server to render the preview.
         (neovim.plugin {
@@ -74,7 +72,7 @@ in
 
         (plugin "onedarkpro-nvim" ./onedarkpro.lua)
         (plugin "picker-nvim" ./picker.lua)
-        (plugin "statusline-nvim" null)
+        (plugin "statusline-nvim" ./statusline.lua)
 
         # Defer treesj until its keymap is used (~13ms saved)
         (neovim.plugin {
