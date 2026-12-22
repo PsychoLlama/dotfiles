@@ -6,6 +6,7 @@ for _, name in ipairs({
   'git.nvim',
   'note.nvim',
   'picker.nvim',
+  'statusline.nvim',
   'zoxide.nvim',
 }) do
   pkg.use(name, { source = vim.fs.joinpath(repo, 'pkgs', name) })

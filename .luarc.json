@@ -14,6 +14,7 @@
       "pkgs/git.nvim",
       "pkgs/note.nvim",
       "pkgs/picker.nvim",
+      "pkgs/statusline.nvim",
       "pkgs/zoxide.nvim"
     ],
     "ignoreDir": [".direnv", ".claude"]

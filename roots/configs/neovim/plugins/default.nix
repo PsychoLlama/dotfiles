@@ -74,6 +74,7 @@ in
 
         (plugin "onedarkpro-nvim" ./onedarkpro.lua)
         (plugin "picker-nvim" ./picker.lua)
+        (plugin "statusline-nvim" null)
 
         # Defer treesj until its keymap is used (~13ms saved)
         (neovim.plugin {
