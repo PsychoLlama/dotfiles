@@ -60,7 +60,6 @@ These are the defaults, except for the glyphs:
       right = {
         vim.ui.progress_status,
         c.filetype,
-        { c.progress, style = 'accent' },
         { c.location, style = 'accent' },
       },
     },
@@ -142,10 +141,10 @@ Options: ~
 `statusline.components.path` shows the file or directory, relative to the
 window's |current-directory| or `~`. It ignores |:bcd|, since directory
 listings set it to themselves. When space runs out, leading directories are
-replaced: `.../path/to/file.txt`. The file name always stays.
+replaced: `…/path/to/file.txt`. The file name always stays.
 
 Options: ~
-  - {ellipsis} (`string`) Default: `'...'`
+  - {ellipsis} (`string`) Default: `'…'`
   - {unnamed} (`string`) Default: `'[No Name]'`
   - {modified} (`string`) Default: `'[+]'`
   - {readonly} (`string`) Default: `'[-]'`
@@ -167,10 +166,6 @@ Options: ~
 <
                                               *statusline.components.filetype*
 `statusline.components.filetype` shows 'filetype'.
-
-                                              *statusline.components.progress*
-`statusline.components.progress` shows how far the cursor is through the
-buffer: `Top`, `Bot`, or a percentage.
 
                                               *statusline.components.location*
 `statusline.components.location` shows the line and column, in characters.

@@ -18,7 +18,6 @@ statusline.components.filetype	statusline.txt	/*statusline.components.filetype*
 statusline.components.location	statusline.txt	/*statusline.components.location*
 statusline.components.mode	statusline.txt	/*statusline.components.mode*
 statusline.components.path	statusline.txt	/*statusline.components.path*
-statusline.components.progress	statusline.txt	/*statusline.components.progress*
 statusline.nvim	statusline.txt	/*statusline.nvim*
 statusline.redraw()	statusline.txt	/*statusline.redraw()*
 statusline.render()	statusline.txt	/*statusline.render()*

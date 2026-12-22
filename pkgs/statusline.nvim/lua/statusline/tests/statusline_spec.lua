@@ -43,7 +43,7 @@ describe('statusline', function()
   it('works without options', function()
     statusline.setup()
 
-    assert.matches('NORMAL.*%[No Name%].*Top.*1:1', text())
+    assert.matches('NORMAL.*%[No Name%].*1:1', text())
   end)
 
   it('separates styles and divides components', function()

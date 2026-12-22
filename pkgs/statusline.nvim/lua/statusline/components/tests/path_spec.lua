@@ -53,15 +53,15 @@ describe('statusline.components.path', function()
     vim.cmd.edit('first/two/file.txt')
 
     assert.equal('first/two/file.txt', path.shrink(context(), 18))
-    assert.equal('.../two/file.txt', path.shrink(context(), 17))
-    assert.equal('.../file.txt', path.shrink(context(), 15))
+    assert.equal('…/two/file.txt', path.shrink(context(), 17))
+    assert.equal('…/file.txt', path.shrink(context(), 13))
   end)
 
   it('always keeps the file name', function()
     vim.cmd.edit('one/two/file.txt')
 
-    assert.equal('.../file.txt', path.shrink(context(), 12))
-    assert.equal('file.txt', path.shrink(context(), 11))
+    assert.equal('…/file.txt', path.shrink(context(), 10))
+    assert.equal('file.txt', path.shrink(context(), 9))
     assert.equal('file.txt', path.shrink(context(), 0))
   end)
 
@@ -71,14 +71,14 @@ describe('statusline.components.path', function()
     vim.bo.readonly = true
 
     assert.equal('one/two/file.txt [+][-]', path.render(context()))
-    assert.equal('.../file.txt [+][-]', path.shrink(context(), 19))
+    assert.equal('…/file.txt [+][-]', path.shrink(context(), 17))
   end)
 
   it('has options', function()
-    local custom = path.with({ unnamed = 'scratch', ellipsis = '…' })
+    local custom = path.with({ unnamed = 'scratch', ellipsis = '...' })
     assert.equal('scratch', custom.render(context()))
 
     vim.cmd.edit('one/two/file.txt')
-    assert.equal('…/file.txt', custom.shrink(context(), 10))
+    assert.equal('.../file.txt', custom.shrink(context(), 12))
   end)
 end)

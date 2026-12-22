@@ -8,7 +8,7 @@ local component = require('statusline.component')
 
 --- @type statusline.PathOpts
 local defaults = {
-  ellipsis = '...',
+  ellipsis = '…',
   unnamed = '[No Name]',
   modified = '[+]',
   readonly = '[-]',

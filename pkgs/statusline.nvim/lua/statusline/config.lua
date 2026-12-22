@@ -56,7 +56,6 @@ local defaults = {
     right = {
       progress_status,
       components.filetype,
-      { components.progress, style = 'accent' },
       { components.location, style = 'accent' },
     },
   },

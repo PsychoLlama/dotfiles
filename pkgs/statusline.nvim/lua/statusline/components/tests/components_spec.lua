@@ -27,15 +27,9 @@ describe('statusline.components', function()
   end)
 
   it('tracks the cursor', function()
-    vim.api.nvim_buf_set_lines(0, 0, -1, true, { 'a', 'éé', 'c', 'd' })
-    assert.equal('Top', components.progress(context()))
-
+    vim.api.nvim_buf_set_lines(0, 0, -1, true, { 'a', 'éé' })
     vim.api.nvim_win_set_cursor(0, { 2, 2 })
-    assert.equal('50%', components.progress(context()))
     assert.equal('  2:2 ', components.location(context()))
-
-    vim.api.nvim_win_set_cursor(0, { 4, 0 })
-    assert.equal('Bot', components.progress(context()))
   end)
 
   it('counts diagnostics', function()
