@@ -1,0 +1,195 @@
+*statusline.nvim* draws the statusline from a list of components
+                                                            *statusline-nvim*
+
+Author:   Jesse Gibson <JesseTheGibson@gmail.com>
+Homepage: https://github.com/PsychoLlama/dotfiles
+License:  MIT
+
+  Press `gO` to show the table of contents.
+
+==============================================================================
+OVERVIEW                                            *statusline-nvim-overview*
+
+Components are plain functions that return text. They go on the left or right,
+with one layout for the focused window and another for the rest.
+>lua
+  require('statusline').setup()
+<
+Plugins that set 'statusline' for their own windows keep it, such as the
+|quickfix| window.
+
+Requires Neovim 0.13. The default icons need a Nerd Font.
+
+==============================================================================
+API                                                      *statusline-nvim-api*
+
+------------------------------------------------------------------------------
+SETUP                                                     *statusline.setup()*
+
+`statusline.setup({opts})`
+
+Draw the statusline in every window. Anything left out keeps its default.
+Lists replace the default list.
+
+Parameters: ~
+  - {opts} (`statusline.Config?`)                          *statusline.Config*
+    - {active} (|statusline.Layout|?) The focused window.
+    - {inactive} (|statusline.Layout|?) Every other window.
+    - {separators} (`{ left?: string, right?: string }?`) Drawn where the
+      style changes.
+    - {dividers} (`{ left?: string, right?: string }?`) Drawn between
+      components in the same style.
+
+                                                           *statusline.Layout*
+Fields of `statusline.Layout`: ~
+  - {left} (`statusline.Entry[]?`)
+  - {right} (`statusline.Entry[]?`)
+
+An entry is a |statusline.Component|, or `{ component, style = … }`. Styles: ~
+  - `'plain'` The colors of |hl-StatusLine| or |hl-StatusLineNC|. Default.
+  - `'accent'` Colored by mode. See |statusline-nvim-highlights|.
+
+These are the defaults, except for the glyphs:
+>lua
+  local statusline = require('statusline')
+  local c = statusline.components
+
+  statusline.setup({
+    active = {
+      left = { { c.mode, style = 'accent' }, c.path, c.diagnostics },
+      right = {
+        vim.ui.progress_status,
+        c.filetype,
+        { c.progress, style = 'accent' },
+        { c.location, style = 'accent' },
+      },
+    },
+    inactive = {
+      left = { c.path },
+      right = { c.location },
+    },
+    separators = { left = '', right = '' },
+    dividers = { left = '|', right = '|' },
+  })
+<
+------------------------------------------------------------------------------
+RENDER                                                   *statusline.render()*
+
+`statusline.render({opts})`
+
+Render a window's statusline without showing it. Pass the result to
+|nvim_eval_statusline()| to see the text.
+
+Parameters: ~
+  - {opts} (`statusline.RenderOpts?`)
+    - {win} (`integer?`) Default: the current window.
+    - {active} (`boolean?`) Default: whether {win} is the current window.
+    - {width} (`integer?`) Columns to fill. Default: the statusline's width.
+
+Return: ~
+  - (`string`) A 'statusline' format.
+
+------------------------------------------------------------------------------
+REDRAW                                                   *statusline.redraw()*
+
+`statusline.redraw()`
+
+Redraw soon. Call it when something a component shows has changed. The cursor,
+edits, diagnostics, mode, directory, and |Progress| are already covered.
+
+==============================================================================
+COMPONENTS                                              *statusline.Component*
+
+A component is a `fun(ctx): content`. It runs in the window it's drawn for, on
+every redraw, so keep it fast.
+
+It returns text, or a list of `{ text, highlight }` chunks where {highlight} is
+optional and only overrides what it sets. Text is literal: `%` isn't special.
+Returning `nil` or nothing but empty text leaves the component out.
+
+                                                          *statusline.Context*
+Fields of `statusline.Context`, passed as `ctx`: ~
+  - {win} (`integer`)
+  - {buf} (`integer`)
+  - {active} (`boolean`) Whether the window is focused.
+  - {width} (`integer`) Columns the whole statusline has.
+
+A component can also be a table, to adapt when space runs out: ~
+  - {render} (`fun(ctx): content`)
+  - {shrink} (`fun(ctx, width): content`?) Called when everything together is
+    too wide. Fit in {width} columns if possible.
+>lua
+  local function word_count(ctx)
+    if vim.bo[ctx.buf].filetype == 'markdown' then
+      return vim.fn.wordcount().words .. ' words'
+    end
+  end
+<
+------------------------------------------------------------------------------
+BUILT-IN COMPONENTS                                    *statusline.components*
+
+They live on `statusline.components`. Those with options have a `with({opts})`
+function, which returns a changed copy.
+
+                                                  *statusline.components.mode*
+`statusline.components.mode` names the current mode.
+
+Options: ~
+  - {names} (`table<string, string>`) Added to the default names. Keys are
+    from |mode()|. The longest one the mode starts with wins.
+
+                                                  *statusline.components.path*
+`statusline.components.path` shows the file or directory, relative to the
+window's |current-directory| or `~`. It ignores |:bcd|, since directory
+listings set it to themselves. When space runs out, leading directories are
+replaced: `.../path/to/file.txt`. The file name always stays.
+
+Options: ~
+  - {ellipsis} (`string`) Default: `'...'`
+  - {unnamed} (`string`) Default: `'[No Name]'`
+  - {modified} (`string`) Default: `'[+]'`
+  - {readonly} (`string`) Default: `'[-]'`
+
+                                           *statusline.components.diagnostics*
+`statusline.components.diagnostics` counts diagnostics by severity. Counts hold
+still in insert mode, unless `update_in_insert` is set. See
+|vim.diagnostic.config()|.
+
+Options: ~
+  - {icons} (`table<string, string>`) Shown before each count. Keys: `error`,
+    `warn`, `info`, `hint`.
+>lua
+  local diagnostics = require('statusline').components.diagnostics
+
+  diagnostics.with({
+    icons = { error = 'E:', warn = 'W:', info = 'I:', hint = 'H:' },
+  })
+<
+                                              *statusline.components.filetype*
+`statusline.components.filetype` shows 'filetype'.
+
+                                              *statusline.components.progress*
+`statusline.components.progress` shows how far the cursor is through the
+buffer: `Top`, `Bot`, or a percentage.
+
+                                              *statusline.components.location*
+`statusline.components.location` shows the line and column, in characters.
+
+==============================================================================
+HIGHLIGHTS                                        *statusline-nvim-highlights*
+
+The `accent` style uses one group per mode. Defaults put that group's
+foreground behind the text.
+
+Group                Default ~
+StatuslineNormal     `Function`           *hl-StatuslineNormal*
+StatuslineInsert     `String`             *hl-StatuslineInsert*
+StatuslineVisual     `Constant`           *hl-StatuslineVisual*
+StatuslineReplace    `DiagnosticError`    *hl-StatuslineReplace*
+StatuslineCommand    `Statement`          *hl-StatuslineCommand*
+StatuslineTerminal   |hl-StatuslineInsert|  *hl-StatuslineTerminal*
+
+Separators take their color from these groups on |statusline.setup()| and
+|ColorScheme|. Change them before either.
+
+vim: ft=help tw=78:
