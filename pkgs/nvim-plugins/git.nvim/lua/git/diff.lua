@@ -3,6 +3,7 @@
 --- async: call it from a `vim.async` task.
 
 local cli = require('git.cli')
+local codes = require('git.codes')
 
 local M = {}
 
@@ -26,15 +27,10 @@ local M = {}
 --- @field untracked? boolean Include files git doesn't track, except ignored
 ---   ones. Default: `false`.
 
---- @type table<string, git.diff.Status>
-local STATUSES = {
-  A = 'added',
-  D = 'deleted',
-  M = 'modified',
-  R = 'renamed',
-  T = 'type_changed',
-  U = 'unmerged',
-}
+--- @class git.diff.PatchOpts: git.Opts
+--- @field from? string Commit to compare against. Default: `HEAD`.
+--- @field paths? string[] Files or directories to look at. Include both names
+---   of a renamed file. Default: everything.
 
 --- `git diff` leaves untracked files out.
 --- @async
@@ -95,7 +91,7 @@ function M.files(opts)
   local fields = vim.gsplit(stdout, '\0', { plain = true, trimempty = true })
   for code in fields do
     -- Renames end in a similarity score, and list the old path first.
-    local status = STATUSES[code:sub(1, 1)]
+    local status = codes[code:sub(1, 1)]
     local previous_path = status == 'renamed' and fields() or nil
 
     table.insert(files, {
@@ -115,6 +111,27 @@ function M.files(opts)
   end
 
   return files
+end
+
+--- Show what changed between a commit and the working tree, as a patch. Leaves
+--- untracked files out.
+--- @async
+--- @param opts? git.diff.PatchOpts
+--- @return string? patch Empty when nothing changed.
+--- @return git.Error? err
+function M.patch(opts)
+  opts = opts or {}
+
+  local args = {
+    'diff',
+    '--no-color',
+    '--no-ext-diff',
+    '--find-renames',
+    opts.from or 'HEAD',
+    '--',
+  }
+
+  return cli.run(vim.list_extend(args, opts.paths or {}), opts)
 end
 
 return M

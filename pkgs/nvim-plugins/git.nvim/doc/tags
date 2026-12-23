@@ -21,11 +21,16 @@ git.config.get()	git.txt	/*git.config.get()*
 git.diff	git.txt	/*git.diff*
 git.diff.File	git.txt	/*git.diff.File*
 git.diff.FilesOpts	git.txt	/*git.diff.FilesOpts*
+git.diff.PatchOpts	git.txt	/*git.diff.PatchOpts*
 git.diff.Status	git.txt	/*git.diff.Status*
 git.diff.files()	git.txt	/*git.diff.files()*
+git.diff.patch()	git.txt	/*git.diff.patch()*
 git.nvim	git.txt	/*git.nvim*
 git.remote	git.txt	/*git.remote*
 git.remote.Address	git.txt	/*git.remote.Address*
 git.remote.get()	git.txt	/*git.remote.get()*
 git.remote.list()	git.txt	/*git.remote.list()*
 git.remote.published_commit()	git.txt	/*git.remote.published_commit()*
+git.status	git.txt	/*git.status*
+git.status.File	git.txt	/*git.status.File*
+git.status.files()	git.txt	/*git.status.files()*

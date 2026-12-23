@@ -1,4 +1,6 @@
+local cli = require('git.cli')
 local diff = require('git.diff')
+local stub = require('luassert.stub')
 local support = require('git.tests.support')
 
 describe('git.diff.files', function()
@@ -56,5 +58,24 @@ describe('git.diff.files', function()
 
     assert.is_nil(files)
     assert.equal('command_failed', err and err.code)
+  end)
+end)
+
+describe('git.diff.patch', function()
+  it('compares the paths to HEAD', function()
+    local args --- @type string[]
+    local run = stub(cli, 'run', function(given)
+      args = given
+      return 'patch'
+    end)
+
+    local patch = diff.patch({ paths = { 'new', 'old' } })
+    run:revert()
+
+    assert.equal('patch', patch)
+    assert.same(
+      { 'HEAD', '--', 'new', 'old' },
+      vim.list_slice(args, #args - 3)
+    )
   end)
 end)

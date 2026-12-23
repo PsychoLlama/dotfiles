@@ -24,6 +24,7 @@ Modules: ~
   - |git.config| Git's settings.
   - |git.diff| What changed since a commit.
   - |git.remote| Remotes, and what's been pushed to them.
+  - |git.status| What isn't committed yet.
 
 There is no setup, and no commands or keymaps are defined. Nothing loads until
 it's required.
@@ -219,6 +220,26 @@ Returns (multiple): ~
     print(files and #files > 0)
   end)
 <
+------------------------------------------------------------------------------
+PATCH                                                       *git.diff.patch()*
+
+`diff.patch({opts})` (async)
+
+Show what changed between a commit and the working tree, staged or not. Leaves
+out untracked files and unsaved buffers.
+
+Parameters: ~
+  - {opts} (`git.diff.PatchOpts?`)                        *git.diff.PatchOpts*
+    Extends |git.Opts|.
+    - {from} (`string?`) Commit to compare against. Default: `'HEAD'`.
+    - {paths} (`string[]?`) Files or directories to look at, relative to
+      {cwd} or absolute. Taken literally. Include both names of a renamed
+      file, or it looks new. Default: everything.
+
+Returns (multiple): ~
+  - (`string?`) Empty when nothing changed.
+  - (|git.Error|?)
+
 ==============================================================================
 REMOTE                                                            *git.remote*
 
@@ -280,5 +301,31 @@ Parameters: ~
 Returns (multiple): ~
   - (`string?`) The full hash.
   - (|git.Error|?) `'not_published'` when the remote has none of them.
+
+==============================================================================
+STATUS                                                            *git.status*
+
+                                                             *git.status.File*
+Fields of `git.status.File`: ~
+  - {path} (`string`) Relative to the repository root.
+  - {staged} (|git.diff.Status|?) How the index differs from `HEAD`.
+  - {unstaged} (|git.diff.Status|?) How the working tree differs from the
+    index. `'untracked'` and `'unmerged'` always go here.
+  - {previous_path} (`string?`) Where a renamed file used to be.
+
+------------------------------------------------------------------------------
+FILES                                                     *git.status.files()*
+
+`status.files({opts})` (async)
+
+List every file in the repository with uncommitted changes, including
+untracked files, except ignored ones. Each file is listed once.
+
+Parameters: ~
+  - {opts} (|git.Opts|?)
+
+Returns (multiple): ~
+  - (|git.status.File|`[]?`) Empty when everything is committed.
+  - (|git.Error|?)
 
 vim: ft=help tw=78:
