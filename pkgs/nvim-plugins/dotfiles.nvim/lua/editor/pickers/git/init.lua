@@ -6,5 +6,6 @@ return {
   name = 'git',
   children = {
     require('editor.pickers.git.log'),
+    require('editor.pickers.git.status'),
   },
 }

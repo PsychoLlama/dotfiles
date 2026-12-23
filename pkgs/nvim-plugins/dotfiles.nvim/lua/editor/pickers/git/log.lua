@@ -1,36 +1,13 @@
 --- @brief
 --- Commits that touched the current buffer's file or directory.
 
+local get_target = require('editor.pickers.git.target')
+
 --- Rendering an enormous patch would be noticeable.
 local MAX_PREVIEW_LINES = 5000
 
 --- @class editor.pickers.git.Commit
 --- @field hash string Abbreviated.
-
---- What to show the history of.
---- @class editor.pickers.git.Target
---- @field cwd string Directory to run `git` in.
---- @field file? string Name of the file in `cwd`. `nil` for the directory.
-
---- @param ctx picker.Context
---- @return editor.pickers.git.Target
-local function get_target(ctx)
-  local name = vim.api.nvim_buf_get_name(ctx.buffer)
-
-  if vim.fn.isdirectory(name) == 1 then
-    return { cwd = name }
-  end
-
-  local is_file = name ~= ''
-    and vim.bo[ctx.buffer].buftype == ''
-    and not name:find('^%a[%w+.-]*://')
-
-  if is_file then
-    return { cwd = vim.fs.dirname(name), file = vim.fs.basename(name) }
-  end
-
-  return { cwd = ctx.cwd }
-end
 
 --- Show the commit through fugitive.
 --- @param name 'open'|'split'|'vsplit'|'tab'
