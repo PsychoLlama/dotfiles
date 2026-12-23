@@ -4,6 +4,7 @@ vim.keymap.set('n', '<c-space>', function()
   local palette = picker.groups.palette({
     name = 'pickers',
     children = {
+      require('editor.pickers.git'),
       require('editor.pickers'),
       picker.groups.builtin,
     },
