@@ -149,7 +149,8 @@ There are a few kinds of `picker.Source`. Commands run in the searched
 directory, without a shell.
 
 Offer what a command prints, and let `fzf` search it: ~
-  - {command} (`string[]`) Ends each candidate with a NUL byte.
+  - {command} (`string[]|fun(ctx): string[]`) Ends each candidate with a NUL
+    byte.
   - {parse} (`fun(text, ctx): item`) Turns a candidate into an item. Only
     called for candidates that get used.
   - {ranking} (`string?`) See below.
@@ -183,6 +184,7 @@ Fields of `picker.Preview`: ~
                                                               *picker.Context*
 Fields of `picker.Context`, passed as `ctx`: ~
   - {cwd} (`string`) Absolute path of the searched directory.
+  - {buffer} (`integer`) Buffer the picker was opened from.
 
                                                               *picker.Segment*
 Fields of `picker.Segment`: ~

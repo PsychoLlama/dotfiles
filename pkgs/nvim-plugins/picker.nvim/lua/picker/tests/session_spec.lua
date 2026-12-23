@@ -32,6 +32,20 @@ describe('picker.session', function()
     assert.equal(items[2], session:item(2))
   end)
 
+  it('builds commands from the context', function()
+    start({
+      source = {
+        command = function(ctx)
+          return { 'list', ctx.cwd, tostring(ctx.buffer) }
+        end,
+        parse = string.upper,
+      },
+    }, { cwd = '/tmp' })
+
+    local buffer = tostring(vim.api.nvim_get_current_buf())
+    assert.same({ 'list', '/tmp', buffer }, backend.opts.command)
+  end)
+
   it('keeps the cursor within the results', function()
     start()
     backend.publish({ rows = { 'one', 'two', 'three' } })

@@ -50,10 +50,15 @@ function M.connect(source, ctx)
     }
   end
 
+  local command = source.command
+  if type(command) == 'function' then
+    command = command(ctx)
+  end
+
   return {
     start = require('picker.fzf').start,
     item = parse,
-    input = { command = source.command, ranking = source.ranking },
+    input = { command = command, ranking = source.ranking },
   }
 end
 

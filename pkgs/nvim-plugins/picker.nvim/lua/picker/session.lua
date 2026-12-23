@@ -44,7 +44,7 @@ function M.start(picker, opts, start_backend)
   local cwd = vim.fs.normalize(vim.fs.abspath(opts.cwd or vim.fn.getcwd()))
   local self = setmetatable({
     picker = picker,
-    context = { cwd = cwd },
+    context = { cwd = cwd, buffer = vim.api.nvim_get_current_buf() },
     query = query,
     page = {
       query = query,

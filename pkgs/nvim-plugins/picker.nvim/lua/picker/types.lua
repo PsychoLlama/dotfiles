@@ -3,13 +3,15 @@
 --- Where a picker runs. Given to everything a picker defines.
 --- @class picker.Context
 --- @field cwd string Absolute path of the directory to search.
+--- @field buffer integer Buffer the picker was opened from.
 
 --- What makes a better match. `path` prefers matches in the file name.
 --- @alias picker.Ranking 'default'|'path'
 
 --- Offers what a command prints.
 --- @class picker.source.Command<T>
---- @field command string[] Runs in `cwd`. Ends each candidate with a NUL byte.
+--- @field command string[]|fun(ctx: picker.Context): string[] Runs in `cwd`.
+---   Ends each candidate with a NUL byte.
 --- @field parse fun(text: string, ctx: picker.Context): T Turn a candidate into
 ---   an item. Only called for candidates that get used.
 --- @field ranking? picker.Ranking

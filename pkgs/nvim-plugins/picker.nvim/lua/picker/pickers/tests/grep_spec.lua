@@ -9,7 +9,7 @@ describe('picker.pickers.grep', function()
       line = 12,
       column = 5,
       text = '    local x = 1:2:3',
-    }, grep.source.parse(line, { cwd = '/root' }))
+    }, grep.source.parse(line, { cwd = '/root', buffer = 1 }))
   end)
 
   it('trims indentation, keeping track of the offset', function()

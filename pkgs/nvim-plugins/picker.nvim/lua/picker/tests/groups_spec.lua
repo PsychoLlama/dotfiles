@@ -10,7 +10,7 @@ describe('picker.groups', function()
   --- @return string[]
   local function names(group)
     local source = groups.palette(group).source
-    return vim.tbl_map(source.text, source.items({ cwd = '/' }))
+    return vim.tbl_map(source.text, source.items({ cwd = '/', buffer = 1 }))
   end
 
   local tree = {
