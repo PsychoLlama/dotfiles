@@ -28,7 +28,7 @@ describe('picker.session', function()
     })
     backend.publish({ rows = { 'same', 'same' } })
 
-    assert.same({ 'same', 'same' }, backend.opts.candidates)
+    assert.same({ 'same', 'same' }, backend.opts.candidates:wait(100))
     assert.equal(items[2], session:item(2))
   end)
 

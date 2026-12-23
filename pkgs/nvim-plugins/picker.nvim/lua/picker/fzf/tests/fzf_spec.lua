@@ -7,11 +7,14 @@ describe('picker.fzf', function()
   local backend --- @type picker.Backend
   local changes, failure
 
-  local function start(command)
+  --- @param command? string[]
+  --- @param candidates? async fun(): string[]
+  local function start(command, candidates)
     changes, failure = 0, nil
 
     backend = fzf.start({
       command = command,
+      candidates = candidates and vim.async.run(candidates),
       cwd = vim.fn.tempname():match('^(.*)/'),
       query = '',
       on_change = function()
@@ -80,6 +83,27 @@ describe('picker.fzf', function()
 
     backend:search("'on !two one$")
     assert.equal(1, wait_for_page("'on !two one$").matched)
+  end)
+
+  it('waits for candidates to load', function()
+    start(nil, function()
+      vim.async.sleep(20)
+      return { 'one', 'two' }
+    end)
+
+    assert.equal(2, wait_for_page('').total)
+  end)
+
+  it('reports candidates that fail to load', function()
+    start(nil, function()
+      error('no candidates', 0)
+    end)
+
+    vim.wait(2000, function()
+      return failure ~= nil
+    end, 5)
+
+    assert.equal('no candidates', failure)
   end)
 
   it('reports a command that cannot run', function()

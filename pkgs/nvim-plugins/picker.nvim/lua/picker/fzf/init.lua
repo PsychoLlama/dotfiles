@@ -76,6 +76,8 @@ function M.start(opts)
   local function cleanup()
     if input then
       input.close()
+    elseif opts.candidates then
+      opts.candidates:close()
     end
 
     vim.fn.delete(directory, 'rf')

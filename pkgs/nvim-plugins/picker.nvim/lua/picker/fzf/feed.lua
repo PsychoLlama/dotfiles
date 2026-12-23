@@ -10,7 +10,8 @@ local M = {}
 --- @class picker.fzf.feed.Opts
 --- @field command? string[] Prints straight into the pipe. Nothing passes
 ---   through Lua, however much it is.
---- @field candidates? string[] Written to the pipe if there is no command.
+--- @field candidates? vim.async.Task<string[]> Written to the pipe if there is
+---   no command.
 --- @field cwd string
 --- @field pipe string Path to a named pipe.
 --- @field on_error fun(message: string) Not called after `close()`.
@@ -41,6 +42,25 @@ function M.start(opts)
     })
   end
 
+  --- @param output integer File descriptor.
+  local function write(output)
+    opts.candidates:on_complete(function(err, candidates)
+      if err then
+        uv.fs_close(output)
+        vim.schedule(function()
+          if not closed then
+            opts.on_error(tostring(err))
+          end
+        end)
+        return
+      end
+
+      uv.fs_write(output, table.concat(candidates, '\0'), -1, function()
+        uv.fs_close(output)
+      end)
+    end)
+  end
+
   -- Waits for a reader.
   uv.fs_open(opts.pipe, 'w', 0, function(_, output)
     opened = true
@@ -56,10 +76,7 @@ function M.start(opts)
       run(output)
       uv.fs_close(output)
     else
-      local content = table.concat(opts.candidates, '\0')
-      uv.fs_write(output, content, -1, function()
-        uv.fs_close(output)
-      end)
+      write(output)
     end
   end)
 
@@ -69,6 +86,10 @@ function M.start(opts)
 
       if source then
         source.close()
+      end
+
+      if opts.candidates then
+        opts.candidates:close()
       end
 
       -- The reader may never come. Stand in for it so the open returns.

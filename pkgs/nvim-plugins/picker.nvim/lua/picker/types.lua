@@ -24,7 +24,8 @@
 
 --- Offers a list.
 --- @class picker.source.List<T>
---- @field items fun(ctx: picker.Context): T[]
+--- @field items async fun(ctx: picker.Context): T[] Starts right away, in the
+---   window the picker was opened from.
 --- @field text fun(item: T): string The candidate to show and search.
 --- @field ranking? picker.Ranking
 
@@ -100,7 +101,7 @@
 
 --- @class picker.Backend.Opts
 --- @field command? string[] Prints the candidates.
---- @field candidates? string[] The candidates themselves.
+--- @field candidates? vim.async.Task<string[]> Loads the candidates.
 --- @field live? fun(query: string): string[]? Command answering a query.
 --- @field ranking? picker.Ranking
 --- @field cwd string

@@ -162,7 +162,8 @@ Offer what a command finds, running it again for every query: ~
   - {parse} (`fun(text, ctx): item`)
 
 Offer a list, and let `fzf` search it: ~
-  - {items} (`fun(ctx): item[]`)
+  - {items} (`async fun(ctx): item[]`) Runs in a |vim.async| task. Throw to
+    report a problem.
   - {text} (`fun(item): string`) The candidate to show and search.
   - {ranking} (`string?`) See below.
 

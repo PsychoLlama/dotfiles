@@ -5,7 +5,7 @@ local M = {}
 
 --- @class picker.source.Input
 --- @field command? string[]
---- @field candidates? string[]
+--- @field candidates? vim.async.Task<string[]>
 --- @field live? fun(query: string): string[]?
 --- @field ranking? picker.Ranking
 
@@ -36,12 +36,18 @@ function M.connect(source, ctx)
   end
 
   if source.items then
-    local items = source.items(ctx)
+    local items = {}
+
+    --- @async
+    local function load()
+      items = source.items(ctx)
+      return vim.tbl_map(source.text, items)
+    end
 
     return {
       start = require('picker.fzf').start,
       input = {
-        candidates = vim.tbl_map(source.text, items),
+        candidates = vim.async.run(load),
         ranking = source.ranking,
       },
       item = function(row)
