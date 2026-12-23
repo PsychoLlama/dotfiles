@@ -1,5 +1,5 @@
 local pkg = require('core.pkg')
-local repo = vim.fn.expand('<sfile>:h')
+local plugins = vim.fn.expand('<sfile>:h') .. '/pkgs/nvim-plugins'
 
 for _, name in ipairs({
   'dotfiles.nvim',
@@ -9,5 +9,5 @@ for _, name in ipairs({
   'statusline.nvim',
   'zoxide.nvim',
 }) do
-  pkg.use(name, { source = vim.fs.joinpath(repo, 'pkgs', name) })
+  pkg.use(name, { source = vim.fs.joinpath(plugins, name) })
 end

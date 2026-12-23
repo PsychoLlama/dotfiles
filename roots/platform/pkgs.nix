@@ -46,6 +46,6 @@
       pkgs = self.unstable;
     };
 
-    value = import ../../pkgs/vim-plugins.nix;
+    value = import ../../pkgs/nvim-plugins;
   };
 }

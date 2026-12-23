@@ -1,5 +1,5 @@
 return {
   _all = {
-    lpath = "pkgs/dotfiles.nvim/lua/?.lua;pkgs/dotfiles.nvim/lua/?/init.lua;pkgs/git.nvim/lua/?.lua;pkgs/git.nvim/lua/?/init.lua;pkgs/note.nvim/lua/?.lua;pkgs/note.nvim/lua/?/init.lua;pkgs/picker.nvim/lua/?.lua;pkgs/picker.nvim/lua/?/init.lua;pkgs/statusline.nvim/lua/?.lua;pkgs/statusline.nvim/lua/?/init.lua;pkgs/zoxide.nvim/lua/?.lua;pkgs/zoxide.nvim/lua/?/init.lua;roots/platform/neovim/runtime/lua/?.lua;roots/platform/neovim/runtime/lua/?/init.lua",
+    lpath = "pkgs/nvim-plugins/dotfiles.nvim/lua/?.lua;pkgs/nvim-plugins/dotfiles.nvim/lua/?/init.lua;pkgs/nvim-plugins/git.nvim/lua/?.lua;pkgs/nvim-plugins/git.nvim/lua/?/init.lua;pkgs/nvim-plugins/note.nvim/lua/?.lua;pkgs/nvim-plugins/note.nvim/lua/?/init.lua;pkgs/nvim-plugins/picker.nvim/lua/?.lua;pkgs/nvim-plugins/picker.nvim/lua/?/init.lua;pkgs/nvim-plugins/statusline.nvim/lua/?.lua;pkgs/nvim-plugins/statusline.nvim/lua/?/init.lua;pkgs/nvim-plugins/zoxide.nvim/lua/?.lua;pkgs/nvim-plugins/zoxide.nvim/lua/?/init.lua;roots/platform/neovim/runtime/lua/?.lua;roots/platform/neovim/runtime/lua/?/init.lua",
   },
 }
