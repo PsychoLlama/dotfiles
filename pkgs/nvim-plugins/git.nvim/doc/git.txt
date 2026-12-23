@@ -20,6 +20,7 @@ Each area of git is a module of its own. Require the one you need:
 <
 Modules: ~
   - |git.blame| Who last changed each line.
+  - |git.commit| What a commit did.
   - |git.config| Git's settings.
   - |git.diff| What changed since a commit.
   - |git.remote| Remotes, and what's been pushed to them.
@@ -133,6 +134,27 @@ Returns (multiple): ~
     end
   end)
 <
+==============================================================================
+COMMIT                                                            *git.commit*
+
+------------------------------------------------------------------------------
+SHOW                                                       *git.commit.show()*
+
+`commit.show({revision}, {opts})` (async)
+
+Describe a commit: its message, a summary of the changed files, and the patch.
+
+Parameters: ~
+  - {revision} (`string`) Example: `'HEAD'`.
+  - {opts} (`git.commit.ShowOpts?`)                      *git.commit.ShowOpts*
+    Extends |git.Opts|.
+    - {path} (`string?`) Only show changes to this file or directory, relative
+      to {cwd} or absolute. Taken literally. Default: everything.
+
+Returns (multiple): ~
+  - (`string?`) Empty when the commit didn't touch {path}.
+  - (|git.Error|?)
+
 ==============================================================================
 CONFIG                                                            *git.config*
 

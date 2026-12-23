@@ -13,6 +13,9 @@ git.blame.Commit	git.txt	/*git.blame.Commit*
 git.blame.Line	git.txt	/*git.blame.Line*
 git.blame.LinesOpts	git.txt	/*git.blame.LinesOpts*
 git.blame.lines()	git.txt	/*git.blame.lines()*
+git.commit	git.txt	/*git.commit*
+git.commit.ShowOpts	git.txt	/*git.commit.ShowOpts*
+git.commit.show()	git.txt	/*git.commit.show()*
 git.config	git.txt	/*git.config*
 git.config.get()	git.txt	/*git.config.get()*
 git.diff	git.txt	/*git.diff*
