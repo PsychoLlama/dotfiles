@@ -1,11 +1,4 @@
 {
-  "repo": "ChromeDevTools/chrome-devtools-mcp",
-  "version": "1.12.0",
-  "hash": "sha256-Y/9jlYVHGbRtD8w8Y93WP0O2nzKspVBKcisewxC1Tew=",
-  "npmDepsHash": "sha256-CEYtrmCDO+EeKoScH8IO+jsJCrkvzJKqqeoT+yqD1FU=",
-  "devtoolsFrontend": {
-    "repo": "ChromeDevTools/devtools-frontend",
-    "rev": "f22c645573adc85e4553747c577eebb874c3fb43",
-    "hash": "sha256-Lst8HJczmpxxN/0Q9cG+Pxzhz/C91dGUpxPr8N5XHDQ="
-  }
+  "version": "1.17.0",
+  "hash": "sha512-ak40ip3Q5hp9U45Dta4nKM1rmG1PhKO66JoQvR1jCdfqK8m/HWPxEhXC9LZT4VVenAUkNjkfnYCjrisX53rHPg=="
 }
