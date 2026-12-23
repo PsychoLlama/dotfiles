@@ -23,13 +23,18 @@ in
           wrapper = pkgs.writeShellApplication {
             name = "chrome-devtools-mcp";
             text = ''
+              export CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1
+
               if [ "''${CHROME_MCP_AUTOCONNECT:-}" = "true" ]; then
                 args=(--autoConnect ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "--userDataDir ${config.home.homeDirectory}/.config/chromium"})
               else
                 args=(${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "--executablePath ${chromiumExe}"})
               fi
 
-              exec ${lib.getExe custom.chrome-devtools-mcp} "''${args[@]}" "$@"
+              exec ${lib.getExe custom.chrome-devtools-mcp} \
+                --no-usage-statistics \
+                --no-performance-crux \
+                "''${args[@]}" "$@"
             '';
           };
         in
