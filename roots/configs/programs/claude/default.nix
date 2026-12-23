@@ -42,6 +42,8 @@ in
       })
 
       (claude.settings {
+        model = "claude-opus-5-6";
+
         theme = "dark";
         preferredNotifChannel = "terminal_bell";
 
