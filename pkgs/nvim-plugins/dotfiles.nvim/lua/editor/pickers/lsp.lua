@@ -29,10 +29,18 @@ return {
         vim.notify(('`%s` is not running'):format(server.name))
       end
     end,
+
+    -- Every server shares one log. The newest entries are last.
+    logs = function()
+      require('picker').actions.file.open({
+        path = vim.lsp.log.get_filename(),
+      })
+      vim.cmd.normal({ 'G', bang = true })
+    end,
   },
 
   keys = {
-    n = { ['<cr>'] = 'restart' },
-    i = { ['<cr>'] = 'restart' },
+    n = { ['<cr>'] = 'restart', ['<c-l>'] = 'logs' },
+    i = { ['<cr>'] = 'restart', ['<c-l>'] = 'logs' },
   },
 }
