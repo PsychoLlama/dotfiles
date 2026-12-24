@@ -171,6 +171,7 @@ Offer a list, and let `fzf` search it: ~
 {ranking} decides what makes a better match, as `--scheme` does for `fzf`: ~
   - `'default'` Suits any text. The same order as piping into `fzf`.
   - `'path'` Prefers matches in the file name over its directories.
+  - `'history'` Breaks ties by the order given. Offer the likeliest first.
 
                                                                *picker.Action*
 `picker.Action` is a `fun(item, ctx)`. It runs after the picker closes, in the

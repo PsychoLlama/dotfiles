@@ -6,7 +6,8 @@
 --- @field buffer integer Buffer the picker was opened from.
 
 --- What makes a better match. `path` prefers matches in the file name.
---- @alias picker.Ranking 'default'|'path'
+--- `history` breaks ties by the order given.
+--- @alias picker.Ranking 'default'|'path'|'history'
 
 --- Offers what a command prints.
 --- @class picker.source.Command<T>

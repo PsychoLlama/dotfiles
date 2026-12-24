@@ -9,7 +9,8 @@ describe('picker.fzf', function()
 
   --- @param command? string[]
   --- @param candidates? async fun(): string[]
-  local function start(command, candidates)
+  --- @param ranking? picker.Ranking
+  local function start(command, candidates, ranking)
     changes, failure = 0, nil
 
     backend = fzf.start({
@@ -17,6 +18,7 @@ describe('picker.fzf', function()
       candidates = candidates and vim.async.run(candidates),
       cwd = vim.fn.tempname():match('^(.*)/'),
       query = '',
+      ranking = ranking,
       on_change = function()
         changes = changes + 1
       end,
@@ -83,6 +85,16 @@ describe('picker.fzf', function()
 
     backend:search("'on !two one$")
     assert.equal(1, wait_for_page("'on !two one$").matched)
+  end)
+
+  it('can break ties by the order given', function()
+    start({ 'printf', [[longer/dotfiles\0a/dotfiles\0]] }, nil, 'history')
+    wait_for_page('')
+
+    backend:search('dotfiles')
+
+    local page = wait_for_page('dotfiles')
+    assert.equal('longer/dotfiles', page.rows[1].text)
   end)
 
   it('waits for candidates to load', function()
