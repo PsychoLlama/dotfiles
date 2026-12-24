@@ -1,5 +1,11 @@
+-- `vusted` runs this inside Neovim.
+local roots = vim.fn.glob('pkgs/nvim-plugins/*/lua', true, true)
+table.insert(roots, 'roots/platform/neovim/runtime/lua')
+
+local paths = vim.tbl_map(function(root)
+  return root .. '/?.lua;' .. root .. '/?/init.lua'
+end, roots)
+
 return {
-  _all = {
-    lpath = "pkgs/nvim-plugins/dotfiles.nvim/lua/?.lua;pkgs/nvim-plugins/dotfiles.nvim/lua/?/init.lua;pkgs/nvim-plugins/git.nvim/lua/?.lua;pkgs/nvim-plugins/git.nvim/lua/?/init.lua;pkgs/nvim-plugins/note.nvim/lua/?.lua;pkgs/nvim-plugins/note.nvim/lua/?/init.lua;pkgs/nvim-plugins/picker.nvim/lua/?.lua;pkgs/nvim-plugins/picker.nvim/lua/?/init.lua;pkgs/nvim-plugins/project.nvim/lua/?.lua;pkgs/nvim-plugins/project.nvim/lua/?/init.lua;pkgs/nvim-plugins/statusline.nvim/lua/?.lua;pkgs/nvim-plugins/statusline.nvim/lua/?/init.lua;pkgs/nvim-plugins/zoxide.nvim/lua/?.lua;pkgs/nvim-plugins/zoxide.nvim/lua/?/init.lua;roots/platform/neovim/runtime/lua/?.lua;roots/platform/neovim/runtime/lua/?/init.lua",
-  },
+  _all = { lpath = table.concat(paths, ';') },
 }
