@@ -6,6 +6,7 @@ vim.keymap.set('n', '<c-space>', function()
     children = {
       require('editor.pickers.git'),
       require('editor.pickers'),
+      require('editor.pickers.projects'),
       picker.groups.builtin,
     },
   })
@@ -21,3 +22,7 @@ end, { desc = 'Find files' })
 vim.keymap.set('n', '<leader>b', function()
   picker.open(picker.pickers.buffers)
 end, { desc = 'Find buffers' })
+
+vim.keymap.set('n', '<leader>o', function()
+  picker.open(require('editor.pickers.projects'))
+end, { desc = 'Open a project' })
