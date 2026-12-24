@@ -6,6 +6,7 @@ for _, name in ipairs({
   'git.nvim',
   'note.nvim',
   'picker.nvim',
+  'project.nvim',
   'statusline.nvim',
   'zoxide.nvim',
 }) do

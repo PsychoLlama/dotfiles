@@ -1,0 +1,9 @@
+project	project.txt	/*project*
+project-api	project.txt	/*project-api*
+project-overview	project.txt	/*project-overview*
+project.Opts	project.txt	/*project.Opts*
+project.Project	project.txt	/*project.Project*
+project.list()	project.txt	/*project.list()*
+project.nvim	project.txt	/*project.nvim*
+project.open()	project.txt	/*project.open()*
+project.setup()	project.txt	/*project.setup()*

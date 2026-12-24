@@ -1,0 +1,67 @@
+*project.nvim* finds your projects and opens them                    *project*
+
+Author:   Jesse Gibson <JesseTheGibson@gmail.com>
+Homepage: https://github.com/PsychoLlama/dotfiles
+License:  MIT
+
+  Press `gO` to show the table of contents.
+
+==============================================================================
+OVERVIEW                                                    *project-overview*
+
+A project is any directory at `<root>/<owner>/<name>`, whether or not it is a
+repository. Nothing is remembered between lookups, so the list always matches
+what is on disk.
+>lua
+  local project = require('project')
+
+  project.setup({ root = '~/projects' })
+  project.open(project.list()[1].path)
+<
+No commands or keymaps are defined.
+
+==============================================================================
+API                                                              *project-api*
+
+------------------------------------------------------------------------------
+SETUP                                                        *project.setup()*
+
+`project.setup({opts})`
+
+Say where projects live. Required. Does not check that the directory exists.
+
+Parameters: ~
+  - {opts} (`project.Opts`)                                     *project.Opts*
+    - {root} (`string`) Directory holding projects, as `<owner>/<name>`.
+
+------------------------------------------------------------------------------
+LIST                                                          *project.list()*
+
+`project.list()`
+
+Find every project. Follows symlinks and leaves out hidden directories.
+
+Returns (multiple): ~
+  - (`project.Project[]?`) Last modified first. `nil` when the lookup failed.
+  - (`string?`) Why the lookup failed.
+
+                                                             *project.Project*
+Fields of `project.Project`: ~
+  - {name} (`string`)
+  - {owner} (`string`)
+  - {path} (`string`) Absolute path.
+  - {modified} (`integer`) When an entry was last added to or removed from the
+    directory, in seconds since the epoch. Changes deeper inside don't count.
+
+------------------------------------------------------------------------------
+OPEN                                                          *project.open()*
+
+`project.open({path})`
+
+Open a directory in the current window and make it the window's working
+directory, like |:lcd|.
+
+Parameters: ~
+  - {path} (`string`) A project's path, or any other directory.
+
+vim: ft=help tw=78:

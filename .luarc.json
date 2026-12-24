@@ -16,6 +16,7 @@
       "pkgs/nvim-plugins/git.nvim",
       "pkgs/nvim-plugins/note.nvim",
       "pkgs/nvim-plugins/picker.nvim",
+      "pkgs/nvim-plugins/project.nvim",
       "pkgs/nvim-plugins/statusline.nvim",
       "pkgs/nvim-plugins/zoxide.nvim"
     ],

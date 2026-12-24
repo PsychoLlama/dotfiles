@@ -20,6 +20,7 @@ pkgs.vimPlugins
   navitron-nvim = external inputs.navitron-nvim;
   note-nvim = pkgs.callPackage ./note.nvim { };
   picker-nvim = pkgs.callPackage ./picker.nvim { };
+  project-nvim = pkgs.callPackage ./project.nvim { };
   statusline-nvim = pkgs.callPackage ./statusline.nvim { };
   zoxide-nvim = pkgs.callPackage ./zoxide.nvim { };
 }
