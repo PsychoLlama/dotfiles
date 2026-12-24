@@ -8,7 +8,7 @@ function M.open_project_root()
   -- to the nearest project rather than the whole repo.
   local root = vim.fs.root(parent_dir, {
     { 'package.json', 'Cargo.toml' },
-    '.git/',
+    '.git', -- A file in worktrees.
   })
 
   if root then
