@@ -39,6 +39,9 @@ in
 
         # Memories are a source of hidden, uncommitted behavior. Not a fan.
         features.memories = false;
+
+        # The daemon copies Codex into `~/.codex` and updates it outside Nix.
+        features.daemon_auto_start = false;
       })
     ];
   };
