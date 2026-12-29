@@ -1,14 +1,14 @@
 {
   "baseUrl": "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases",
-  "version": "2.1.357",
+  "version": "2.1.358",
   "platforms": {
-    "darwin-arm64": "c48f67bce7a56f3ee13922cb03cc0e5eaf5ced60bd23b4b367d9c77e6dc9d091",
-    "darwin-x64": "e391db5626b40e5423be5dbf42ab45edcb13b23557098286a8226768111917a9",
-    "linux-arm64": "24c6673a7169401174a57bda888e38ed27fa0d8823b6214db9c90d907b285754",
-    "linux-x64": "13a0a73b1ffac5dd027d6ae91715fe2d23f5c64d6a48ddf70b7012f9ece5dc62",
-    "linux-arm64-musl": "30d708caca844a14a3def554e66cd4f0f14746500bbf19ec1f02238314d4acd0",
-    "linux-x64-musl": "79b347f084dbcaa01eafc888531492a12e80177175ac2c6d47500f0d8fba0479",
-    "win32-x64": "3be5ad1bd64cb4da4e88828513d7a91d4e0c554571b70251a68fca162154ce18",
-    "win32-arm64": "a1479046b237a67b56ab0824985c6225abcee996bb8f040dc02a884ff49e2f1c"
+    "darwin-arm64": "82c0947e258f28cc8531d6d37fb367f06f2731c9bc06368a54038250c34b8d89",
+    "darwin-x64": "eecc86ad5372e942031159798bd6a37d2652a57fc750fabde95469ee72310870",
+    "linux-arm64": "8e28298e689f84b8fbe66f09ecf9acade601a50383a2bf4631bb33dd1c21c401",
+    "linux-x64": "b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5",
+    "linux-arm64-musl": "a2230d0f55f27861ab333ed08f6ca78b995e67e7834e4de0f19c07c3f909ae96",
+    "linux-x64-musl": "ef4c574a90b1cfe128cd39f4a607567fad10312e130db64057e9a60ed3c4c3ac",
+    "win32-x64": "3aa9da6362ba934b2fd096415918aab8281aa8c9d0fd03341477de9fbfaf5454",
+    "win32-arm64": "bc9602da2682680a21fdd6452c4abf99551d1cb2b119401a739c87b6fb370c1e"
   }
 }
