@@ -22,5 +22,6 @@ pkgs.vimPlugins
   picker-nvim = pkgs.callPackage ./picker.nvim { };
   project-nvim = pkgs.callPackage ./project.nvim { };
   statusline-nvim = pkgs.callPackage ./statusline.nvim { };
+  surround-nvim = pkgs.callPackage ./surround.nvim { };
   zoxide-nvim = pkgs.callPackage ./zoxide.nvim { };
 }

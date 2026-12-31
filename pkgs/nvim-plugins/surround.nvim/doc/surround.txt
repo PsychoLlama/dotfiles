@@ -1,0 +1,156 @@
+*surround.nvim* adds, changes, and removes delimiters around text   *surround*
+
+Author:   Jesse Gibson <JesseTheGibson@gmail.com>
+Homepage: https://github.com/PsychoLlama/dotfiles
+License:  MIT
+
+  Press `gO` to show the table of contents.
+
+==============================================================================
+OVERVIEW                                                   *surround-overview*
+
+Delimiters are the text on either side of something: brackets, quotes, tags,
+and so on. Each is named by a key. See |surround-delimiters|.
+
+    Before              Keys            After ~
+    foo bar             `ysiw)`           (foo) bar
+    (foo)               `cs)]`            [foo]
+    "foo"               `cs"<q>`          <q>foo</q>
+    (foo)               `ds)`             foo
+
+Counts, |.|, macros, and |multicursor| work as they do for builtin operators.
+There is nothing to set up. Requires Neovim 0.13.
+
+==============================================================================
+KEYMAPS                                                     *surround-keymaps*
+
+In normal mode:
+
+  `ys{motion}{key}`     Surround what {motion} covers. Whole lines get delimiters
+                      on their own lines, with the text between them indented.
+  `yss{key}`            Surround the line, without its indent.
+  `ds{key}`             Delete the delimiters around the cursor. A count picks an
+                      outer pair: `2ds)`.
+  `cs{key}{key}`        Change the delimiters around the cursor.
+  `yS` `ySS` `cS`           Like `ys`, `yss` and `cs`, with the delimiters on their own
+                      lines.
+
+In visual mode:
+
+  `S{key}`              Surround the selection. Whole lines are treated as `ys`
+                      does.
+  `gS{key}`             Characters get delimiters on their own lines. Whole lines
+                      are not indented.
+
+Blockwise selections are not supported.
+
+==============================================================================
+DELIMITERS                                               *surround-delimiters*
+
+  `)` `]` `}` `>`     The pair of brackets.
+  `(` `[` `{`       The pair, padded with a space. When deleting or changing,
+                removes any whitespace inside.
+  `b` `r` `B` `a`     Same as `)` `]` `}` `>`.
+  `t` `<`         A tag. Asks for its name and attributes. Changing one tag to
+                another keeps the attributes, unless the answer ends in `>`.
+                When deleting or changing, only `t` means a tag: `<` is the
+                bracket.
+  `f` `F`         A function call. Asks for its name. `F` pads the arguments. Only
+                for adding.
+
+Any other punctuation stands for itself, on both sides. Apart from brackets
+and tags, delimiters are only found on the cursor's line.
+
+==============================================================================
+API                                                             *surround-api*
+
+                                                              *surround.Range*
+A range is a |vim.Range|, or a table with the same fields: {start_row},
+{start_col}, {end_row}, {end_col}, and optionally {buf}. Zero-based and
+end-exclusive.
+
+                                                               *surround.Pair*
+A pair is a key from |surround-delimiters| that doesn't ask for anything, or
+the text for each side, like `{ '<b>', '</b>' }`.
+
+                                                               *surround.Opts*
+Fields of `surround.Opts`: ~
+  - {own_lines}? (`boolean`) Put each delimiter on a line of its own.
+  - {indent}? (`boolean`, default: `true`) Indent the text between them. Only
+    applies with {own_lines}.
+
+------------------------------------------------------------------------------
+FIND                                                         *surround.find()*
+
+`surround.find({target}, {opts})`
+
+Find the delimiters around the cursor. Moves nothing.
+>lua
+  local surround = require('surround')
+
+  local range = surround.find(')')
+  if range then
+    surround.replace(range, ')', ']')
+  end
+<
+Parameters: ~
+  - {target} (`string`) A key from |surround-delimiters|.
+  - {opts} (`table?`)
+    - {count}? (`integer`) Picks an outer pair. Only for brackets and tags.
+
+Returns: ~
+  (`vim.Range?`) Includes the delimiters. `nil` if there are none.
+
+------------------------------------------------------------------------------
+ADD                                                           *surround.add()*
+
+`surround.add({range}, {pair}, {opts})`
+
+Surround a range.
+
+Parameters: ~
+  - {range} (|surround.Range|)
+  - {pair} (|surround.Pair|)
+  - {opts} (|surround.Opts|?)
+
+------------------------------------------------------------------------------
+DELETE                                                     *surround.delete()*
+
+`surround.delete({range}, {target})`
+
+Remove the delimiters at the edges of a range. Fails if they aren't there.
+
+Parameters: ~
+  - {range} (|surround.Range|) Includes the delimiters.
+  - {target} (`string`) The key naming them.
+
+------------------------------------------------------------------------------
+REPLACE                                                   *surround.replace()*
+
+`surround.replace({range}, {target}, {pair}, {opts})`
+
+Swap the delimiters at the edges of a range. Fails if they aren't there.
+
+Parameters: ~
+  - {range} (|surround.Range|) Includes the delimiters.
+  - {target} (`string`) The key naming the current ones.
+  - {pair} (|surround.Pair|) The new ones.
+  - {opts} (|surround.Opts|?)
+
+==============================================================================
+OPERATORS                                                 *surround.operator*
+
+`require('surround.operator')` holds what the keymaps are made of. Each
+function returns keys, for an |:map-expression|:
+>lua
+  local operator = require('surround.operator')
+
+  vim.keymap.set('n', 'gs', operator.add, { expr = true })
+<
+  - `add({opts})`       `ys`. Takes {own_lines}.
+  - `add_line({opts})`  `yss`. Takes {own_lines}.
+  - `delete()`          `ds`
+  - `replace({opts})`   `cs`. Takes {own_lines}.
+  - `visual({opts})`    `S`. {flip} makes it `gS`.
+
+vim: ft=help tw=78:

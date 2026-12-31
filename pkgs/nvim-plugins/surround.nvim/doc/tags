@@ -1,0 +1,14 @@
+surround	surround.txt	/*surround*
+surround-api	surround.txt	/*surround-api*
+surround-delimiters	surround.txt	/*surround-delimiters*
+surround-keymaps	surround.txt	/*surround-keymaps*
+surround-overview	surround.txt	/*surround-overview*
+surround.Opts	surround.txt	/*surround.Opts*
+surround.Pair	surround.txt	/*surround.Pair*
+surround.Range	surround.txt	/*surround.Range*
+surround.add()	surround.txt	/*surround.add()*
+surround.delete()	surround.txt	/*surround.delete()*
+surround.find()	surround.txt	/*surround.find()*
+surround.nvim	surround.txt	/*surround.nvim*
+surround.operator	surround.txt	/*surround.operator*
+surround.replace()	surround.txt	/*surround.replace()*

@@ -18,6 +18,7 @@
       "pkgs/nvim-plugins/picker.nvim",
       "pkgs/nvim-plugins/project.nvim",
       "pkgs/nvim-plugins/statusline.nvim",
+      "pkgs/nvim-plugins/surround.nvim",
       "pkgs/nvim-plugins/zoxide.nvim"
     ],
     "ignoreDir": [".direnv", ".claude"]
