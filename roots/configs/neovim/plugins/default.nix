@@ -79,6 +79,7 @@ in
         })
 
         (plugin "statusline-nvim" ./statusline.lua)
+        (plugin "surround-nvim" null)
 
         # Defer treesj until its keymap is used (~13ms saved)
         (neovim.plugin {
@@ -90,7 +91,6 @@ in
         (plugin "vim-endwise" null)
         (plugin "vim-fugitive" null)
         (plugin "vim-repeat" null)
-        (plugin "vim-surround" null)
 
         (neovim.plugin {
           name = "zoxide-nvim";
