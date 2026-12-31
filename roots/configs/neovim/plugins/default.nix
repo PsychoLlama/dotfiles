@@ -90,7 +90,6 @@ in
 
         (plugin "vim-endwise" null)
         (plugin "vim-fugitive" null)
-        (plugin "vim-repeat" null)
 
         (neovim.plugin {
           name = "zoxide-nvim";
