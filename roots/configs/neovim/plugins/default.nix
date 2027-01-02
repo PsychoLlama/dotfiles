@@ -38,15 +38,7 @@ in
           defer.event = "BufReadPre";
         })
 
-        # Defer the markdown preview until markdown files are opened. It runs a
-        # Node.js server to render the preview.
-        (neovim.plugin {
-          name = "markdown-preview-nvim";
-          config = ./markdown-preview.lua;
-          defer.ft = "markdown";
-          nodejs = true;
-        })
-
+        (plugin "mdv-nvim" ./mdv.lua)
         (plugin "navitron-nvim" ./navitron.lua)
 
         # Configured through `opts`; its config forwards them to
