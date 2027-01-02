@@ -108,12 +108,11 @@ end
 --- @param request string
 function Server:respond(socket, request)
   local path, query = request:match('^GET ([^ ?]*)%??([^ ]*) HTTP/1%.%d\r\n')
-  local token = ('&' .. (query or '')):match('&token=([^&]*)')
 
   local status = '200 OK'
   if path ~= protocol.EVENTS_PATH then
     status = '404 Not Found'
-  elseif token ~= self.token then
+  elseif vim.uri.decode_query(query).token ~= self.token then
     status = '403 Forbidden'
   end
 

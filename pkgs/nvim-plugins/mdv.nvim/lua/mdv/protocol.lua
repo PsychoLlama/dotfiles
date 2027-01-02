@@ -34,10 +34,10 @@ end
 --- @param server { port: integer, token: string }
 --- @return string
 function M.page_url(origin, server)
-  return ('%s/preview/reader#port=%d&token=%s'):format(
+  local address = { port = server.port, token = server.token }
+  return ('%s/preview/reader#%s'):format(
     origin,
-    server.port,
-    server.token
+    vim.uri.encode_query(address)
   )
 end
 
