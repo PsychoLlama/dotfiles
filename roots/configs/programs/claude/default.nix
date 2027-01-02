@@ -36,6 +36,10 @@ in
           # Default keybind toggles fast mode. Emulator interprets `<esc>o`
           # as `meta+o`, conflicting with vim mode if I'm typing quickly.
           "meta+o" = "chat:newline";
+
+          # Interrupts when pressed in vim's normal mode. Use `ctrl+c`.
+          "escape" = null;
+
           "ctrl+g" = null;
           "ctrl+o" = "chat:externalEditor";
         };
