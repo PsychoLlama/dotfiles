@@ -17,6 +17,7 @@ pkgs.vimPlugins
   dotfiles-nvim = pkgs.callPackage ./dotfiles.nvim { };
   git-nvim = pkgs.callPackage ./git.nvim { };
   gutenberg-nvim = external inputs.gutenberg-nvim;
+  mdv-nvim = pkgs.callPackage ./mdv.nvim { };
   navitron-nvim = external inputs.navitron-nvim;
   note-nvim = pkgs.callPackage ./note.nvim { };
   picker-nvim = pkgs.callPackage ./picker.nvim { };
