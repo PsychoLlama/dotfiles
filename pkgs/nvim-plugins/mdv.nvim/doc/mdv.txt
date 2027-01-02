@@ -1,0 +1,68 @@
+*mdv.nvim* previews Markdown in your browser                             *mdv*
+
+Author:   Jesse Gibson <JesseTheGibson@gmail.com>
+Homepage: https://github.com/PsychoLlama/dotfiles
+License:  MIT
+
+  Press `gO` to show the table of contents.
+
+==============================================================================
+OVERVIEW                                                        *mdv-overview*
+
+Short for "markdown view". Opens a page that follows the buffer as you type,
+saved or not, and closes itself when the preview ends.
+>lua
+  vim.keymap.set('n', '<leader>mp', function()
+    local opened, err = require('mdv').open()
+    if not opened then
+      vim.notify(err, vim.log.levels.ERROR)
+    end
+  end)
+<
+No commands or keymaps are defined.
+
+The page is a website, https://markdown.psychollama.io, but the document never
+leaves your machine. The page reads it from Neovim over a local port, guarded
+by a random token. The browser asks for permission the first time.
+
+==============================================================================
+API                                                                  *mdv-api*
+
+------------------------------------------------------------------------------
+SETUP                                                            *mdv.setup()*
+
+`mdv.setup({opts})`
+
+Change the defaults. Optional.
+
+Parameters: ~
+  - {opts} (`mdv.Opts?`)                                            *mdv.Opts*
+    - {origin} (`string?`) Where the page is hosted. No other site may read
+      the document. Default: `https://markdown.psychollama.io`.
+
+------------------------------------------------------------------------------
+OPEN                                                              *mdv.open()*
+
+`mdv.open({buf})`
+
+Preview a buffer. Lasts until |mdv.close()|, the buffer is unloaded, or Neovim
+quits. Hiding the buffer keeps it open. Call it again to get another tab.
+
+Parameters: ~
+  - {buf} (`integer?`) Default: the current buffer.
+
+Returns (multiple): ~
+  - (`boolean`) Whether it opened.
+  - (`string?`) Why it didn't.
+
+------------------------------------------------------------------------------
+CLOSE                                                            *mdv.close()*
+
+`mdv.close({buf})`
+
+End a preview and close its tabs. Does nothing when there isn't one.
+
+Parameters: ~
+  - {buf} (`integer?`) Default: the current buffer.
+
+vim: ft=help tw=78:
