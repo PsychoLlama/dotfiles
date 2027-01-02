@@ -3,22 +3,22 @@
 --- `EventSource`. Nothing here touches the editor, so it all runs off the main
 --- loop.
 
-local protocol = require('mdv.protocol')
+local protocol = require('mdr.protocol')
 
 --- Bytes of request to read before giving up on it.
 local MAX_REQUEST = 16 * 1024
 
---- @class mdv.Stream
+--- @class mdr.Stream
 --- @field sent? string The last event written.
 --- @field writing boolean
 
---- @class mdv.Server
+--- @class mdr.Server
 --- @field port integer
 --- @field token string Required from every client. Any site can send requests
 ---   to this machine.
 --- @field package origin string
 --- @field package listener uv.uv_tcp_t
---- @field package sockets table<uv.uv_tcp_t, mdv.Stream | false> Every
+--- @field package sockets table<uv.uv_tcp_t, mdr.Stream | false> Every
 ---   connection. `false` until it asks for the stream.
 --- @field package latest? string
 --- @field package closed boolean
@@ -29,7 +29,7 @@ local M = {}
 
 --- Listen on a free port. Only reachable from this machine.
 --- @param origin string The only site allowed to read responses.
---- @return mdv.Server? server
+--- @return mdr.Server? server
 --- @return string? err
 function M.start(origin)
   local listener = assert(vim.uv.new_tcp())

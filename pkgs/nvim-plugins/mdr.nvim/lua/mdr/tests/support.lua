@@ -3,7 +3,7 @@
 
 local M = {}
 
---- @class mdv.tests.Client
+--- @class mdr.tests.Client
 --- @field received string Everything so far, headers included.
 --- @field ended boolean Whether the server hung up.
 --- @field socket uv.uv_tcp_t
@@ -11,7 +11,7 @@ local M = {}
 --- Send a request and collect what comes back.
 --- @param port integer
 --- @param target string
---- @return mdv.tests.Client
+--- @return mdr.tests.Client
 function M.get(port, target)
   local socket = assert(vim.uv.new_tcp())
   local client = { received = '', ended = false, socket = socket }
@@ -38,7 +38,7 @@ function M.eventually(message, condition)
   assert(vim.wait(1000, condition, 1), 'never happened: ' .. message)
 end
 
---- @param client mdv.tests.Client
+--- @param client mdr.tests.Client
 --- @param text string
 function M.receives(client, text)
   M.eventually('received ' .. text, function()

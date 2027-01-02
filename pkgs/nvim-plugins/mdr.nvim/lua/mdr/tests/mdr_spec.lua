@@ -1,8 +1,8 @@
-local config = require('mdv.config')
-local mdv = require('mdv')
-local support = require('mdv.tests.support')
+local config = require('mdr.config')
+local mdr = require('mdr')
+local support = require('mdr.tests.support')
 
-describe('mdv', function()
+describe('mdr', function()
   local buf --- @type integer
   local urls --- @type string[]
   local open = vim.ui.open
@@ -25,7 +25,7 @@ describe('mdv', function()
     end
 
     buf = vim.api.nvim_create_buf(true, false)
-    vim.api.nvim_buf_set_name(buf, '/tmp/mdv/notes.md')
+    vim.api.nvim_buf_set_name(buf, '/tmp/mdr/notes.md')
     vim.api.nvim_buf_set_lines(buf, 0, -1, true, { '# Title', '"body"' })
   end)
 
@@ -36,7 +36,7 @@ describe('mdv', function()
   end)
 
   it('opens the page with the contents of the buffer', function()
-    assert.is_true(mdv.open(buf))
+    assert.is_true(mdr.open(buf))
 
     assert.truthy(
       vim.startswith(
@@ -56,8 +56,8 @@ describe('mdv', function()
   end)
 
   it('opens the page somewhere else', function()
-    mdv.setup({ origin = 'http://localhost:5173/' })
-    mdv.open(buf)
+    mdr.setup({ origin = 'http://localhost:5173/' })
+    mdr.open(buf)
 
     assert.truthy(
       vim.startswith(urls[1], 'http://localhost:5173/preview/reader#')
@@ -65,7 +65,7 @@ describe('mdv', function()
   end)
 
   it('follows unsaved edits', function()
-    mdv.open(buf)
+    mdr.open(buf)
     local client = connect()
     support.receives(client, '# Title')
 
@@ -75,7 +75,7 @@ describe('mdv', function()
   end)
 
   it('sends many edits at once', function()
-    mdv.open(buf)
+    mdr.open(buf)
     local client = connect()
     support.receives(client, '# Title')
 
@@ -89,25 +89,25 @@ describe('mdv', function()
   end)
 
   it('reuses the server when opened again', function()
-    mdv.open(buf)
-    mdv.open(buf)
+    mdr.open(buf)
+    mdr.open(buf)
 
     assert.equal(2, #urls)
     assert.equal(urls[1], urls[2])
   end)
 
   it('closes the page', function()
-    mdv.open(buf)
+    mdr.open(buf)
     local client = connect()
     support.receives(client, '# Title')
 
-    mdv.close(buf)
+    mdr.close(buf)
 
     support.receives(client, 'event: close\ndata: {}\n\n')
   end)
 
   it('closes the page when the buffer goes away', function()
-    mdv.open(buf)
+    mdr.open(buf)
     local client = connect()
     support.receives(client, '# Title')
 
@@ -120,7 +120,7 @@ describe('mdv', function()
     local path = vim.fn.tempname() .. '.md'
     vim.fn.writefile({ 'before' }, path)
     vim.cmd.edit(path)
-    mdv.open()
+    mdr.open()
     local client = connect()
     support.receives(client, 'before')
 
@@ -139,7 +139,7 @@ describe('mdv', function()
       return nil, 'no browser'
     end
 
-    local opened, err = mdv.open(buf)
+    local opened, err = mdr.open(buf)
 
     assert.is_false(opened)
     assert.equal('no browser', err)

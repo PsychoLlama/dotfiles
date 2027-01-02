@@ -1,7 +1,7 @@
 { lib, vimUtils }:
 
 vimUtils.buildVimPlugin {
-  pname = "mdv.nvim";
+  pname = "mdr.nvim";
   version = "latest";
   src = lib.fileset.toSource {
     root = ./.;

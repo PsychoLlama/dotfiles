@@ -1,4 +1,4 @@
-*mdv.nvim* previews Markdown in your browser                             *mdv*
+*mdr.nvim* previews Markdown in your browser                             *mdr*
 
 Author:   Jesse Gibson <JesseTheGibson@gmail.com>
 Homepage: https://github.com/PsychoLlama/dotfiles
@@ -7,13 +7,13 @@ License:  MIT
   Press `gO` to show the table of contents.
 
 ==============================================================================
-OVERVIEW                                                        *mdv-overview*
+OVERVIEW                                                        *mdr-overview*
 
-Short for "markdown view". Opens a page that follows the buffer as you type,
+Short for "markdown render". Opens a page that follows the buffer as you type,
 saved or not, and closes itself when the preview ends.
 >lua
   vim.keymap.set('n', '<leader>mp', function()
-    local opened, err = require('mdv').open()
+    local opened, err = require('mdr').open()
     if not opened then
       vim.notify(err, vim.log.levels.ERROR)
     end
@@ -26,26 +26,26 @@ leaves your machine. The page reads it from Neovim over a local port, guarded
 by a random token. The browser asks for permission the first time.
 
 ==============================================================================
-API                                                                  *mdv-api*
+API                                                                  *mdr-api*
 
 ------------------------------------------------------------------------------
-SETUP                                                            *mdv.setup()*
+SETUP                                                            *mdr.setup()*
 
-`mdv.setup({opts})`
+`mdr.setup({opts})`
 
 Change the defaults. Optional.
 
 Parameters: ~
-  - {opts} (`mdv.Opts?`)                                            *mdv.Opts*
+  - {opts} (`mdr.Opts?`)                                            *mdr.Opts*
     - {origin} (`string?`) Where the page is hosted. No other site may read
       the document. Default: `https://markdown.psychollama.io`.
 
 ------------------------------------------------------------------------------
-OPEN                                                              *mdv.open()*
+OPEN                                                              *mdr.open()*
 
-`mdv.open({buf})`
+`mdr.open({buf})`
 
-Preview a buffer. Lasts until |mdv.close()|, the buffer is unloaded, or Neovim
+Preview a buffer. Lasts until |mdr.close()|, the buffer is unloaded, or Neovim
 quits. Hiding the buffer keeps it open. Call it again to get another tab.
 
 Parameters: ~
@@ -56,9 +56,9 @@ Returns (multiple): ~
   - (`string?`) Why it didn't.
 
 ------------------------------------------------------------------------------
-CLOSE                                                            *mdv.close()*
+CLOSE                                                            *mdr.close()*
 
-`mdv.close({buf})`
+`mdr.close({buf})`
 
 End a preview and close its tabs. Does nothing when there isn't one.
 

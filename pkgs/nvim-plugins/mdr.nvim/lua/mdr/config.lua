@@ -1,20 +1,20 @@
 local M = {}
 
---- @class mdv.Opts
+--- @class mdr.Opts
 --- @field origin? string Where the preview page is hosted. Nothing else may
 ---   read the document. Default: `https://markdown.psychollama.io`.
 
---- @class mdv.Config
+--- @class mdr.Config
 --- @field origin string Without a trailing slash.
 
---- @type mdv.Config
+--- @type mdr.Config
 local defaults = { origin = 'https://markdown.psychollama.io' }
 
 local state = defaults
 
---- @param opts? mdv.Opts
+--- @param opts? mdr.Opts
 function M.set(opts)
-  --- @type mdv.Config
+  --- @type mdr.Config
   local conf = vim.tbl_extend('force', defaults, opts or {})
   vim.validate('origin', conf.origin, 'string')
 
@@ -22,7 +22,7 @@ function M.set(opts)
 end
 
 --- The current configuration. Defaults apply until `set` runs.
---- @return mdv.Config
+--- @return mdr.Config
 function M.get()
   return state
 end

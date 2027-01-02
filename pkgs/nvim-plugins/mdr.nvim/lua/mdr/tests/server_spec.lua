@@ -1,8 +1,8 @@
-local server_ = require('mdv.server')
-local support = require('mdv.tests.support')
+local server_ = require('mdr.server')
+local support = require('mdr.tests.support')
 
-describe('mdv.server', function()
-  local server --- @type mdv.Server
+describe('mdr.server', function()
+  local server --- @type mdr.Server
 
   local function connect()
     return support.get(server.port, '/v1/events?token=' .. server.token)

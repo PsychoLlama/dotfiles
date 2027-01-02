@@ -38,7 +38,7 @@ in
           defer.event = "BufReadPre";
         })
 
-        (plugin "mdv-nvim" ./mdv.lua)
+        (plugin "mdr-nvim" ./mdr.lua)
         (plugin "navitron-nvim" ./navitron.lua)
 
         # Configured through `opts`; its config forwards them to

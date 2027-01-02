@@ -1,9 +1,9 @@
 --- @brief
 --- Ties a buffer to the server its preview reads from.
 
-local config = require('mdv.config')
-local protocol = require('mdv.protocol')
-local server_ = require('mdv.server')
+local config = require('mdr.config')
+local protocol = require('mdr.protocol')
+local server_ = require('mdr.server')
 
 --- Milliseconds to wait for tabs to close before quitting anyway.
 local QUIT_TIMEOUT = 250
@@ -11,7 +11,7 @@ local QUIT_TIMEOUT = 250
 local M = {}
 
 --- Every preview, by buffer.
---- @type table<integer, mdv.Server>
+--- @type table<integer, mdr.Server>
 local servers = {}
 
 --- @param buf? integer
@@ -34,7 +34,7 @@ end
 
 --- Publish a buffer now and on every edit.
 --- @param buf integer
---- @param server mdv.Server
+--- @param server mdr.Server
 local function follow(buf, server)
   local attached, scheduled = false, false
   local update --- @type fun()
@@ -122,14 +122,14 @@ function M.close(buf)
 end
 
 vim.api.nvim_create_autocmd('VimLeavePre', {
-  group = vim.api.nvim_create_augroup('mdv', {}),
+  group = vim.api.nvim_create_augroup('mdr', {}),
   desc = 'Close every Markdown preview',
   callback = function()
-    local closing = vim.tbl_values(servers) --- @type mdv.Server[]
+    local closing = vim.tbl_values(servers) --- @type mdr.Server[]
     vim.iter(vim.tbl_keys(servers)):each(M.close)
 
     vim.wait(QUIT_TIMEOUT, function()
-      --- @param server mdv.Server
+      --- @param server mdr.Server
       return vim.iter(closing):all(function(server)
         return server:is_idle()
       end)

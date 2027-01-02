@@ -1,0 +1,8 @@
+mdr	mdr.txt	/*mdr*
+mdr-api	mdr.txt	/*mdr-api*
+mdr-overview	mdr.txt	/*mdr-overview*
+mdr.Opts	mdr.txt	/*mdr.Opts*
+mdr.close()	mdr.txt	/*mdr.close()*
+mdr.nvim	mdr.txt	/*mdr.nvim*
+mdr.open()	mdr.txt	/*mdr.open()*
+mdr.setup()	mdr.txt	/*mdr.setup()*
