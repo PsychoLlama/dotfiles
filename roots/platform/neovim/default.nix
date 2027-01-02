@@ -130,8 +130,6 @@ let
     in
 
     (if package == null then unstable.neovim else package).override {
-      withNodeJs = lib.any (plugin: plugin.nodejs) plugins;
-
       extraMakeWrapperArgs = lib.concatStringsSep " " [
         "--suffix PATH : ${lib.makeBinPath tools}"
         (lib.cli.toCommandLineShell optionFormat {
@@ -212,9 +210,6 @@ in
 
       # Load only once a trigger fires: `event`, `pattern`, `cmd`, `keys`, `ft`.
       defer = t.optional (t.attrs-of t.any);
-
-      # It runs on Node.js.
-      nodejs = t.default t.bool false;
     };
   };
 
